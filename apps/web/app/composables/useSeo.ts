@@ -1,4 +1,4 @@
-import { FLAGSHIP_COVERS } from '@doot-games/ui'
+import { FLAGSHIP_COVERS, localizedCover } from '@doot-games/ui'
 /**
  * Per-page Open Graph / Twitter metadata so links unfurl with a title, description,
  * and preview image. Resolves relative paths to absolute URLs (scrapers require
@@ -39,6 +39,10 @@ export function gameOgImage(image: string | null | undefined, type: string | nul
   return image || (type ? FLAGSHIP_COVERS[type] : undefined) || DEFAULT_IMAGE
 }
 
+/**
+ * Sincroniza el idioma de las etiquetas de la página con el selector.
+ * @author Sergio Vargas
+ */
 export function useDootSeo(opts: DootSeoOptions = {}): void {
   const cfg = useRuntimeConfig()
   const route = useRoute()
@@ -50,11 +54,16 @@ export function useDootSeo(opts: DootSeoOptions = {}): void {
     return origin ? origin + (p.startsWith('/') ? p : `/${p}`) : p
   }
 
-  const title = opts.title || DEFAULT_TITLE
-  const shareTitle = opts.shareTitle || title
-  const description = opts.description || DEFAULT_DESCRIPTION
+  const { $text, $language } = useNuxtApp()
+  const title = () => {
+    const value = opts.title || DEFAULT_TITLE
+    if (value.endsWith(' on Doot')) return $text(value.slice(0, -8)) + $text(' on Doot')
+    return $text(value)
+  }
+  const shareTitle = () => opts.shareTitle ? $text(opts.shareTitle) : title()
+  const description = () => $text(opts.description || DEFAULT_DESCRIPTION)
   const rawImage = opts.image || DEFAULT_IMAGE
-  const image = abs(rawImage)
+  const image = () => abs(localizedCover(rawImage, $language.value))
   const isDefaultImage = rawImage === DEFAULT_IMAGE
   const url = abs(opts.url || route.path)
 

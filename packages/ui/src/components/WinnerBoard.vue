@@ -1,4 +1,8 @@
 <script setup lang="ts">
+import { scoreText, useDootLanguage, useDootText } from '../locale'
+/** Idioma del puntaje recibido desde la sala. @author Sergio Vargas */
+const language = useDootLanguage()
+const dootText = useDootText()
 /**
  * WinnerBoard — an ordered result with the winner on top.
  *
@@ -117,13 +121,13 @@ const split = computed(() => !props.compact && props.crown && !!winner.value && 
         @error="markBroken(pictureOf(winner))"
       />
       <div class="wb-hero-text">
-        <p v-if="kicker" class="wb-kicker mono">{{ kicker }}</p>
+        <p v-if="kicker" class="wb-kicker mono">{{ dootText(kicker) }}</p>
         <p class="wb-place mono">{{ badge(winner, 0) }}</p>
         <!-- Not a heading: this sits INSIDE a section that already has one, and a
              second h3 there reads as a sibling section in the document outline. -->
         <p class="wb-name">{{ winner.label }}</p>
-        <p v-if="winner.value" class="wb-value">{{ winner.value }}</p>
-        <p v-if="winner.note" class="wb-note mono">{{ winner.note }}</p>
+        <p v-if="winner.value" class="wb-value">{{ scoreText(winner.value, language) }}</p>
+        <p v-if="winner.note" class="wb-note mono">{{ scoreText(winner.note, language) }}</p>
       </div>
     </div>
 
@@ -144,8 +148,8 @@ const split = computed(() => !props.compact && props.crown && !!winner.value && 
           @error="markBroken(e.image ?? '')"
         />
         <span class="wb-label">{{ e.label }}</span>
-        <span v-if="e.value" class="wb-rowvalue mono">{{ e.value }}</span>
-        <span v-if="e.note" class="wb-rownote mono">{{ e.note }}</span>
+        <span v-if="e.value" class="wb-rowvalue mono">{{ scoreText(e.value, language) }}</span>
+        <span v-if="e.note" class="wb-rownote mono">{{ scoreText(e.note, language) }}</span>
       </li>
     </ol>
     </div>

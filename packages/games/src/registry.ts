@@ -17,6 +17,12 @@ import { faker } from './games/faker'
 import { fibFinder } from './games/fib-finder'
 import { guess } from './games/guess'
 import { hivemind } from './games/hivemind'
+import { familyCourt } from './games/family-court'
+import { twoTruths } from './games/two-truths'
+import { familyDna } from './games/family-dna'
+import { whoWroteThat } from './games/who-wrote-that'
+import { familyAwards } from './games/family-awards'
+import { knowMe } from './games/know-me'
 import { madLibs } from './games/mad-libs'
 import { mostLikely } from './games/most-likely'
 import { openMic } from './games/open-mic'
@@ -61,6 +67,12 @@ export const builtinPlugins: GamePlugin[] = [
   openMic,
   hivemind,
   mostLikely,
+  familyCourt,
+  twoTruths,
+  familyDna,
+  whoWroteThat,
+  familyAwards,
+  knowMe,
   ballpark,
   faker,
   truthOrShare,

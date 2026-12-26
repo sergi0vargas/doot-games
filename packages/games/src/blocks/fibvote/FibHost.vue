@@ -1,4 +1,9 @@
 <script setup lang="ts">
+import { useDootText } from '@doot-games/ui/locale'
+
+/** Traducción de la interfaz. @author Sergio Vargas */
+const dootText = useDootText()
+
 /**
  * Big-screen fib vote: the trivia question, then the lies mixed with the one
  * true answer. While voting is open the tally is hidden (peek to reveal); at
@@ -76,21 +81,21 @@ const dense = computed(() => rows.value.length > 4 || rows.value.some((r) => r.t
 <template>
   <div class="fib-host">
     <p v-if="rows.length < 2" class="degenerate">
-      Not enough answers to vote on this round. Skip ahead.
+      {{ dootText('Not enough answers to vote on this round. Skip ahead.') }}
     </p>
     <template v-else>
       <div v-if="!revealed" class="head">
-        <span class="votes-in">{{ votesIn }} vote{{ votesIn === 1 ? '' : 's' }} in</span>
-        <span class="lead">Spot the truth</span>
+        <span class="votes-in">{{ votesIn }} {{ dootText(votesIn === 1 ? 'vote in' : 'votes in') }}</span>
+        <span class="lead">{{ dootText('Spot the truth') }}</span>
       </div>
       <ul class="rows" :class="{ dense }">
         <li v-for="r in rows" :key="r.id" class="row" :class="{ truth: revealed && r.isTruth }">
           <span v-if="showDistribution" class="fill" :style="{ width: `${(r.votes / total) * 100}%` }" aria-hidden="true" />
           <span class="text">
-            <span v-if="revealed && r.isTruth" class="badge-truth">TRUTH</span>{{ r.text }}
+            <span v-if="revealed && r.isTruth" class="badge-truth">{{ dootText('TRUTH') }}</span>{{ r.text }}
           </span>
           <span class="meta">
-            <span v-if="revealed && !r.isTruth && r.author" class="author">{{ r.author }}'s lie</span>
+            <span v-if="revealed && !r.isTruth && r.author" class="author">{{ r.author }}{{ dootText('\'s lie') }}</span>
             <span v-if="showDistribution" class="votes mono">{{ r.votes }}</span>
           </span>
         </li>

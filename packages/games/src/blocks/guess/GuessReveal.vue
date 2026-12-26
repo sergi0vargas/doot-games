@@ -1,4 +1,9 @@
 <script setup lang="ts">
+import { useDootText } from '@doot-games/ui/locale'
+
+/** Traducción de la interfaz. @author Sergio Vargas */
+const dootText = useDootText()
+
 /**
  * Phone reveal for a Guess round: tells the player on THEIR screen whether they
  * were right, instead of only pointing at the big screen (the second-screen
@@ -43,24 +48,24 @@ const answerImage = computed(() => {
   <div class="guess-reveal big" aria-live="polite">
     <template v-if="correct">
       <div class="badge ok" aria-hidden="true">&#10003;</div>
-      <h2>Correct!</h2>
+      <h2>{{ dootText('Correct!') }}</h2>
       <!-- Say WHO it was, on the phone too: in a picture round the point of getting it
            right is seeing that you knew them, and not everyone can read the TV. -->
       <img v-if="answerImage" :key="answerImage" class="answer-img" :src="answerImage" alt="" @error="markBroken(answerImage)" />
-      <p v-if="answerLabel">It was <b>{{ answerLabel }}</b><template v-if="answerSublabel"> ({{ answerSublabel }})</template>.</p>
-      <p v-else>Nice one.</p>
+      <p v-if="answerLabel">{{ dootText('It was') }} <b>{{ answerLabel }}</b><template v-if="answerSublabel"> ({{ answerSublabel }})</template>.</p>
+      <p v-else>{{ dootText('Nice one.') }}</p>
     </template>
     <template v-else-if="answered">
       <div class="badge no" aria-hidden="true">&#10007;</div>
-      <h2>Not quite</h2>
+      <h2>{{ dootText('Not quite') }}</h2>
       <img v-if="answerImage" :key="answerImage" class="answer-img" :src="answerImage" alt="" @error="markBroken(answerImage)" />
-      <p>The answer was <b>{{ answerLabel }}</b><template v-if="answerSublabel"> ({{ answerSublabel }})</template>.</p>
+      <p>{{ dootText('The answer was') }} <b>{{ answerLabel }}</b><template v-if="answerSublabel"> ({{ answerSublabel }})</template>.</p>
     </template>
     <template v-else>
       <div class="badge no" aria-hidden="true">&#8211;</div>
-      <h2>Time!</h2>
+      <h2>{{ dootText('Time!') }}</h2>
       <img v-if="answerImage" :key="answerImage" class="answer-img" :src="answerImage" alt="" @error="markBroken(answerImage)" />
-      <p>The answer was <b>{{ answerLabel }}</b><template v-if="answerSublabel"> ({{ answerSublabel }})</template>.</p>
+      <p>{{ dootText('The answer was') }} <b>{{ answerLabel }}</b><template v-if="answerSublabel"> ({{ answerSublabel }})</template>.</p>
     </template>
   </div>
 </template>

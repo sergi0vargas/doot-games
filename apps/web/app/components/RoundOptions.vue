@@ -1,4 +1,9 @@
 <script setup lang="ts">
+import { useDootText } from '@doot-games/ui/locale'
+
+/** Traducción de la interfaz. @author Sergio Vargas */
+const dootText = useDootText()
+
 /**
  * Per-round authoring options that aren't part of the block's content: whether the
  * round shows in the final results, whether its "standings so far" peek shows, and
@@ -31,7 +36,7 @@ const currentGroup = computed(() =>
 
 <template>
   <div class="ed-round-opts">
-    <span class="ed-bind-label">Round options</span>
+    <span class="ed-bind-label">{{ dootText('Round options') }}</span>
     <template v-if="!isDisplay">
       <label class="ed-ropt">
         <input
@@ -39,7 +44,7 @@ const currentGroup = computed(() =>
           :checked="round.inResults !== false"
           @change="emit('set-flag', { key: 'inResults', on: ($event.target as HTMLInputElement).checked })"
         />
-        <span>Show in the final results</span>
+        <span>{{ dootText('Show in the final results') }}</span>
       </label>
       <label class="ed-ropt">
         <input
@@ -47,29 +52,29 @@ const currentGroup = computed(() =>
           :checked="round.showStandings !== false"
           @change="emit('set-flag', { key: 'showStandings', on: ($event.target as HTMLInputElement).checked })"
         />
-        <span>Show "standings so far" after this round</span>
+        <span>{{ dootText('Show \x22standings so far\x22 after this round') }}</span>
       </label>
     </template>
     <div class="ed-ropt-row">
-      <label class="ed-ropt-lbl" for="ro-group">Section</label>
+      <label class="ed-ropt-lbl" for="ro-group">{{ dootText('Section') }}</label>
       <select
         id="ro-group"
         class="sf-select"
         :value="round.group ?? ''"
         @change="emit('set-group', ($event.target as HTMLSelectElement).value)"
       >
-        <option value="">None</option>
+        <option value="">{{ dootText('None') }}</option>
         <option v-for="g in groups" :key="g.id" :value="g.id">{{ g.name }}</option>
-        <option value="__new__">New section…</option>
+        <option value="__new__">{{ dootText('New section…') }}</option>
       </select>
     </div>
     <template v-if="currentGroup">
       <input
         class="sf-input ed-group-name"
         :value="currentGroup.name"
-        aria-label="Section name"
+        :aria-label="dootText('Section name')"
         maxlength="120"
-        placeholder="Section name"
+        :placeholder="dootText('Section name')"
         @input="emit('rename-group', { id: currentGroup.id, name: ($event.target as HTMLInputElement).value })"
       />
       <label v-if="hasRateRounds" class="ed-ropt">
@@ -78,7 +83,7 @@ const currentGroup = computed(() =>
           :checked="!!currentGroup.combineRatings"
           @change="emit('toggle-combine', { id: currentGroup!.id, on: ($event.target as HTMLInputElement).checked })"
         />
-        <span>Combine the ratings in this section into one ranking</span>
+        <span>{{ dootText('Combine the ratings in this section into one ranking') }}</span>
       </label>
     </template>
   </div>

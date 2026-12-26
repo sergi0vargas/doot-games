@@ -1,4 +1,9 @@
 <script setup lang="ts">
+import { useDootText } from '@doot-games/ui/locale'
+
+/** Traducción de la interfaz. @author Sergio Vargas */
+const dootText = useDootText()
+
 /**
  * Phone reveal for a Categories round: shows the player their own answers with a
  * tick (valid + unique = scored), a strike (a duplicate someone else also said),
@@ -51,21 +56,21 @@ function verdict(r: { text: string; valid: boolean; scored: boolean }): string {
 
 <template>
   <div class="cats-reveal big" aria-live="polite">
-    <h2>You scored {{ total }}</h2>
+    <h2>{{ dootText('You scored') }} {{ total }}</h2>
     <ul class="myrows">
       <li v-for="(r, i) in rows" :key="i" :class="{ scored: r.scored }">
         <span class="mr-cat">{{ r.label }}</span>
-        <span class="mr-ans">{{ r.text || 'no answer' }}</span>
+        <span class="mr-ans">{{ r.text || dootText('no answer') }}</span>
         <span class="mr-mark" aria-hidden="true">
           <template v-if="r.scored">&#10003;</template>
-          <template v-else-if="r.text && r.valid">dup</template>
+          <template v-else-if="r.text && r.valid">{{ dootText('dup') }}</template>
           <template v-else-if="r.text">&#10007;</template>
           <template v-else>&#8211;</template>
         </span>
-        <span class="sr-only">{{ verdict(r) }}</span>
+        <span class="sr-only">{{ dootText(verdict(r)) }}</span>
       </li>
     </ul>
-    <p class="foot">A unique answer that starts with the letter scores. Matching someone else scores nothing.</p>
+    <p class="foot">{{ dootText('A unique answer that starts with the letter scores. Matching someone else scores nothing.') }}</p>
   </div>
 </template>
 

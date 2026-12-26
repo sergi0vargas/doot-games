@@ -1,4 +1,9 @@
 <script setup lang="ts">
+import { useDootText } from '@doot-games/ui/locale'
+
+/** Traducción de la interfaz. @author Sergio Vargas */
+const dootText = useDootText()
+
 /**
  * Big-screen view while players write their bars: a COUNT only, never the lines
  * (the verses are the surprise, performed by the robots in the vote round).
@@ -28,10 +33,10 @@ const done = computed(() => props.state === 'locked' || props.state === 'reveal'
   <div class="bars-host">
     <div class="big-count">
       <span class="num mono">{{ count }}</span>
-      <span class="lbl">{{ done ? 'verses ready' : 'writing bars' }}</span>
+      <span class="lbl">{{ done ? dootText('verses ready') : dootText('writing bars') }}</span>
     </div>
     <div v-if="!done" class="dots" aria-hidden="true"><span /><span /><span /></div>
-    <p class="hint">{{ done ? 'Time for the robots to spit!' : 'Cooking up some heat…' }}</p>
+    <p class="hint">{{ done ? dootText('Time for the robots to spit!') : dootText('Cooking up some heat…') }}</p>
   </div>
 </template>
 

@@ -1,4 +1,9 @@
 <script setup lang="ts">
+import { formatMessage, useDootText } from '../locale'
+
+/** Traducción de la interfaz. @author Sergio Vargas */
+const dootText = useDootText()
+
 /** A wrap of player pills for the lobby roster. When teams are on, each player's
  *  pill is tinted by their team colour (and shows the team name), so the host can
  *  see the split at a glance.
@@ -47,7 +52,7 @@ function tint(team?: string): string | undefined {
 
 <template>
   <div class="roster" :class="{ scroll: expanded && overCap }">
-    <span v-if="!players.length" class="empty">{{ emptyText }}</span>
+    <span v-if="!players.length" class="empty">{{ dootText(emptyText) }}</span>
     <span
       v-for="p in visible"
       :key="p.id"
@@ -62,7 +67,7 @@ function tint(team?: string): string | undefined {
         v-if="kickable"
         type="button"
         class="kick"
-        :aria-label="`Remove ${p.name} from the game`"
+        :aria-label="formatMessage(dootText('Remove {name} from the game'), { name: p.name })"
         :title="`Remove ${p.name}`"
         @click="emit('kick', p.id)"
       >
@@ -73,19 +78,19 @@ function tint(team?: string): string | undefined {
       v-if="capped"
       type="button"
       class="pill more"
-      :aria-label="`Show all ${players.length} players`"
+      :aria-label="formatMessage(dootText('Show all {count} players'), { count: players.length })"
       @click="expanded = true"
     >
-      +{{ hiddenCount }} more
+      +{{ hiddenCount }} {{ dootText('more') }}
     </button>
     <button
       v-else-if="expanded && overCap"
       type="button"
       class="pill more"
-      aria-label="Show fewer players"
+      :aria-label="dootText('Show fewer players')"
       @click="expanded = false"
     >
-      Show fewer
+      {{ dootText('Show fewer') }}
     </button>
   </div>
 </template>

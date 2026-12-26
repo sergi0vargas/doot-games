@@ -1,4 +1,9 @@
 <script setup lang="ts">
+import { useDootText } from '@doot-games/ui/locale'
+
+/** Traducción de la interfaz. @author Sergio Vargas */
+const dootText = useDootText()
+
 /**
  * Phone view for a chain round. The `content` prop is either the authored seed
  * content (round 0: write an opening line) or this player's SECRET per-player view
@@ -24,20 +29,20 @@ function onInput(e: Event) {
 
 <template>
   <div class="chain">
-    <div class="step">Line {{ step }} of {{ total }}</div>
+    <div class="step">{{ dootText('Line') }} {{ step }} {{ dootText('of') }} {{ total }}</div>
 
     <div v-if="isSeed" class="card seed">
-      <span class="badge">Start a story</span>
-      <p class="lead">Write the opening line. Make it a good hook, the next player only sees what you write.</p>
+      <span class="badge">{{ dootText('Start a story') }}</span>
+      <p class="lead">{{ dootText('Write the opening line. Make it a good hook, the next player only sees what you write.') }}</p>
     </div>
     <div v-else class="card pass">
-      <span class="badge">The story so far</span>
+      <span class="badge">{{ dootText('The story so far') }}</span>
       <p v-if="received" class="received">{{ received }}</p>
-      <p v-else class="received muted">(nothing reached you yet, just add a line)</p>
-      <p class="lead">Continue it with the next line. You only see this one line.</p>
+      <p v-else class="received muted">{{ dootText('(nothing reached you yet, just add a line)') }}</p>
+      <p class="lead">{{ dootText('Continue it with the next line. You only see this one line.') }}</p>
     </div>
 
-    <label class="line-label" for="chain-line">{{ isSeed ? 'Your opening line' : 'Your next line' }}</label>
+    <label class="line-label" for="chain-line">{{ isSeed ? dootText('Your opening line') : dootText('Your next line') }}</label>
     <textarea
       id="chain-line"
       class="line-input"
@@ -46,7 +51,7 @@ function onInput(e: Event) {
       maxlength="240"
       rows="3"
       autocomplete="off"
-      :placeholder="isSeed ? 'Once upon a time...' : 'And then...'"
+      :placeholder="isSeed ? dootText('Once upon a time...') : dootText('And then...')"
       @input="onInput"
     />
   </div>

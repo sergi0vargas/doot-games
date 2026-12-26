@@ -1,4 +1,10 @@
 <script setup lang="ts">
+import { roundPrompt } from '../blocks/vote/prompt'
+import { useDootText } from '@doot-games/ui/locale'
+
+/** Traducción de la interfaz. @author Sergio Vargas */
+const dootText = useDootText()
+
 /**
  * Read-only spectator surface (P4 audience tier). An audience member follows along
  * on their phone: the prompt + image, a status line for the round, and the running
@@ -36,7 +42,7 @@ const playableNumber = computed(() =>
 // The audience sees the shared content (authored or runtime-derived); never any
 // per-player secret (the engine never delivers one to a spectator).
 const content = computed(() => room.runtimeContentFor(index.value) ?? instance.value?.content ?? null)
-const prompt = computed(() => (content.value as { prompt?: string } | null)?.prompt ?? '')
+const prompt = computed(() => roundPrompt(content.value, dootText))
 const image = computed(() => (content.value as { image?: string } | null)?.image ?? '')
 const failedImage = ref(false)
 watch(image, () => {
@@ -107,11 +113,11 @@ const status = computed(() => {
 
 <template>
   <div class="aud" aria-live="polite">
-    <div v-if="!room.ready.value" class="big">Joining…</div>
+    <div v-if="!room.ready.value" class="big">{{ dootText('Joining…') }}</div>
 
     <div v-else-if="room.phase.value === 'lobby'" class="big">
-      <h2>You're watching</h2>
-      <p>The game starts soon. Keep this page open and follow along on the big screen.</p>
+      <h2>{{ dootText('You\'re watching') }}</h2>
+      <p>{{ dootText('The game starts soon. Keep this page open and follow along on the big screen.') }}</p>
     </div>
 
     <template v-else-if="room.phase.value === 'results' && room.results.value">
@@ -124,20 +130,20 @@ const status = computed(() => {
         :order="config?.settings?.resultsOrder ?? []"
         compact
       />
-      <a class="btn btn-ghost btn-block" href="/">Back to start</a>
+      <a class="btn btn-ghost btn-block" href="/">{{ dootText('Back to start') }}</a>
     </template>
 
     <template v-else-if="instance && block">
-      <div class="watch-tag">Watching · round {{ playableNumber }} of {{ playableTotal }}</div>
+      <div class="watch-tag">{{ dootText('Watching · round') }} {{ playableNumber }} {{ dootText('of') }} {{ playableTotal }}</div>
       <div v-if="block.display && content" class="slide-mirror">
         <component :is="block.PlayerInput" :content="content" />
       </div>
       <template v-else>
         <div class="kicker">{{ block.name }}</div>
-        <h2 class="prompt">{{ prompt || block.name }}</h2>
+        <h2 class="prompt">{{ prompt || dootText(block.name) }}</h2>
         <img v-if="showImage" :src="image" alt="" class="aud-img" @error="failedImage = true" />
-        <div v-if="canVote && isSplit" class="aud-split" role="group" aria-label="Vote yes or no with the crowd">
-          <p class="vote-hint">Vote with the crowd on each:</p>
+        <div v-if="canVote && isSplit" class="aud-split" role="group" :aria-label="dootText('Vote yes or no with the crowd')">
+          <p class="vote-hint">{{ dootText('Vote with the crowd on each:') }}</p>
           <div v-for="s in scenarios" :key="s.id" class="aud-scenario">
             <p class="scen-text">{{ s.text }}</p>
             <div class="yn">
@@ -148,7 +154,7 @@ const status = computed(() => {
                 :aria-pressed="splitVotes[s.id] === 'yes'"
                 @click="splitVote(s.id, 'yes')"
               >
-                Yes
+                {{ dootText('Yes') }}
               </button>
               <button
                 type="button"
@@ -157,13 +163,13 @@ const status = computed(() => {
                 :aria-pressed="splitVotes[s.id] === 'no'"
                 @click="splitVote(s.id, 'no')"
               >
-                No
+                {{ dootText('No') }}
               </button>
             </div>
           </div>
         </div>
-        <div v-else-if="canVote" class="aud-vote" role="group" aria-label="Vote with the crowd">
-          <p class="vote-hint">{{ myVote == null ? 'Vote with the crowd:' : "Your vote is in. Watch the big screen." }}</p>
+        <div v-else-if="canVote" class="aud-vote" role="group" :aria-label="dootText('Vote with the crowd')">
+          <p class="vote-hint">{{ myVote == null ? dootText('Vote with the crowd:') : dootText('Your vote is in. Watch the big screen.') }}</p>
           <button
             v-for="o in voteOptions"
             :key="o.key"
@@ -177,7 +183,7 @@ const status = computed(() => {
             {{ o.label }}
           </button>
         </div>
-        <p v-else class="status">{{ status }}</p>
+        <p v-else class="status">{{ dootText(status) }}</p>
       </template>
       <StandingsPeek
         v-if="hasStandings && standings"
@@ -187,7 +193,7 @@ const status = computed(() => {
       />
     </template>
 
-    <div v-else class="big">Getting the next round…</div>
+    <div v-else class="big">{{ dootText('Getting the next round…') }}</div>
   </div>
 </template>
 

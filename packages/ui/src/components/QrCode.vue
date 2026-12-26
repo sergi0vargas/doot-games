@@ -1,4 +1,9 @@
 <script setup lang="ts">
+import { useDootText } from '../locale'
+
+/** Traducción de la interfaz. @author Sergio Vargas */
+const dootText = useDootText()
+
 /** Renders a QR code (as a data-URL image) for a join link. */
 import QRCode from 'qrcode'
 import { ref, watchEffect } from 'vue'
@@ -26,7 +31,7 @@ watchEffect(async () => {
     :width="size"
     :height="size"
     class="qr"
-    alt="QR code, scan to join the room"
+    :alt="dootText('QR code, scan to join the room')"
   />
 </template>
 

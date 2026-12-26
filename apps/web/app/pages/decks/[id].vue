@@ -1,4 +1,9 @@
 <script setup lang="ts">
+import { useDootText } from '@doot-games/ui/locale'
+
+/** Traducción de la interfaz. @author Sergio Vargas */
+const dootText = useDootText()
+
 /** Read-only view of a deck (its columns + a sample of rows). Owners get an Edit
  *  link; if the deck is remixable, anyone signed in can copy it to their library. */
 import { computed, ref } from 'vue'
@@ -54,7 +59,7 @@ async function copyToLibrary() {
   <main v-if="deck">
     <div class="wrap">
       <section class="section" style="padding-top: 34px">
-        <NuxtLink to="/decks" class="back">← All decks</NuxtLink>
+        <NuxtLink to="/decks" class="back">{{ dootText('← All decks') }}</NuxtLink>
         <div class="head">
           <div>
             <span class="badge type">{{ kindLabel[deck.kind] }}</span>
@@ -63,12 +68,12 @@ async function copyToLibrary() {
             <p class="byline">
               <template v-if="deck.authorHandle"><NuxtLink :to="`/u/${deck.authorHandle}`" class="explore-link">@{{ deck.authorHandle }}</NuxtLink> · </template>
               <template v-else-if="deck.authorName">{{ deck.authorName }} · </template>
-              {{ deck.rows.length }} rows · {{ deck.columns.length }} columns
+              {{ deck.rows.length }} {{ dootText('rows ·') }} {{ deck.columns.length }} {{ dootText('columns') }}
             </p>
           </div>
           <div class="actions">
-            <NuxtLink v-if="deck.isOwner" :to="`/decks/${deck.id}/edit`" class="btn btn-primary btn-sm">Edit deck</NuxtLink>
-            <button v-else-if="deck.remixable && loggedIn" class="btn btn-primary btn-sm" :disabled="copying" @click="copyToLibrary">{{ copying ? 'Copying…' : 'Copy to my library' }}</button>
+            <NuxtLink v-if="deck.isOwner" :to="`/decks/${deck.id}/edit`" class="btn btn-primary btn-sm">{{ dootText('Edit deck') }}</NuxtLink>
+            <button v-else-if="deck.remixable && loggedIn" class="btn btn-primary btn-sm" :disabled="copying" @click="copyToLibrary">{{ copying ? dootText('Copying…') : dootText('Copy to my library') }}</button>
           </div>
         </div>
 
@@ -86,7 +91,7 @@ async function copyToLibrary() {
               </tr>
             </tbody>
           </table>
-          <p v-if="deck.rows.length > sample.length" class="more mono">+ {{ deck.rows.length - sample.length }} more rows</p>
+          <p v-if="deck.rows.length > sample.length" class="more mono">+ {{ deck.rows.length - sample.length }} {{ dootText('more rows') }}</p>
         </div>
       </section>
     </div>

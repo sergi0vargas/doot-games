@@ -1,4 +1,9 @@
 <script setup lang="ts">
+import { useDootText } from '@doot-games/ui/locale'
+
+/** Traducción de la interfaz. @author Sergio Vargas */
+const dootText = useDootText()
+
 /**
  * Big-screen Hivemind view. While players write it shows only a COUNT (showing the
  * answers would let people copy the leader and break the "say it at the same time"
@@ -31,13 +36,13 @@ const total = computed(() => clusters.value.reduce((n, c) => n + c.pids.length, 
     <template v-if="!done">
       <div class="big-count">
         <span class="num mono">{{ count }}</span>
-        <span class="lbl">{{ state === 'locked' ? 'answers locked in' : 'answers so far' }}</span>
+        <span class="lbl">{{ state === 'locked' ? dootText('answers locked in') : dootText('answers so far') }}</span>
       </div>
       <div v-if="state !== 'locked'" class="dots" aria-hidden="true"><span /><span /><span /></div>
-      <p class="hint">{{ state === 'locked' ? 'Let’s see if you read the room…' : 'Think like everyone else…' }}</p>
+      <p class="hint">{{ state === 'locked' ? dootText('Let’s see if you read the room…') : dootText('Think like everyone else…') }}</p>
     </template>
     <template v-else>
-      <h3 class="reveal-title">The hive said…</h3>
+      <h3 class="reveal-title">{{ dootText('The hive said…') }}</h3>
       <ul class="clusters">
         <li v-for="(c, i) in clusters" :key="c.key" class="cluster" :class="{ top: i === 0 }">
           <span class="fill" :style="{ width: `${(c.pids.length / total) * 100}%` }" aria-hidden="true" />
@@ -45,7 +50,7 @@ const total = computed(() => clusters.value.reduce((n, c) => n + c.pids.length, 
           <span class="cnt mono">{{ c.pids.length }}</span>
         </li>
       </ul>
-      <p v-if="!clusters.length" class="hint">No answers this round.</p>
+      <p v-if="!clusters.length" class="hint">{{ dootText('No answers this round.') }}</p>
     </template>
   </div>
 </template>

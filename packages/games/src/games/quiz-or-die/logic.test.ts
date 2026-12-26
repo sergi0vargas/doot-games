@@ -251,3 +251,10 @@ describe('leaderboard', () => {
     expect(board[0]?.score).toBe(500)
   })
 })
+
+/** Verifica los rótulos de la ruleta sin cambiar el orden de los sectores. @author Sergio Vargas */
+it('traduce los dos resultados en la ruleta del sótano', async () => {
+  const { wheelSVG } = await import('./cast')
+  expect(wheelSVG(['D','L'],'es-CO')).toMatch(/>MUERE<.*>VIVE</s)
+  expect(wheelSVG(['D','L'],'en')).toMatch(/>DIE<.*>LIVE</s)
+})

@@ -1,4 +1,9 @@
 <script setup lang="ts">
+import { useDootText } from '@doot-games/ui/locale'
+
+/** Traducción de la interfaz. @author Sergio Vargas */
+const dootText = useDootText()
+
 /**
  * Big-screen Categories view. While players type it shows the big letter + the
  * category list + a count (showing answers would let people copy). At reveal it
@@ -33,7 +38,7 @@ const breakdown = computed(() => scoreCategories(props.content, props.inputs).br
       <ul class="cat-list">
         <li v-for="c in content.categories" :key="c.id">{{ c.label }}</li>
       </ul>
-      <p class="hint">{{ count }} {{ count === 1 ? 'player' : 'players' }} answering…</p>
+      <p class="hint">{{ count }} {{ count === 1 ? dootText('player') : dootText('players') }} {{ dootText('answering…') }}</p>
     </template>
     <template v-else>
       <div class="reveal-grid">
@@ -48,7 +53,7 @@ const breakdown = computed(() => scoreCategories(props.content, props.inputs).br
               {{ e.text }}
             </li>
           </ul>
-          <p v-if="!b.entries.length" class="empty">none yet</p>
+          <p v-if="!b.entries.length" class="empty">{{ dootText('none yet') }}</p>
         </div>
       </div>
     </template>

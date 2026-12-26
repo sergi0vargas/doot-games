@@ -1,4 +1,9 @@
 <script setup lang="ts">
+import { useDootText } from '@doot-games/ui/locale'
+
+/** Traducción de la interfaz. @author Sergio Vargas */
+const dootText = useDootText()
+
 /**
  * Big-screen view for the Accuse round. Before the reveal it shows the clues
  * attributed to their authors (the room reads and debates) and a count of votes in,
@@ -41,7 +46,7 @@ const tallies = computed(() => {
 })
 const fakerName = computed(() => {
   const pid = ans.value?.fakerPid ?? ''
-  return ans.value?.names?.[pid] ?? props.content.clues.find((c) => c.pid === pid)?.name ?? 'the faker'
+  return ans.value?.names?.[pid] ?? props.content.clues.find((c) => c.pid === pid)?.name ?? dootText('the faker')
 })
 const maxVotes = computed(() => Math.max(1, ...tallies.value.map((t) => t.votes)))
 </script>
@@ -51,15 +56,15 @@ const maxVotes = computed(() => Math.max(1, ...tallies.value.map((t) => t.votes)
     <!-- REVEAL -->
     <template v-if="revealed">
       <div class="unmask" aria-live="polite">
-        <div class="kicker"><Icon name="mask" :size="18" /> The faker was</div>
+        <div class="kicker"><Icon name="mask" :size="18" /> {{ dootText('The faker was') }}</div>
         <div class="faker-name">{{ fakerName }}</div>
-        <div class="word-line">The word was <b>{{ ans?.word || '...' }}</b></div>
+        <div class="word-line">{{ dootText('The word was') }} <b>{{ ans?.word || '...' }}</b></div>
       </div>
       <ul class="tally">
         <li v-for="t in tallies" :key="t.pid" :class="{ faker: t.isFaker }">
           <span class="t-name">
             {{ t.name }}
-            <span v-if="t.isFaker" class="tag"><Icon name="mask" :size="14" /> faker</span>
+            <span v-if="t.isFaker" class="tag"><Icon name="mask" :size="14" /> {{ dootText('faker') }}</span>
           </span>
           <span class="bar-wrap"><span class="bar" :style="{ width: `${(t.votes / maxVotes) * 100}%` }" /></span>
           <span class="t-votes mono">{{ t.votes }}</span>
@@ -69,15 +74,15 @@ const maxVotes = computed(() => Math.max(1, ...tallies.value.map((t) => t.votes)
 
     <!-- VOTING -->
     <template v-else>
-      <div class="kicker"><Icon name="eye" :size="18" /> Who is the faker?</div>
-      <div v-if="content.category" class="cat">Category: {{ content.category }}</div>
+      <div class="kicker"><Icon name="eye" :size="18" /> {{ dootText('Who is the faker?') }}</div>
+      <div v-if="content.category" class="cat">{{ dootText('Category:') }} {{ content.category }}</div>
       <ul class="clue-grid">
         <li v-for="c in content.clues" :key="c.pid" class="clue">
           <span class="c-author">{{ c.name }}</span>
-          <span class="c-word" :class="{ quiet: !c.clue }">{{ c.clue || '(no clue)' }}</span>
+          <span class="c-word" :class="{ quiet: !c.clue }">{{ c.clue || dootText('(no clue)') }}</span>
         </li>
       </ul>
-      <p class="hint">{{ votesIn }} {{ votesIn === 1 ? 'vote' : 'votes' }} in. Talk it out, then point a finger.</p>
+      <p class="hint">{{ votesIn }} {{ votesIn === 1 ? dootText('vote') : dootText('votes') }} {{ dootText('in. Talk it out, then point a finger.') }}</p>
     </template>
   </div>
 </template>

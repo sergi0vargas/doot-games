@@ -1,4 +1,9 @@
 <script setup lang="ts">
+import { useDootText } from '@doot-games/ui/locale'
+
+/** Traducción de la interfaz. @author Sergio Vargas */
+const dootText = useDootText()
+
 /** Phone input for a Categories (Scattergories) round: the letter, then one text
  *  field per category. Everything must start with the letter. */
 import { computed } from 'vue'
@@ -16,7 +21,7 @@ function set(id: string, e: Event) {
 
 <template>
   <div class="cats">
-    <p class="cats-letter">Everything starts with <b>{{ letter }}</b></p>
+    <p class="cats-letter">{{ dootText('Everything starts with') }} <b>{{ letter }}</b></p>
     <label v-for="cat in content.categories" :key="cat.id" class="cats-row">
       <span class="cats-label">{{ cat.label }}</span>
       <input

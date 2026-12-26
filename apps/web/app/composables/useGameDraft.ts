@@ -8,6 +8,8 @@ import type { GameComposition } from '@doot-games/sdk'
  * so it doesn't violate the "nothing about a live room touches a DB" rule.
  */
 export interface GameDraft {
+  /** Sorteo de la plantilla sin editar. @author Sergio Vargas */
+  colombiaSeed?: string
   pluginId: string
   config: GameComposition
   themeId?: string

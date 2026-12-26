@@ -1,4 +1,9 @@
 <script setup lang="ts">
+import { useDootText } from '@doot-games/ui/locale'
+
+/** Traducción de la interfaz. @author Sergio Vargas */
+const dootText = useDootText()
+
 /**
  * Watch a Retro Arcade game by room code, no controller. Client-only: it joins
  * the room as audience (so it takes no controller slot), connects to the host's
@@ -74,13 +79,13 @@ const label = () => {
   <main class="watch">
     <div class="frame">
       <video ref="video" class="vid" playsinline autoplay muted />
-      <div v-if="state !== 'connected'" class="overlay">{{ label() }}</div>
+      <div v-if="state !== 'connected'" class="overlay">{{ dootText(label()) }}</div>
     </div>
     <div class="bar">
-      <span class="code mono">Room {{ code }}</span>
-      <span class="state mono" :class="{ live: state === 'connected' }">{{ state === 'connected' ? 'live' : state }}</span>
-      <button class="snd" :class="{ on: soundOn }" :aria-pressed="soundOn" @click="toggleSound">{{ soundOn ? 'Sound on' : 'Sound off' }}</button>
-      <button class="fs" @click="fullscreen">Fullscreen</button>
+      <span class="code mono">{{ dootText('Room') }} {{ code }}</span>
+      <span class="state mono" :class="{ live: state === 'connected' }">{{ state === 'connected' ? dootText('live') : dootText(state) }}</span>
+      <button class="snd" :class="{ on: soundOn }" :aria-pressed="soundOn" @click="toggleSound">{{ soundOn ? dootText('Sound on') : dootText('Sound off') }}</button>
+      <button class="fs" @click="fullscreen">{{ dootText('Fullscreen') }}</button>
     </div>
   </main>
 </template>

@@ -1,4 +1,10 @@
 <script setup lang="ts">
+import { useStageClock } from '../../runtime/countdown'
+import { formatMessage, useDootText } from '@doot-games/ui/locale'
+
+/** Traducción de la interfaz. @author Sergio Vargas */
+const dootText = useDootText()
+
 /**
  * Circuit Cypher's big-screen host: the 1v1 rap-battle tournament. A custom-flow
  * view (the generic renderer can't sequence per-matchup performances).
@@ -248,6 +254,7 @@ function setMuted(m: boolean) {
   }
 }
 function mcSay(text: string, onDone?: () => void, onStart?: () => void) {
+  text = dootText(text)
   if (muted.value) {
     onDone?.()
     return
@@ -519,7 +526,7 @@ function hypeCard(color: string) {
   // fine here, but keep it deterministic-ish off the index for a stable show).
   const k = (matchupIndex.value * 2 + (fine.value === 'completeB' ? 1 : 0)) % HYPE.length
   const h = HYPE[k] ?? HYPE[0]!
-  return { kicker: 'VERSE COMPLETE', big: h.big, sub: h.sub, color }
+  return { kicker: 'VERSE COMPLETE', big: dootText(h.big), sub: dootText(h.sub), color }
 }
 
 function publishBattle() {
@@ -559,7 +566,7 @@ function runCountdown(side: 'A' | 'B') {
     } else {
       countNum.value = null
       audio.value?.countBeep(true)
-      card.value = { big: 'DROP IT', color: side === 'A' ? LEFT_COLOR.value : RIGHT_COLOR.value }
+      card.value = { big: dootText('DROP IT'), color: side === 'A' ? LEFT_COLOR.value : RIGHT_COLOR.value }
       schedule(() => enter(side === 'A' ? 'performA' : 'performB'), PACE.drop)
     }
   }
@@ -597,7 +604,7 @@ function performSide(left: boolean) {
   if (performMode.value === 'live') {
     setActive(count)
     performDeadline.value = now.value + LIVE_PERFORM_MS
-    mcSay(`Take it away, ${perf.name}! Sing it!`)
+    mcSay(formatMessage(dootText("Take it away, {name}! Sing it!"), { name: perf.name }))
     schedule(finish, LIVE_PERFORM_MS)
     return
   }
@@ -666,19 +673,19 @@ function enter(step: Fine) {
       sayThenAdvance(
         performMode.value === 'live'
           ? "Welcome to the Circuit Cypher! Tonight the humans hold the mic. Warm up those vocal cords, because in a moment you'll be spitting these bars live. Let's find out who runs this room!"
-          : `Welcome to the Circuit Cypher, where the bars are silicon and the beat is pure voltage! ${performerCount.value} MCs stepped to the mic, but only one runs the cypher. Power up, line them up, and let the robots battle!`,
+          : formatMessage(dootText("Welcome to the Circuit Cypher, where the bars are silicon and the beat is pure voltage! {count} MCs stepped to the mic, but only one runs the cypher. Power up, line them up, and let the robots battle!"), { count: performerCount.value }),
         'banner',
         PACE.title,
       )
       break
     case 'banner':
-      card.value = { kicker: 'NOW BATTLING', big: `BATTLE ${matchupIndex.value + 1}`, sub: `${nameL} VS ${nameR}`, color: GOLD.value }
+      card.value = { kicker: 'NOW BATTLING', big: `${dootText('BATTLE')} ${matchupIndex.value + 1}`, sub: `${nameL} VS ${nameR}`, color: GOLD.value }
       countNum.value = null
       karaoke.value = null
       confetti.value = false
       audio.value?.airhorn()
       publishBattle()
-      sayThenAdvance(`Matchup ${matchupIndex.value + 1}. ${nameL} versus ${nameR}!`, 'introA', PACE.banner)
+      sayThenAdvance(formatMessage(dootText("Matchup {round}. {left} versus {right}!"), { round: matchupIndex.value + 1, left: nameL, right: nameR }), 'introA', PACE.banner)
       break
     case 'introA':
       card.value = { kicker: 'NOW ON THE MIC', big: nameL, color: LEFT_COLOR.value }
@@ -686,8 +693,8 @@ function enter(step: Fine) {
       publishBattle()
       sayThenAdvance(
         performMode.value === 'live'
-          ? `${nameL}, this verse is all yours. Grab the mic and get ready to sing it yourself!`
-          : `On the mic... ${nameL}!`,
+          ? formatMessage(dootText("{name}, this verse is all yours. Grab the mic and get ready to sing it yourself!"), { name: nameL })
+          : formatMessage(dootText("On the mic... {name}!"), { name: nameL }),
         'countA',
         PACE.intro,
       )
@@ -715,8 +722,8 @@ function enter(step: Fine) {
       publishBattle()
       sayThenAdvance(
         performMode.value === 'live'
-          ? `${nameR}, you're up next. Take the mic and get ready to sing your verse out loud!`
-          : `And now... ${nameR}!`,
+          ? formatMessage(dootText("{name}, you're up next. Take the mic and get ready to sing your verse out loud!"), { name: nameR })
+          : formatMessage(dootText("And now... {name}!"), { name: nameR }),
         'countB',
         PACE.intro,
       )
@@ -772,13 +779,13 @@ function showResult() {
   const name = side === 'left' ? nameL : side === 'right' ? nameR : null
   card.value = {
     kicker: 'WINNER OF THE ROUND',
-    big: side === 'tie' ? 'TIE!' : (name ?? 'TIE!'),
+    big: side === 'tie' ? dootText('TIE!') : (name ?? dootText('TIE!')),
     color: side === 'left' ? LEFT_COLOR.value : side === 'right' ? RIGHT_COLOR.value : GOLD.value,
   }
   confetti.value = true
   audio.value?.airhorn()
   audio.value?.cheer()
-  mcSay(side === 'tie' ? "It's a tie!" : `Your winner... ${name}!`)
+  mcSay(side === 'tie' ? "It's a tie!" : formatMessage(dootText("Your winner... {name}!"), { name: name ?? '' }))
   publishBattle()
   pending.value = null
 }
@@ -1027,6 +1034,10 @@ onUnmounted(() => {
   stopVoice()
   audio.value?.stop()
 })
+useStageClock(
+  () => room.phase.value === 'active' ? performDeadline.value ?? (state.value === 'open' ? room.round.value.deadline : null) : null,
+  () => !muted.value,
+)
 </script>
 
 <template>
@@ -1037,8 +1048,8 @@ onUnmounted(() => {
     </section>
     <section class="panel roster-card">
       <div class="roster-head">
-        <div class="kicker">In the cypher</div>
-        <span class="count mono">{{ room.players.value.length }} joined</span>
+        <div class="kicker">{{ dootText('In the cypher') }}</div>
+        <span class="count mono">{{ room.players.value.length }} {{ dootText('joined') }}</span>
       </div>
       <RosterChips :players="room.players.value" />
 
@@ -1049,7 +1060,7 @@ onUnmounted(() => {
             :checked="playerCap != null"
             @change="toggleCap(($event.target as HTMLInputElement).checked)"
           />
-          <span class="kicker">Limit how many can join</span>
+          <span class="kicker">{{ dootText('Limit how many can join') }}</span>
         </label>
         <input
           v-if="playerCap != null"
@@ -1058,19 +1069,19 @@ onUnmounted(() => {
           inputmode="numeric"
           class="cap-input"
           :value="playerCap ?? 20"
-          aria-label="Maximum players"
+          :aria-label="dootText('Maximum players')"
           @input="setCap(($event.target as HTMLInputElement).value)"
         />
       </div>
 
       <label class="mute-row">
         <input type="checkbox" :checked="!muted" @change="setMuted(!($event.target as HTMLInputElement).checked)" />
-        <span class="kicker">Music and robot voices</span>
+        <span class="kicker">{{ dootText('Music and robot voices') }}</span>
       </label>
 
       <div class="perform-pick">
-        <span class="kicker">Robot voice engine</span>
-        <div class="seg" role="group" aria-label="Robot voice engine">
+        <span class="kicker">{{ dootText('Robot voice engine') }}</span>
+        <div class="seg" role="group" :aria-label="dootText('Robot voice engine')">
           <button
             type="button"
             class="seg-btn"
@@ -1078,7 +1089,7 @@ onUnmounted(() => {
             :aria-pressed="voiceMode === 'natural'"
             @click="voiceMode = 'natural'"
           >
-            <Icon name="volume" :size="18" /> This device's speech
+            <Icon name="volume" :size="18" /> {{ dootText('This device\'s speech') }}
           </button>
           <button
             type="button"
@@ -1087,24 +1098,22 @@ onUnmounted(() => {
             :aria-pressed="voiceMode === 'synth'"
             @click="voiceMode = 'synth'"
           >
-            <Icon name="cpu" :size="18" /> Synth vox
+            <Icon name="cpu" :size="18" /> {{ dootText('Synth vox') }}
           </button>
         </div>
         <p class="voice-note">
-          Casting or screen sharing to a TV? Pick Synth vox. Device speech plays only on this
-          machine and never travels with a cast; the vox does. The show switches to the vox by
-          itself if device speech stays silent.
+          {{ dootText('Casting or screen sharing to a TV? Pick Synth vox. Device speech plays only on this machine and never travels with a cast; the vox does. The show switches to the vox by itself if device speech stays silent.') }}
         </p>
       </div>
 
       <label class="mute-row">
         <input type="checkbox" :checked="themeArena" @change="themeArena = ($event.target as HTMLInputElement).checked" />
-        <span class="kicker">Match arena colors to the theme</span>
+        <span class="kicker">{{ dootText('Match arena colors to the theme') }}</span>
       </label>
 
       <div class="perform-pick">
-        <span class="kicker">Who performs the verses</span>
-        <div class="seg" role="group" aria-label="Who performs the verses">
+        <span class="kicker">{{ dootText('Who performs the verses') }}</span>
+        <div class="seg" role="group" :aria-label="dootText('Who performs the verses')">
           <button
             type="button"
             class="seg-btn"
@@ -1112,7 +1121,7 @@ onUnmounted(() => {
             :aria-pressed="performMode === 'robots'"
             @click="performMode = 'robots'"
           >
-            <Icon name="cpu" :size="18" /> The robots
+            <Icon name="cpu" :size="18" /> {{ dootText('The robots') }}
           </button>
           <button
             type="button"
@@ -1121,20 +1130,20 @@ onUnmounted(() => {
             :aria-pressed="performMode === 'live'"
             @click="performMode = 'live'"
           >
-            <Icon name="mic" :size="18" /> Players, live
+            <Icon name="mic" :size="18" /> {{ dootText('Players, live') }}
           </button>
         </div>
       </div>
 
       <div class="cohost-pick">
-        <span class="kicker">Who drives the game</span>
+        <span class="kicker">{{ dootText('Who drives the game') }}</span>
         <select
           class="cohost-select"
-          aria-label="Who drives the game"
+          :aria-label="dootText('Who drives the game')"
           :value="driverPid ?? ''"
           @change="pickDriver(($event.target as HTMLSelectElement).value)"
         >
-          <option value="">Just me (host)</option>
+          <option value="">{{ dootText('Just me (host)') }}</option>
           <option v-for="p in room.players.value" :key="p.id" :value="p.id">{{ p.name }}</option>
         </select>
         <label class="cohost-first">
@@ -1143,15 +1152,15 @@ onUnmounted(() => {
             :checked="firstToJoin"
             @change="firstToJoin = ($event.target as HTMLInputElement).checked"
           />
-          <span>Let the first to join drive</span>
+          <span>{{ dootText('Let the first to join drive') }}</span>
         </label>
       </div>
 
       <div class="lobby-actions">
-        <DButton variant="primary" size="lg" :disabled="!config" @click="startGame">Start the cypher</DButton>
+        <DButton variant="primary" size="lg" :disabled="!config" @click="startGame">{{ dootText('Start the cypher') }}</DButton>
       </div>
       <p class="note">
-        Everyone writes one verse, then the robots battle head to head. You need at least two MCs.
+        {{ dootText('Everyone writes one verse, then the robots battle head to head. You need at least two MCs.') }}
       </p>
     </section>
   </div>
@@ -1160,9 +1169,9 @@ onUnmounted(() => {
   <div v-else-if="room.phase.value === 'results' && room.results.value" class="results-wrap">
     <GameResults :results="room.results.value as any" />
     <div class="results-next">
-      <button type="button" class="btn btn-primary btn-lg" @click="playAgain">Play again</button>
-      <a class="btn btn-ghost btn-lg" href="/explore">Pick another game</a>
-      <a class="btn btn-ghost btn-lg" href="/">Home</a>
+      <button type="button" class="btn btn-primary btn-lg" @click="playAgain">{{ dootText('Play again') }}</button>
+      <a class="btn btn-ghost btn-lg" href="/explore">{{ dootText('Pick another game') }}</a>
+      <a class="btn btn-ghost btn-lg" href="/">{{ dootText('Home') }}</a>
     </div>
   </div>
 
@@ -1181,18 +1190,18 @@ onUnmounted(() => {
     <div class="overlays">
       <!-- opening title sequence -->
       <div v-if="fine === 'title'" class="title-seq">
-        <div class="t-big">CIRCUIT CYPHER</div>
-        <div class="t-vs">// ROBOT RAP BATTLE //</div>
+        <div class="t-big">{{ dootText('CIRCUIT CYPHER') }}</div>
+        <div class="t-vs">// {{ dootText('ROBOT RAP BATTLE') }} //</div>
         <div class="t-sub">
-          {{ performerCount }} {{ performerCount === 1 ? 'MC steps' : 'MCs step' }} to the mic.
-          {{ matchups.length }} {{ matchups.length === 1 ? 'battle' : 'battles' }}. One champion.
+          {{ performerCount }} {{ performerCount === 1 ? dootText('MC steps') : dootText('MCs step') }} {{ dootText('to the mic.') }}
+          {{ matchups.length }} {{ matchups.length === 1 ? dootText('battle') : dootText('battles') }}. {{ dootText('One champion.') }}
         </div>
       </div>
 
       <!-- top HUD -->
       <div class="hud-top">
-        <span class="tag round-tag">BATTLE {{ matchupIndex + 1 }} / {{ matchups.length }}</span>
-        <span class="tag live"><span class="dot" />LIVE</span>
+        <span class="tag round-tag">{{ dootText('BATTLE') }} {{ matchupIndex + 1 }} / {{ matchups.length }}</span>
+        <span class="tag live"><span class="dot" />{{ dootText('LIVE') }}</span>
       </div>
       <div class="score">
         <span class="chip p1"><span class="pip" />{{ curLeft.name }} <b>${{ cashByPid.get(cur.a) ?? 0 }}</b></span>
@@ -1201,7 +1210,7 @@ onUnmounted(() => {
 
       <!-- stage card -->
       <div v-if="card" :key="`card-${card.big}`" class="stage-card" :style="{ color: card.color }">
-        <div v-if="card.kicker" class="kicker">{{ card.kicker }}</div>
+        <div v-if="card.kicker" class="kicker">{{ dootText(card.kicker) }}</div>
         <div class="big pop">{{ card.big }}</div>
         <div v-if="card.sub" class="sub">{{ card.sub }}</div>
       </div>
@@ -1214,7 +1223,7 @@ onUnmounted(() => {
         <div class="pf-name" :style="{ color: performing === 'left' ? LEFT_COLOR : RIGHT_COLOR }">
           <Icon name="mic" :size="26" />
           <b>{{ performing === 'left' ? curLeft.name : curRight.name }}</b>
-          <span v-if="performRing" class="live-tag">PERFORM LIVE</span>
+          <span v-if="performRing" class="live-tag">{{ dootText('PERFORM LIVE') }}</span>
           <CountdownRing v-if="performRing" :remaining="performRing.remaining" :total="performRing.total" />
         </div>
         <div class="verse-box" :style="{ borderColor: performing === 'left' ? LEFT_COLOR : RIGHT_COLOR, color: performing === 'left' ? LEFT_COLOR : RIGHT_COLOR }">
@@ -1233,44 +1242,44 @@ onUnmounted(() => {
 
       <!-- vote panel -->
       <div v-if="fine === 'vote'" class="vote">
-        <h2>WHO TOOK THE ROUND?</h2>
+        <h2>{{ dootText('WHO TOOK THE ROUND?') }}</h2>
         <div class="pair">
           <div class="voter p1">
             <div class="nm">{{ curLeft.name }}</div>
             <div class="bar-wrap"><div class="bar" :style="{ width: `${votePct.a}%` }" /></div>
-            <div class="pct">{{ liveTally.votesA }} {{ liveTally.votesA === 1 ? 'vote' : 'votes' }}</div>
+            <div class="pct">{{ liveTally.votesA }} {{ liveTally.votesA === 1 ? dootText('vote') : dootText('votes') }}</div>
           </div>
           <div class="voter p2">
             <div class="nm">{{ curRight.name }}</div>
             <div class="bar-wrap"><div class="bar" :style="{ width: `${votePct.b}%` }" /></div>
-            <div class="pct">{{ liveTally.votesB }} {{ liveTally.votesB === 1 ? 'vote' : 'votes' }}</div>
+            <div class="pct">{{ liveTally.votesB }} {{ liveTally.votesB === 1 ? dootText('vote') : dootText('votes') }}</div>
           </div>
         </div>
-        <p class="hint">Phones are voting. Reveal when the crowd has spoken.</p>
+        <p class="hint">{{ dootText('Phones are voting. Reveal when the crowd has spoken.') }}</p>
         <!-- Persistent live region: the tally bars above are visual-only, so a
              screen reader on the big screen hears the count move too. -->
         <p class="sr-tally" role="status">
-          {{ liveTally.votesA + liveTally.votesB }} votes in: {{ curLeft.name }} {{ liveTally.votesA }}, {{ curRight.name }} {{ liveTally.votesB }}
+          {{ liveTally.votesA + liveTally.votesB }} {{ dootText('votes in:') }} {{ curLeft.name }} {{ liveTally.votesA }}, {{ curRight.name }} {{ liveTally.votesB }}
         </p>
       </div>
 
       <!-- driving note (a delegated MC drives from their phone) -->
       <div v-if="driverName" class="driving-note">
-        <span class="dn-label"><Icon name="mc" :size="16" /> {{ driverName }} is driving</span>
-        <button type="button" class="take-back" @click="room.host.setDriver(null)">Take back</button>
+        <span class="dn-label"><Icon name="mc" :size="16" /> {{ driverName }} {{ dootText('is driving') }}</span>
+        <button type="button" class="take-back" @click="room.host.setDriver(null)">{{ dootText('Take back') }}</button>
       </div>
 
       <!-- controls -->
       <div class="ctrls">
-        <button class="ctrl" type="button" :aria-label="muted ? 'Unmute' : 'Mute'" @click="setMuted(!muted)">
+        <button class="ctrl" type="button" :aria-label="muted ? dootText('Unmute') : dootText('Mute')" @click="setMuted(!muted)">
           <Icon :name="muted ? 'mute' : 'volume'" :size="20" />
         </button>
-        <button v-if="pending && fine !== 'vote'" class="ctrl" type="button" aria-label="Skip" @click="skip">
+        <button v-if="pending && fine !== 'vote'" class="ctrl" type="button" :aria-label="dootText('Skip')" @click="skip">
           <Icon name="skip" :size="20" />
         </button>
-        <DButton v-if="fine === 'vote'" variant="primary" @click="resolveVote">Reveal the winner</DButton>
+        <DButton v-if="fine === 'vote'" variant="primary" @click="resolveVote">{{ dootText('Reveal the winner') }}</DButton>
         <DButton v-else-if="fine === 'result'" variant="primary" @click="advanceMatchup">
-          <span class="btn-ico"><template v-if="isLastMatchup"><Icon name="crown" :size="18" /> Crown the MC</template><template v-else>Next battle</template></span>
+          <span class="btn-ico"><template v-if="isLastMatchup"><Icon name="crown" :size="18" /> {{ dootText('Crown the MC') }}</template><template v-else>{{ dootText('Next battle') }}</template></span>
         </DButton>
       </div>
     </div>
@@ -1290,22 +1299,22 @@ onUnmounted(() => {
     <ControlBar
       :round-index="0"
       :round-count="1"
-      :state-label="state === 'open' ? 'Writing bars' : state === 'locked' ? 'Mic closed' : 'Get ready'"
+      :state-label="dootText(state === 'open' ? 'Writing bars' : state === 'locked' ? 'Mic closed' : 'Get ready')"
       :locked-in="lockCount.locked"
       :total="state === 'open' ? lockCount.total : 0"
     >
       <CountdownRing v-if="countdown" :remaining="countdown.remaining" :total="countdown.total" />
       <DButton v-if="room.host.can('open')" variant="primary" size="lg" @click="room.host.openVoting()">
-        Open the mic
+        {{ dootText('Open the mic') }}
       </DButton>
       <DButton v-else-if="room.host.can('lock')" variant="primary" size="lg" @click="room.host.lock()">
-        Close the mic →
+        {{ dootText('Close the mic →') }}
       </DButton>
-      <span v-else class="building">Building the bracket…</span>
+      <span v-else class="building">{{ dootText('Building the bracket…') }}</span>
     </ControlBar>
   </div>
 
-  <div v-else class="stage"><p>Getting the cypher ready…</p></div>
+  <div v-else class="stage"><p>{{ dootText('Getting the cypher ready…') }}</p></div>
 </template>
 
 <style scoped>

@@ -1,4 +1,9 @@
 <script setup lang="ts">
+import { useDootText } from '@doot-games/ui/locale'
+
+/** Traducción de la interfaz. @author Sergio Vargas */
+const dootText = useDootText()
+
 /**
  * "Pull from a deck" for one round: a `draw: N` control + a list of field bindings
  * (a content field <- a deck column). Introspective: it lists the block's bindable
@@ -102,30 +107,30 @@ function removeRow(field: string) {
 
 <template>
   <div class="rb">
-    <p v-if="!hasDecks" class="rb-hint">Add a deck in <strong>Decks</strong> to pull this round's fields from a row.</p>
+    <p v-if="!hasDecks" class="rb-hint">{{ dootText('Add a deck in') }} <strong>{{ dootText('Decks') }}</strong> {{ dootText('to pull this round\'s fields from a row.') }}</p>
     <template v-else>
       <label class="rb-draw">
-        <span class="rb-label">Play</span>
+        <span class="rb-label">{{ dootText('Play') }}</span>
         <input type="number" min="1" max="50" class="rb-num" :value="draw" @input="setDraw(Number(($event.target as HTMLInputElement).value))" />
-        <span class="rb-label">round{{ draw === 1 ? '' : 's' }}, a different row each.</span>
+        <span class="rb-label">{{ dootText('round') }}{{ draw === 1 ? '' : 's' }}{{ dootText(', a different row each.') }}</span>
       </label>
 
       <div v-for="r in rows" :key="r.field" class="rb-row">
-        <select class="rb-sel" :value="r.field" aria-label="Field" @change="updateRow(r.field, { field: ($event.target as HTMLSelectElement).value })">
+        <select class="rb-sel" :value="r.field" :aria-label="dootText('Field')" @change="updateRow(r.field, { field: ($event.target as HTMLSelectElement).value })">
           <option v-for="f in bindableFields" :key="f" :value="f">{{ f }}</option>
         </select>
         <span class="rb-arrow">←</span>
-        <select class="rb-sel" :value="r.deck" aria-label="Deck" @change="updateRow(r.field, { deck: ($event.target as HTMLSelectElement).value })">
+        <select class="rb-sel" :value="r.deck" :aria-label="dootText('Deck')" @change="updateRow(r.field, { deck: ($event.target as HTMLSelectElement).value })">
           <option v-for="d in deckIds" :key="d" :value="d">{{ d }}</option>
         </select>
         <span class="rb-dot">.</span>
-        <select class="rb-sel" :value="r.column" aria-label="Column" @change="updateRow(r.field, { column: ($event.target as HTMLSelectElement).value })">
+        <select class="rb-sel" :value="r.column" :aria-label="dootText('Column')" @change="updateRow(r.field, { column: ($event.target as HTMLSelectElement).value })">
           <option v-for="c in columnsFor(r.field, r.deck)" :key="c.key" :value="c.key">{{ c.key }}{{ c.type === 'image' ? ' ▦' : '' }}</option>
         </select>
-        <button type="button" class="rb-x" aria-label="Remove binding" @click="removeRow(r.field)">✕</button>
+        <button type="button" class="rb-x" :aria-label="dootText('Remove binding')" @click="removeRow(r.field)">✕</button>
       </div>
 
-      <button type="button" class="btn btn-ghost btn-sm" :disabled="!bindableFields.length" @click="addBinding">+ Bind a field to a deck</button>
+      <button type="button" class="btn btn-ghost btn-sm" :disabled="!bindableFields.length" @click="addBinding">{{ dootText('+ Bind a field to a deck') }}</button>
     </template>
   </div>
 </template>

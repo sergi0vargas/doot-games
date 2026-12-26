@@ -1,4 +1,9 @@
 <script setup lang="ts">
+import { useDootText } from '@doot-games/ui/locale'
+
+/** Traducción de la interfaz. @author Sergio Vargas */
+const dootText = useDootText()
+
 /**
  * Big-screen Answer view. While players type it shows only a COUNT (showing the
  * typed answers would let people copy each other). At reveal it shows THE answer
@@ -43,15 +48,15 @@ const winners = computed(() => {
     <template v-if="!done">
       <div class="big-count">
         <span class="num mono">{{ count }}</span>
-        <span class="lbl">{{ state === 'locked' ? 'answers locked in' : 'answers so far' }}</span>
+        <span class="lbl">{{ state === 'locked' ? dootText('answers locked in') : dootText('answers so far') }}</span>
       </div>
       <div v-if="state !== 'locked'" class="dots" aria-hidden="true"><span /><span /><span /></div>
-      <p class="hint">{{ state === 'locked' ? 'Let’s see who got it…' : 'Type what you think…' }}</p>
+      <p class="hint">{{ state === 'locked' ? dootText('Let’s see who got it…') : dootText('Type what you think…') }}</p>
     </template>
     <template v-else>
-      <p class="kicker">The answer</p>
-      <h3 class="reveal-answer">{{ theAnswer || 'No answer set' }}</h3>
-      <p class="tally">{{ winners.length }} of {{ count }} got it</p>
+      <p class="kicker">{{ dootText('The answer') }}</p>
+      <h3 class="reveal-answer">{{ theAnswer || dootText('No answer set') }}</h3>
+      <p class="tally">{{ winners.length }} {{ dootText('of') }} {{ count }} {{ dootText('got it') }}</p>
       <ul v-if="winners.length" class="winners">
         <li v-for="(w, i) in winners.slice(0, 8)" :key="i" class="win mono">{{ w }}</li>
       </ul>

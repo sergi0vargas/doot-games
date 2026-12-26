@@ -1,15 +1,22 @@
 <script setup lang="ts">
+import { useDootText } from '@doot-games/ui/locale'
+
+/** Traducción de la interfaz. @author Sergio Vargas */
+const dootText = useDootText()
+
 /**
  * Hosts a game on the big screen. Client-only (it opens a CLASP connection):
  * it creates a room, loads the plugin's default composition (publishing a
  * redacted config), provides the room, and renders the game's Host view, the
  * generic block renderer, or the plugin's own override.
  */
+import { colombiaGames, colombiaGame, drawColombia, defaultQuizSize, type ColombiaLevel } from '../utils/trivia-colombia'
+import { builtinGame } from '../i18n'
 import { createClaspRelay } from '@doot-games/engine'
 import { provideDootRoom, useDootRoom } from '@doot-games/engine/vue'
 import { GameHost, getPlugin, inlineDecks, poolRowsFor } from '@doot-games/games'
 import { DootLogo, Stage } from '@doot-games/ui'
-import { computed, onScopeDispose, provide, reactive, watch } from 'vue'
+import { computed, onScopeDispose, provide, reactive, ref, watch } from 'vue'
 
 import type { GameComposition } from '@doot-games/sdk'
 
@@ -23,6 +30,8 @@ const props = defineProps<{
    *  Used to record a play (durable historical stat) when the room actually starts. */
   gameId?: string
 }>()
+const { $language } = useNuxtApp()
+const language = $language.value
 const runtime = useRuntimeConfig()
 
 const plugin = getPlugin(props.pluginId)
@@ -38,9 +47,15 @@ const themeState = useState<string>('doot-theme', () => 'doot')
 // refresh of THIS game resumes it. See useHostSession.
 // An editor hand-off (`?draft=1`) is a different game from the stock type, so it gets
 // its own room + lobby memory: sharing one would resume one's run inside the other.
+const draft = useGameDraft()
+const query = useRoute().query
+const fromDraft = query.draft === '1' && draft.value?.pluginId === props.pluginId ? draft.value : null
+const quizSeed = !props.config ? fromDraft?.colombiaSeed : undefined
+const supportsQuiz = !!quizSeed || (!props.config && !fromDraft && colombiaGames.includes(props.pluginId))
+const dedicated = supportsQuiz && (!!quizSeed || query.trivia === 'colombia')
 const sessionContext = props.gameId
-  ? `g:${props.gameId}`
-  : `${useRoute().query.draft === '1' ? 'd' : 'p'}:${props.pluginId}`
+  ? 'g:' + props.gameId
+  : dedicated ? 'colombia:' + (quizSeed ?? props.pluginId) : (query.draft === '1' ? 'd:' : 'p:') + props.pluginId
 const { room: roomCode, token: hostToken, lobby: savedLobby } = useHostSession({ context: sessionContext })
 const relay = createClaspRelay(runtime.public.relayUrl as string, { name: 'doot-host' }, { assets: createEphemeralAssets(roomCode) })
 const room = useDootRoom({ relay, room: roomCode, role: 'host', hostToken, nameFilter: playerNameFilter })
@@ -56,9 +71,6 @@ watch(() => room.code.value, (c) => persistHostRoom(sessionContext, c))
 // Only an explicit editor hand-off (`?draft=1`, which a host-tab reload keeps) reads
 // the draft. The draft is never cleared, so without the flag every later "Host now"
 // for this game type in the tab hosted the last edit instead of the stock game.
-const draft = useGameDraft()
-const wantsDraft = useRoute().query.draft === '1'
-const fromDraft = wantsDraft && draft.value && draft.value.pluginId === plugin.manifest.id ? draft.value : null
 // Theme precedence: a saved game's theme > the draft's theme (survives a host-tab
 // reload via the persisted draft) > the global selection.
 const themeId = props.themeId ?? fromDraft?.themeId ?? themeState.value
@@ -79,8 +91,10 @@ const poolDeckInline = game.contentPool ? inlineDecks((props.config ?? fromDraft
 // fresh-hosted flagship, OR a saved game that attaches a creator pool deck (so the
 // slider re-samples their deck). Provided to the GameHost lobby. Null otherwise.
 const usesPool = (!props.config && !fromDraft && !!game.buildConfig) || (!!poolDeckInline && !!game.buildConfig)
+// Solo se filtra el banco integrado. Las ediciones y los mazos conservan sus rondas.
+const picker = useCategoryRounds(usesPool && !poolDeckInline ? [game] : [], sessionContext, savedLobby)[game.manifest.id]
 const roundConfig =
-  usesPool && game.roundOptions ? reactive({ ...game.roundOptions, value: game.roundOptions.default }) : null
+  usesPool && !picker && game.roundOptions ? reactive({ ...game.roundOptions, value: game.roundOptions.default }) : null
 // When a creator pool deck is attached, clamp the slider's ceiling (and starting value) to
 // the number of USABLE rows, so the host can't ask for more rounds than there is content.
 // buildConfig already clamps internally; this just makes the slider tell the truth. Kept at
@@ -95,10 +109,25 @@ provide('dootRoundConfig', roundConfig)
 // Restore the round count from a prior load of THIS context BEFORE the first load()
 // (useHostedGame restores timers + filter), so a reload rebuilds the identical config
 // and the engine can resume the running game instead of resetting.
+if (dedicated && roundConfig) roundConfig.value = Math.min(defaultQuizSize, roundConfig.max)
 if (savedLobby && roundConfig && typeof savedLobby.roundCount === 'number') {
   roundConfig.value = Math.min(Math.max(savedLobby.roundCount, roundConfig.min), roundConfig.max)
 }
 
+const level = ref<ColombiaLevel | 'off'>(supportsQuiz ? savedLobby?.colombiaLevel ?? (dedicated ? 'mixed' : 'off') : 'off')
+const quizCount = ref(savedLobby?.roundCount || defaultQuizSize)
+const size = computed(() => picker?.selection.rounds ?? roundConfig?.value ?? (level.value !== 'off' ? quizCount.value : 0))
+let roundOffset = savedLobby?.roundOffset ?? 0
+
+if (roundConfig && supportsQuiz && game.manifest.id === 'quiz-or-die') {
+  const max = roundConfig.max
+  watch(level, current => {
+    roundConfig.max = current === 'off' ? max : Math.min(20, max)
+    roundConfig.value = Math.min(roundConfig.max, roundConfig.value)
+  }, { immediate: true })
+}
+
+/** Aplica el idioma de la sala solo al juego integrado, conservando los borradores y mazos propios. */
 function resolveConfig(): GameComposition {
   // A saved game that attaches a creator pool deck: re-run buildConfig over THEIR rows
   // (not the frozen config.rounds), so it stays replayable + honors the round slider.
@@ -107,10 +136,18 @@ function resolveConfig(): GameComposition {
     return game.buildConfig(roomCode, { rounds: roundConfig?.value, rows })
   }
   if (props.config) return props.config
+  if (level.value !== 'off') {
+    const cards = drawColombia(quizSeed ?? roomCode, level.value, size.value, roundOffset)
+    const stock = game.manifest.id === 'quiz-or-die' ? game.buildConfig?.(roomCode, { rounds: size.value }) : undefined
+    const base = fromDraft?.config ?? builtinGame(stock ?? game.defaultConfig, language)
+    return colombiaGame(game.manifest.id, cards, base)
+  }
   if (fromDraft?.config) return fromDraft.config
-  if (game.buildConfig)
-    return game.buildConfig(roomCode, roundConfig ? { rounds: roundConfig.value } : undefined)
-  return game.defaultConfig
+  const selection = picker?.selection ?? (roundConfig ? { rounds: roundConfig.value } : undefined)
+  const stock = game.buildConfig
+    ? game.buildConfig(roomCode, selection && { ...selection, roundOffset })
+    : game.defaultConfig
+  return builtinGame(stock, language)
 }
 
 function buildLoadedGame() {
@@ -120,16 +157,20 @@ function load() {
   room.host.loadGame(buildLoadedGame())
 }
 load()
-// "Play again": keep this crowd (no re-scan), wipe the previous game's scores, and
-// restart at round 1. nextGame() clears the prior inputs at every round address (so
-// no score bleed) but keeps the room + roster. Same room code, same content (the
-// pooled sample is seeded by the code). For a fresh group, use "New room" instead.
+/** Conserva la sala y avanza el mazo para los juegos que usan el desplazamiento. */
 function playAgain() {
+  roundOffset += size.value
+  persistHostLobby(sessionContext, { roundOffset })
   room.host.nextGame(buildLoadedGame())
 }
 provide('dootPlayAgain', playAgain)
 // Re-sample when the host changes the round count in the lobby (before start only).
-if (roundConfig) watch(() => roundConfig.value, () => { if (room.phase.value === 'lobby') load() })
+if (picker) watch(() => picker.selection, () => { if (room.phase.value === 'lobby') load() })
+watch([level, quizCount, () => roundConfig?.value], () => {
+  if (room.phase.value !== 'lobby') return
+  persistHostLobby(sessionContext, { colombiaLevel: level.value, roundCount: roundConfig?.value ?? quizCount.value })
+  load()
+})
 // Re-load with/without timers when the host toggles them (lobby only).
 watch(timersOff, () => { if (room.phase.value === 'lobby') load() })
 
@@ -156,7 +197,11 @@ watch(
   (phase) => {
     if (phase !== 'lobby') {
       persistHostLobby(sessionContext, {
-        roundCount: roundConfig?.value,
+        roundCount: level.value !== 'off' ? size.value : roundConfig?.value,
+        colombiaLevel: level.value,
+        // Responde o muere recarga al pedir revancha. Guarda la posición siguiente al terminar.
+        roundOffset: phase === 'results' && game.manifest.id === 'quiz-or-die' && level.value !== 'off'
+          ? roundOffset + size.value : roundOffset,
         timersOff: timersOff.value,
         contentFilter: contentFilter.value,
         fingerprint: hosted.fingerprint.value,
@@ -181,7 +226,7 @@ provide('dootNewRoom', newRoom)
 function endGame() {
   if (
     typeof window !== 'undefined' &&
-    !window.confirm('End this game and start a fresh room? Everyone in the current round will be sent to a new lobby.')
+    !window.confirm(dootText('End this game and start a fresh room? Everyone in the current round will be sent to a new lobby.'))
   )
     return
   newRoom()
@@ -191,26 +236,32 @@ function endGame() {
 <template>
   <Stage>
     <template #bar>
-      <NuxtLink to="/" class="home-link" aria-label="Doot home"><DootLogo :size="40" /></NuxtLink>
+      <NuxtLink to="/" class="home-link" :aria-label="dootText('Doot home')"><DootLogo :size="40" /></NuxtLink>
       <div class="bar-right">
-        <span class="chip">{{ playerCount }} {{ playerCount === 1 ? 'player' : 'players' }}</span>
+        <span class="chip">{{ playerCount }} {{ playerCount === 1 ? dootText('player') : dootText('players') }}</span>
         <span class="chip" :class="room.connected.value ? 'live' : 'dead'">
-          {{ room.connected.value ? 'connected' : 'connecting…' }}
+          {{ room.connected.value ? dootText('connected') : dootText('connecting…') }}
         </span>
         <span class="code mono">{{ room.code.value }}</span>
         <button
           v-if="room.phase.value === 'active'"
           type="button"
           class="newroom danger"
-          title="End this game and start a fresh room"
+          :title="dootText('End this game and start a fresh room')"
           @click="endGame"
         >
-          End game
+          {{ dootText('End game') }}
         </button>
-        <button v-else type="button" class="newroom" title="Start a fresh room with a new code" @click="newRoom">New room</button>
+        <button v-else type="button" class="newroom" :title="dootText('Start a fresh room with a new code')" @click="newRoom">{{ dootText('New room') }}</button>
       </div>
     </template>
-    <component :is="HostView" :plugin="plugin" />
+    <component :is="HostView" :plugin="plugin">
+      <template v-if="picker || supportsQuiz" #categoryPicker>
+        <CategoryRounds v-if="picker" :picker="picker" />
+        <ColombiaTrivia v-else v-model:level="level" :dedicated="dedicated"
+          :count="roundConfig ? undefined : quizCount" @update:count="quizCount = $event ?? defaultQuizSize" />
+      </template>
+    </component>
   </Stage>
 </template>
 

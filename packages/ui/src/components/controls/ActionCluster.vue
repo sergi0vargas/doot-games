@@ -1,4 +1,9 @@
 <script setup lang="ts">
+import { useDootText } from '../../locale'
+
+/** Traducción de la interfaz. @author Sergio Vargas */
+const dootText = useDootText()
+
 /**
  * A configurable face-button cluster. One `buttons` definition + a `layout`
  * discriminator render the classic arrangements: a 2-3 button `row`, a 4-button
@@ -25,7 +30,7 @@ const relay = (e: DigitalInputEvent) => emit('input', e)
 
 <template>
   <!-- row: 2-3 round buttons in a line -->
-  <div v-if="layout === 'row'" class="cluster row" role="group" aria-label="Action buttons">
+  <div v-if="layout === 'row'" class="cluster row" role="group" :aria-label="dootText('Action buttons')">
     <PadButton
       v-for="b in buttons"
       :key="b.id"
@@ -39,7 +44,7 @@ const relay = (e: DigitalInputEvent) => emit('input', e)
   </div>
 
   <!-- diamond: four buttons placed N/S/E/W -->
-  <div v-else-if="layout === 'diamond'" class="cluster diamond" role="group" aria-label="Action buttons">
+  <div v-else-if="layout === 'diamond'" class="cluster diamond" role="group" :aria-label="dootText('Action buttons')">
     <PadButton
       v-for="b in buttons"
       :key="b.id"
@@ -54,7 +59,7 @@ const relay = (e: DigitalInputEvent) => emit('input', e)
   </div>
 
   <!-- six: two rows of three (Genesis) -->
-  <div v-else-if="layout === 'six'" class="cluster six" role="group" aria-label="Action buttons">
+  <div v-else-if="layout === 'six'" class="cluster six" role="group" :aria-label="dootText('Action buttons')">
     <div class="row6">
       <PadButton
         v-for="b in buttons.slice(0, 3)"
@@ -82,7 +87,7 @@ const relay = (e: DigitalInputEvent) => emit('input', e)
   </div>
 
   <!-- abdiag: a diagonal pair (B upper-left, A lower-right) -->
-  <div v-else-if="layout === 'abdiag'" class="cluster abdiag" role="group" aria-label="Action buttons">
+  <div v-else-if="layout === 'abdiag'" class="cluster abdiag" role="group" :aria-label="dootText('Action buttons')">
     <PadButton
       v-if="buttons[0]"
       :id="buttons[0].id"
@@ -106,7 +111,7 @@ const relay = (e: DigitalInputEvent) => emit('input', e)
   </div>
 
   <!-- cbuttons: a spaced cross with a center C label (N64) -->
-  <div v-else class="cluster cbuttons" role="group" aria-label="C buttons">
+  <div v-else class="cluster cbuttons" role="group" :aria-label="dootText('C buttons')">
     <PadButton
       v-for="b in buttons"
       :key="b.id"

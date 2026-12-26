@@ -1,4 +1,9 @@
 <script setup lang="ts">
+import { useDootText } from '@doot-games/ui/locale'
+
+/** Traducción de la interfaz. @author Sergio Vargas */
+const dootText = useDootText()
+
 /**
  * Watches a room from a phone as audience (P4). Client-only: it connects as an
  * `audience` role (display-only, never submits, never counts toward the player cap),
@@ -65,25 +70,25 @@ onScopeDispose(() => {
 
   <PhoneShell v-else>
     <template #banner>
-      <div v-if="room.reconnecting.value" class="banner recon">Reconnecting…</div>
+      <div v-if="room.reconnecting.value" class="banner recon">{{ dootText('Reconnecting…') }}</div>
       <div v-else-if="hostGone" class="banner recon">
-        The host's screen went away. Waiting for them to come back…
+        {{ dootText('The host\'s screen went away. Waiting for them to come back…') }}
       </div>
-      <div v-else-if="room.error.value" class="banner err">{{ room.error.value }}</div>
+      <div v-else-if="room.error.value" class="banner err">{{ dootText(room.error.value) }}</div>
     </template>
     <template #top>
-      <span class="who"><DootLogo :size="26" /> <span class="who-name">Watching</span></span>
+      <span class="who"><DootLogo :size="26" /> <span class="who-name">{{ dootText('Watching') }}</span></span>
       <span class="conn mono" :class="{ live: room.connected.value }">
-        {{ room.connected.value ? 'live' : '…' }}
+        {{ room.connected.value ? dootText('live') : '…' }}
       </span>
     </template>
     <GameAudience v-if="plugin" :plugin="plugin" />
     <div v-else-if="notFound" class="loading deadroom">
-      <h2>Can't find room {{ code }}</h2>
-      <p>Double-check the code with the host, or the room may have ended.</p>
-      <NuxtLink to="/" class="btn btn-primary">Back to start</NuxtLink>
+      <h2>{{ dootText('Can\'t find room') }} {{ code }}</h2>
+      <p>{{ dootText('Double-check the code with the host, or the room may have ended.') }}</p>
+      <NuxtLink to="/" class="btn btn-primary">{{ dootText('Back to start') }}</NuxtLink>
     </div>
-    <div v-else class="loading">Joining room {{ code }}…</div>
+    <div v-else class="loading">{{ dootText('Joining room') }} {{ code }}…</div>
   </PhoneShell>
 </template>
 

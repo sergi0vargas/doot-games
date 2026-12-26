@@ -1,3 +1,4 @@
+import { useDootText } from '@doot-games/ui/locale'
 /**
  * Spotlight block, the parked round for the directed/spotlight pattern (Truth or
  * Share). Like Circuit Cypher's bars round, it gives the engine a single round to
@@ -42,14 +43,16 @@ const pill =
 const SpotlightPlayer = defineComponent({
   name: 'SpotlightPlayerPreview',
   props: { content: { type: Object as PropType<SpotlightContent>, default: () => ({}) } },
+  /** Traduce la vista previa de la ronda en el editor. @author Sergio Vargas */
   setup() {
+    const dootText = useDootText()
     return () =>
       h('div', { style: 'display:flex;flex-direction:column;gap:14px;text-align:center' }, [
-        h('div', { style: 'font-weight:800;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--mute)' }, 'Truth or Share'),
-        h('p', { style: 'margin:0;font-size:15px;line-height:1.5;color:var(--ink-soft)' }, 'When the spotlight lands on you, pick Truth (answer out loud) or Share (a photo), then answer or pass. Passing is always free.'),
+        h('div', { style: 'font-weight:800;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--mute)' }, dootText('Truth or Share')),
+        h('p', { style: 'margin:0;font-size:15px;line-height:1.5;color:var(--ink-soft)' }, dootText('When the spotlight lands on you, pick Truth (answer out loud) or Share (a photo), then answer or pass. Passing is always free.')),
         h('div', { style: 'display:flex;gap:10px' }, [
-          h('span', { style: 'flex:1;padding:14px;border-radius:12px;font-weight:800;background:var(--surface-2);border:var(--bd) solid var(--line-soft)' }, 'Truth'),
-          h('span', { style: 'flex:1;padding:14px;border-radius:12px;font-weight:800;background:var(--surface-2);border:var(--bd) solid var(--line-soft)' }, 'Share'),
+          h('span', { style: 'flex:1;padding:14px;border-radius:12px;font-weight:800;background:var(--surface-2);border:var(--bd) solid var(--line-soft)' }, dootText('Truth')),
+          h('span', { style: 'flex:1;padding:14px;border-radius:12px;font-weight:800;background:var(--surface-2);border:var(--bd) solid var(--line-soft)' }, dootText('Share')),
         ]),
       ])
   },
@@ -57,18 +60,20 @@ const SpotlightPlayer = defineComponent({
 const SpotlightHost = defineComponent({
   name: 'SpotlightHostPreview',
   props: { content: { type: Object as PropType<SpotlightContent>, default: () => ({}) } },
+  /** Traduce la vista previa de la ronda en el editor. @author Sergio Vargas */
   setup(props) {
+    const dootText = useDootText()
     return () => {
       const tier = props.content?.tier ?? 'mild'
       const turns = props.content?.turns ?? 5
       return h('div', { style: 'text-align:center;display:flex;flex-direction:column;gap:14px;align-items:center' }, [
-        h('div', { style: 'font-family:var(--font-display,inherit);font-size:24px;font-weight:800' }, 'Truth or Share'),
-        h('p', { style: 'margin:0;font-size:15px;color:var(--ink-soft);max-width:36ch;line-height:1.5' }, 'The spotlight rotates each turn. One player is put on the spot, picks Truth or Share, answers or passes, and the room reacts.'),
+        h('div', { style: 'font-family:var(--font-display,inherit);font-size:24px;font-weight:800' }, dootText('Truth or Share')),
+        h('p', { style: 'margin:0;font-size:15px;color:var(--ink-soft);max-width:36ch;line-height:1.5' }, dootText('The spotlight rotates each turn. One player is put on the spot, picks Truth or Share, answers or passes, and the room reacts.')),
         h('div', { style: 'display:flex;gap:10px' }, [
-          h('span', { style: pill }, `${turns} turns`),
-          h('span', { style: pill }, `${tier} tier`),
+          h('span', { style: pill }, `${turns} ${dootText('turns')}`),
+          h('span', { style: pill }, dootText(tier === 'mild' ? 'mild tier' : 'spicy tier')),
         ]),
-        h('p', { style: 'margin:0;font-size:13px;color:var(--mute)' }, 'Host this game to run the live spotlight.'),
+        h('p', { style: 'margin:0;font-size:13px;color:var(--mute)' }, dootText('Host this game to run the live spotlight.')),
       ])
     }
   },

@@ -1,4 +1,9 @@
 <script setup lang="ts">
+import { useDootText } from '@doot-games/ui/locale'
+
+/** Traducción de la interfaz. @author Sergio Vargas */
+const dootText = useDootText()
+
 /**
  * Phone vote for Most Likely To: tap a PLAYER from the lobby. The roster comes
  * from the room (the options are the lobby, not authored content). The chosen
@@ -23,7 +28,7 @@ function onSelect(i: number) {
 
 <template>
   <div class="ml-player">
-    <p class="empty" role="status">{{ roster.length ? '' : 'Waiting for players to join…' }}</p>
+    <p class="empty" role="status">{{ roster.length ? '' : dootText('Waiting for players to join…') }}</p>
     <OptionGrid
       v-if="roster.length"
       :options="roster.map((p) => ({ label: p.name }))"

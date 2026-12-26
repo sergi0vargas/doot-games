@@ -1,4 +1,9 @@
 <script setup lang="ts">
+import { useDootText } from '../locale'
+
+/** Traducción de la interfaz. @author Sergio Vargas */
+const dootText = useDootText()
+
 /**
  * A compact, theme-aware toolbar for a drawing round: a row of color swatches, an
  * optional brush-size toggle, and undo/clear. Deliberately small so it sits over a
@@ -28,7 +33,7 @@ const SIZES = [
 
 <template>
   <div class="draw-toolbar">
-    <div class="swatches" role="radiogroup" aria-label="Brush color">
+    <div class="swatches" role="radiogroup" :aria-label="dootText('Brush color')">
       <button
         v-for="c in COLORS"
         :key="c"
@@ -41,7 +46,7 @@ const SIZES = [
         @click="emit('update:color', c)"
       />
     </div>
-    <div v-if="showSizes" class="sizes" role="radiogroup" aria-label="Brush size">
+    <div v-if="showSizes" class="sizes" role="radiogroup" :aria-label="dootText('Brush size')">
       <button
         v-for="s in SIZES"
         :key="s.label"
@@ -55,8 +60,8 @@ const SIZES = [
       </button>
     </div>
     <div class="spacer" />
-    <button type="button" class="toolbtn" :disabled="!canUndo" @click="emit('undo')">Undo</button>
-    <button type="button" class="toolbtn" :disabled="!canUndo" @click="emit('clear')">Clear</button>
+    <button type="button" class="toolbtn" :disabled="!canUndo" @click="emit('undo')">{{ dootText('Undo') }}</button>
+    <button type="button" class="toolbtn" :disabled="!canUndo" @click="emit('clear')">{{ dootText('Clear') }}</button>
   </div>
 </template>
 

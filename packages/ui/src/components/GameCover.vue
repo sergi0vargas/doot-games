@@ -1,4 +1,10 @@
 <script setup lang="ts">
+import { useDootLanguage, useDootText } from '../locale'
+
+/** Traducción de la interfaz. @author Sergio Vargas */
+const dootText = useDootText()
+const language = useDootLanguage()
+
 /**
  * A theme-aware gradient cover for a game card (ported from doot-mockup.html's
  * `.cover` + `motifSVG`). No images needed: a gradient between two theme accent
@@ -7,7 +13,7 @@
  * restyle with the active theme.
  */
 import { computed, ref, watch } from 'vue'
-import { FLAGSHIP_COVERS } from '../covers'
+import { FLAGSHIP_COVERS, localizedCover } from '../covers'
 
 const props = withDefaults(
   defineProps<{
@@ -42,14 +48,14 @@ const imageFailed = ref(false)
 // A reused card instance can get a new image (e.g. filtered lists); clear the
 // failed flag so the new URL gets a fair chance to load.
 watch(
-  () => props.image,
+  () => [props.image, props.type, language.value],
   () => {
     imageFailed.value = false
   },
 )
 // Flagship covers ship in /public/covers; the shared map (covers.ts) is the one
 // source of truth for cards AND og:image, so the two can never drift.
-const coverSrc = computed(() => props.image || FLAGSHIP_COVERS[props.type] || null)
+const coverSrc = computed(() => props.image || localizedCover(FLAGSHIP_COVERS[props.type] ?? '', language.value) || null)
 const showImage = computed(() => !!coverSrc.value && !imageFailed.value)
 
 const ACCENTS = ['--c1', '--c2', '--c3', '--c4', '--c5', '--primary']
@@ -304,7 +310,7 @@ const SF = 'rgba(255,255,255,.32)'
       </template>
     </svg>
     <span v-if="!showImage" class="ini" aria-hidden="true">{{ initial }}</span>
-    <span v-if="live > 0" class="live"><i />{{ live }} live</span>
+    <span v-if="live > 0" class="live"><i />{{ live }} {{ dootText('live') }}</span>
   </div>
 </template>
 

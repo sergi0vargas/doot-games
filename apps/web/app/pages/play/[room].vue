@@ -1,4 +1,9 @@
 <script setup lang="ts">
+import { useDootText } from '@doot-games/ui/locale'
+
+/** Traducción de la interfaz. @author Sergio Vargas */
+const dootText = useDootText()
+
 import { RoomRuntime, addr, createClaspRelay } from '@doot-games/engine'
 import { DootLogo, JoinForm } from '@doot-games/ui'
 import { ref } from 'vue'
@@ -104,11 +109,12 @@ async function probeName(
       <div v-else class="gate">
         <div class="panel card">
           <DootLogo :size="48" />
-          <p class="lead">Joining room <b class="mono">{{ roomCode }}</b></p>
+          <LanguagePicker />
+          <p class="lead">{{ dootText('Joining room') }} <b class="mono">{{ roomCode }}</b></p>
           <JoinForm :initial-code="roomCode" :initial-name="savedName" :probe="probeName" @join="onJoin" @watch="onWatch" />
         </div>
       </div>
-      <template #fallback><div class="gate">Loading…</div></template>
+      <template #fallback><div class="gate">{{ dootText('Loading…') }}</div></template>
     </ClientOnly>
   </main>
 </template>

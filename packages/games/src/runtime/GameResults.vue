@@ -1,4 +1,10 @@
 <script setup lang="ts">
+import { formatMessage, scoreText, useDootLanguage, useDootText } from '@doot-games/ui/locale'
+
+/** Traducción de la interfaz. @author Sergio Vargas */
+const dootText = useDootText()
+const language = useDootLanguage()
+
 /**
  * Generic results page: renders whatever fragments the blocks contributed.
  *
@@ -27,6 +33,32 @@ const props = withDefaults(
   }>(),
   { me: null, compact: false, teams: () => [], order: () => [] },
 )
+
+/** Conserva los nombres registrados al anunciar quién ganó. */
+const headline = computed(() => {
+  const text = props.results.headline ?? ''
+  if (language.value === 'en') return text
+  // Los complementos publican los mismos resultados para todos los dispositivos.
+  for (const [suffix, action] of [
+    [' thinks like the room', ' piensa como el grupo'],
+    [' has the best eye', ' tiene el mejor ojo'],
+    [' is most likely', ' recibió más votos'],
+    [' takes the crown', ' se lleva la corona'],
+    [' reads the room', ' conoce mejor al grupo'],
+    [' owned the room', ' se robó el espectáculo'],
+    [' got the first bingo', ' cantó el primer bingo'],
+    [' called it best', ' hizo los mejores pronósticos'],
+    [' runs the cypher!', ' ganó la batalla de rap'],
+    [' escaped the house', ' escapó de la casa'],
+  ] as const) {
+    if (text.endsWith(suffix)) return text.slice(0, -suffix.length) + action
+  }
+  if (text.endsWith(' wins')) return '¡Ganó ' + text.slice(0, -5) + '!'
+  if (text.endsWith(' tie for the win')) return 'Empate entre ' + text.slice(0, -16).replace(/ & ([^&]+)$/, ' y $1')
+  const tie = /^(\d+)-way tie: (.+)$/.exec(text)
+  if (tie) return 'Empate entre ' + tie[1] + ' jugadores · ' + (tie[2] ?? '').replace(/ & ([^&]+)$/, ' y $1')
+  return dootText(text)
+})
 
 const hasLeaderboard = computed(() => !!props.results.leaderboard && props.results.leaderboard.length > 0)
 const hasTeams = computed(() => !!props.results.teamLeaderboard && props.results.teamLeaderboard.length > 0)
@@ -71,6 +103,7 @@ const myResult = computed(() => {
 })
 /** "1st", "2nd", "3rd", "11th"... */
 function ordinal(n: number): string {
+  if (language.value === 'es-CO') return `${n}.º`
   const rem100 = n % 100
   if (rem100 >= 11 && rem100 <= 13) return `${n}th`
   const suffix = { 1: 'st', 2: 'nd', 3: 'rd' }[n % 10] ?? 'th'
@@ -277,7 +310,19 @@ watch(slides, (s) => {
 const currentSlide = computed(() => slides.value[current.value] ?? null)
 const currentKind = computed(() => currentSlide.value?.kind ?? null)
 const currentDist = computed(() => (currentSlide.value?.kind === 'dist' ? currentSlide.value.dist : null))
-const currentLabel = computed(() => currentSlide.value?.label ?? '')
+/** Conserva los títulos que escribió el autor de cada pregunta. */
+function slideLabel(slide: Slide): string {
+  if (slide.kind !== 'dist') return dootText(slide.label)
+  const title = slide.label.replace(/, continued$/, '')
+  const systemTitles = ['Breakdown', 'Who the room suspected', 'How the room rated them', 'Best answers', 'Most divisive', 'The hive mind', 'The truth, and who found it']
+  const category = /^The faker among "(.+)"$/.exec(title)?.[1]
+  const localized = category
+    ? formatMessage(dootText('The faker among "{category}"'), { category })
+    : systemTitles.includes(title) ? dootText(title) : title
+  if (title === slide.label) return localized
+  return localized + (language.value === 'en' ? ', continued' : ', continuación')
+}
+const currentLabel = computed(() => currentSlide.value ? slideLabel(currentSlide.value) : '')
 // The "podium" payoff is the team board when teams are on, else the leaderboard.
 const onPodium = computed(() => currentKind.value === 'teams' || currentKind.value === 'leaderboard')
 
@@ -373,8 +418,8 @@ onBeforeUnmount(() => {
   <div class="results" :class="compact ? 'compact' : 'carousel'">
     <ConfettiBurst v-if="showConfetti" />
     <header class="rhead">
-      <div class="kicker">That is a wrap</div>
-      <h1 :class="{ long: (results.headline ?? '').length > 44 }">{{ results.headline }}</h1>
+      <div class="kicker">{{ dootText('That is a wrap') }}</div>
+      <h1 :class="{ long: (results.headline ?? '').length > 44 }">{{ headline }}</h1>
     </header>
 
     <!-- Phone: the same sections in the same order as the big screen, stacked, with
@@ -386,29 +431,29 @@ onBeforeUnmount(() => {
       <!-- "won" needs a real win: first place on a positive score. At zero nobody placed,
            so every phone would otherwise get the winner tint beside "No score". -->
       <section v-if="myResult" class="panel mine" :class="{ won: myResult.ranked && myResult.score > 0 && myResult.place === 1 }">
-        <p class="mine-kicker mono">Your result</p>
+        <p class="mine-kicker mono">{{ dootText('Your result') }}</p>
         <p v-if="myResult.ranked" class="mine-place">
           <span class="mine-ord">{{ ordinal(myResult.place) }}</span>
-          <span class="mine-of">of {{ myResult.of }}</span>
+          <span class="mine-of">{{ dootText('of') }} {{ myResult.of }}</span>
         </p>
         <p v-else class="mine-place">
-          <span class="mine-ord none">No score</span>
+          <span class="mine-ord none">{{ dootText('No score') }}</span>
         </p>
         <!-- The board's own words for this player's line ("2 / 3", "4 votes",
              "$1200 bankroll"): blocks score in their own units, so the card repeats
              what the board says rather than asserting a unit of its own. -->
-        <p v-if="myResult.detail" class="mine-detail strong">{{ myResult.detail }}</p>
+        <p v-if="myResult.detail" class="mine-detail strong">{{ scoreText(myResult.detail, language) }}</p>
         <p v-else-if="myResult.ranked" class="mine-detail strong">
-          {{ myResult.score }} {{ myResult.score === 1 ? 'point' : 'points' }}
+          {{ myResult.score }} {{ myResult.score === 1 ? dootText('point') : dootText('points') }}
         </p>
         <p v-if="myResult.ranked && myResult.sharedWith > 0" class="mine-detail">
-          Tied with {{ myResult.sharedWith }} other player{{ myResult.sharedWith === 1 ? '' : 's' }}.
+          {{ dootText('Tied with') }} {{ myResult.sharedWith }} {{ dootText(myResult.sharedWith === 1 ? 'other player' : 'other players') }}.
         </p>
-        <p v-if="!myResult.ranked" class="mine-detail">Nobody scored in this one.</p>
+        <p v-if="!myResult.ranked" class="mine-detail">{{ dootText('Nobody scored in this one.') }}</p>
       </section>
       <template v-for="(s, si) in slides" :key="si">
         <section v-if="s.kind === 'teams'" class="panel board">
-          <h3>Team scores</h3>
+          <h3>{{ dootText('Team scores') }}</h3>
           <ol class="teamboard">
             <li
               v-for="(t, i) in results.teamLeaderboard"
@@ -420,14 +465,14 @@ onBeforeUnmount(() => {
               <span class="team-rank mono">{{ i + 1 }}</span>
               <span class="team-dot" aria-hidden="true" />
               <span class="team-name">{{ t.team }}</span>
-              <span class="team-meta">{{ t.members }} player{{ t.members === 1 ? '' : 's' }}</span>
+              <span class="team-meta">{{ t.members }} {{ dootText(t.members === 1 ? 'player' : 'players') }}</span>
               <span class="team-score mono">{{ t.score }}</span>
             </li>
           </ol>
         </section>
 
         <section v-else-if="s.kind === 'leaderboard'" class="panel board">
-          <h3>Leaderboard</h3>
+          <h3>{{ dootText('Leaderboard') }}</h3>
           <Leaderboard
             :entries="results.leaderboard ?? []"
             :highlight="me"
@@ -438,22 +483,22 @@ onBeforeUnmount(() => {
         </section>
 
         <section v-else-if="s.kind === 'awards'" class="panel awards">
-          <h3>{{ AWARDS_LABEL }}</h3>
+          <h3>{{ dootText(AWARDS_LABEL) }}</h3>
           <div v-for="(a, i) in results.awards" :key="i" class="award">
             <img v-if="awardImage(a.image)" class="award-img" :src="awardImage(a.image)" alt="" @error="markAwardBroken(a.image)" />
             <div class="award-text">
-              <div class="al">{{ a.label }}</div>
+              <div class="al">{{ scoreText(dootText(a.label), language) }}</div>
               <div class="as">{{ a.subject }}</div>
             </div>
-            <div v-if="a.value != null" class="av">{{ a.value }}</div>
+            <div v-if="a.value != null" class="av">{{ scoreText(a.value, language) }}</div>
           </div>
         </section>
 
         <section v-else-if="s.kind === 'dist'" class="panel dist">
           <!-- The slide's label, not the raw title: a long podium is split across
                several sections and they must not all claim the same heading. -->
-          <h3>{{ s.label }}</h3>
-          <p v-if="!hasBars(s.dist)" class="nothing">Nothing to show for this one.</p>
+          <h3>{{ slideLabel(s) }}</h3>
+          <p v-if="!hasBars(s.dist)" class="nothing">{{ dootText('Nothing to show for this one.') }}</p>
           <WinnerBoard
             v-else-if="isPodium(s.dist)"
             :entries="podiumEntries(s.dist)"
@@ -465,7 +510,7 @@ onBeforeUnmount(() => {
       </template>
 
       <p v-if="nothingToShow" class="nothing">
-        No scores in this one, just the run itself.
+        {{ dootText('No scores in this one, just the run itself.') }}
       </p>
       <StatStrip v-if="hasStats" :stats="results.stats ?? []" />
     </div>
@@ -478,7 +523,7 @@ onBeforeUnmount(() => {
           v-if="slides.length > 1"
           type="button"
           class="cside"
-          aria-label="Previous section"
+          :aria-label="dootText('Previous section')"
           @click="go(-1)"
         >
           &lsaquo;
@@ -492,7 +537,7 @@ onBeforeUnmount(() => {
           <!-- Jump straight to a section. A long quiz is one breakdown per question,
                and stepping to question 17 with the arrows is 17 presses; the dots make
                every section one click, and show at a glance how many there are. -->
-          <nav v-if="slides.length > 1" class="cdots" aria-label="Results sections">
+          <nav v-if="slides.length > 1" class="cdots" :aria-label="dootText('Results sections')">
             <button
               v-for="(s, i) in slides"
               :key="i"
@@ -500,7 +545,7 @@ onBeforeUnmount(() => {
               class="cdot"
               :class="{ on: i === current }"
               :aria-current="i === current ? 'true' : undefined"
-              :aria-label="`${s.label} (${i + 1} of ${slides.length})`"
+              :aria-label="`${slideLabel(s)} (${i + 1} ${dootText('of')} ${slides.length})`"
               @click="goTo(i)"
             />
           </nav>
@@ -536,7 +581,7 @@ onBeforeUnmount(() => {
                     <span class="team-rank mono">{{ i + 1 }}</span>
                     <span class="team-dot" aria-hidden="true" />
                     <span class="team-name">{{ t.team }}</span>
-                    <span class="team-meta">{{ t.members }} player{{ t.members === 1 ? '' : 's' }}</span>
+                    <span class="team-meta">{{ t.members }} {{ dootText(t.members === 1 ? 'player' : 'players') }}</span>
                     <span class="team-score mono">{{ t.score }}</span>
                   </li>
                 </ol>
@@ -558,14 +603,14 @@ onBeforeUnmount(() => {
                   <div v-for="(a, i) in shownAwards" :key="i" class="award host">
                     <img v-if="awardImage(a.image)" class="award-img" :src="awardImage(a.image)" alt="" @error="markAwardBroken(a.image)" />
                     <div class="award-text">
-                      <div class="al">{{ a.label }}</div>
+                      <div class="al">{{ scoreText(dootText(a.label), language) }}</div>
                       <div class="as">{{ a.subject }}</div>
                     </div>
-                    <div v-if="a.value != null" class="av">{{ a.value }}</div>
+                    <div v-if="a.value != null" class="av">{{ scoreText(a.value, language) }}</div>
                   </div>
                 </div>
                 <p v-else-if="currentDist && !hasBars(currentDist)" class="nothing">
-                  Nothing to show for this one.
+                  {{ dootText('Nothing to show for this one.') }}
                 </p>
                 <WinnerBoard
                   v-else-if="currentDist && isPodium(currentDist)"
@@ -585,7 +630,7 @@ onBeforeUnmount(() => {
           v-if="slides.length > 1"
           type="button"
           class="cside"
-          aria-label="Next section"
+          :aria-label="dootText('Next section')"
           @click="go(1)"
         >
           &rsaquo;
@@ -595,7 +640,7 @@ onBeforeUnmount(() => {
       <!-- A game with no scored sections (e.g. a plain Draw gallery) has only the
            run tally; center it so the stage is not a blank box. -->
       <div v-if="!slides.length" class="cempty">
-        <p class="nothing">No scores in this one, just the run itself.</p>
+        <p class="nothing">{{ dootText('No scores in this one, just the run itself.') }}</p>
         <StatStrip v-if="hasStats" :stats="results.stats ?? []" />
       </div>
       <StatStrip v-else-if="hasStats" :stats="hostStats" class="cstats" compact />

@@ -1,4 +1,9 @@
 <script setup lang="ts">
+import { formatMessage, useDootText } from '@doot-games/ui/locale'
+
+/** Traducción de la interfaz. @author Sergio Vargas */
+const dootText = useDootText()
+
 import type { RelayValue, RoundState } from '@doot-games/engine'
 import { VoteBars, WinnerBoard } from '@doot-games/ui'
 import { computed } from 'vue'
@@ -62,7 +67,7 @@ const bars = computed(() => {
   <div class="rank-host">
     <WinnerBoard v-if="revealed" :entries="board" :crown="!tied" />
     <VoteBars v-else :bars="bars" />
-    <p class="voted mono">{{ voted === 0 ? 'Waiting for the first ranking…' : `${voted} ranked` }}</p>
+    <p class="voted mono">{{ voted === 0 ? dootText('Waiting for the first ranking…') : formatMessage(dootText('{count} ranked'), { count: voted }) }}</p>
   </div>
 </template>
 

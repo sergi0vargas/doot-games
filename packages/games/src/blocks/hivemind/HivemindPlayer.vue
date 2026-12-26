@@ -1,4 +1,9 @@
 <script setup lang="ts">
+import { useDootText } from '@doot-games/ui/locale'
+
+/** Traducción de la interfaz. @author Sergio Vargas */
+const dootText = useDootText()
+
 /** Phone input for a Hivemind round: a short, char-counted text field. The goal
  *  is to match the crowd, so the hint nudges toward the obvious answer. */
 import { computed } from 'vue'
@@ -22,12 +27,12 @@ function onInput(e: Event) {
       :value="modelValue.text"
       :maxlength="content.maxLength"
       :disabled="disabled"
-      :placeholder="content.placeholder || 'Say what everyone is thinking...'"
+      :placeholder="content.placeholder || dootText('Say what everyone is thinking...')"
       enterkeyhint="done"
-      aria-label="Your answer"
+      :aria-label="dootText('Your answer')"
       @input="onInput"
     />
-    <div class="counter mono" :class="{ low: remaining <= 5 }" aria-live="polite">{{ remaining }} left</div>
+    <div class="counter mono" :class="{ low: remaining <= 5 }" aria-live="polite">{{ remaining }} {{ dootText('left') }}</div>
   </div>
 </template>
 

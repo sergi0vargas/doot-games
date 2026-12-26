@@ -1,4 +1,9 @@
 <script setup lang="ts">
+import { useDootText } from '@doot-games/ui/locale'
+
+/** Traducción de la interfaz. @author Sergio Vargas */
+const dootText = useDootText()
+
 /**
  * Phone reveal for a Rate round: your score vs the room's average, per category,
  * formatted on the round's own scale (numbers, grades, or tiers). Second-screen
@@ -29,13 +34,13 @@ const rated = computed(() => rows.value.some((r) => r.mine != null))
 
 <template>
   <div class="rate-reveal big" aria-live="polite">
-    <h2>{{ rated ? 'You vs the room' : 'The room rated it' }}</h2>
+    <h2>{{ rated ? dootText('You vs the room') : dootText('The room rated it') }}</h2>
     <ul class="rows">
       <li v-for="r in rows" :key="r.id" class="row">
         <span class="cat">{{ r.label }}</span>
         <span class="vals">
-          <span class="you"><small>you</small> {{ r.mine ?? '-' }}</span>
-          <span class="room"><small>room</small> {{ r.room }}</span>
+          <span class="you"><small>{{ dootText('you') }}</small> {{ r.mine ?? '-' }}</span>
+          <span class="room"><small>{{ dootText('room') }}</small> {{ r.room }}</span>
         </span>
       </li>
     </ul>

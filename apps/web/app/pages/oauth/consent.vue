@@ -1,4 +1,9 @@
 <script setup lang="ts">
+import { useDootText } from '@doot-games/ui/locale'
+
+/** Traducción de la interfaz. @author Sergio Vargas */
+const dootText = useDootText()
+
 /**
  * OAuth consent screen for the "Connect with Claude" flow. The better-auth mcp /
  * oidc provider redirects the (already signed-in) user here with consent_code,
@@ -61,22 +66,22 @@ useHead({ title: 'Authorize' })
   <main>
     <div class="wrap consent">
       <div class="card">
-        <span class="kicker">Authorize</span>
-        <h1>Connect to your Doot account</h1>
-        <p class="lead">An app wants to build and save games to your Doot account. It can only do what you allow here.</p>
+        <span class="kicker">{{ dootText('Authorize') }}</span>
+        <h1>{{ dootText('Connect to your Doot account') }}</h1>
+        <p class="lead">{{ dootText('An app wants to build and save games to your Doot account. It can only do what you allow here.') }}</p>
 
         <ul class="scopes">
           <li v-for="s in scopes" :key="s">{{ scopeLabel(s) }}</li>
-          <li>Save games it builds to your account (as private drafts)</li>
+          <li>{{ dootText('Save games it builds to your account (as private drafts)') }}</li>
         </ul>
 
-        <p v-if="err" class="err" role="alert">{{ err }}</p>
+        <p v-if="err" class="err" role="alert">{{ dootText(err) }}</p>
 
         <div class="actions">
-          <button type="button" class="btn btn-primary btn-lg" :disabled="busy" @click="decide(true)">Allow</button>
-          <button type="button" class="btn btn-ghost btn-lg" :disabled="busy" @click="decide(false)">Deny</button>
+          <button type="button" class="btn btn-primary btn-lg" :disabled="busy" @click="decide(true)">{{ dootText('Allow') }}</button>
+          <button type="button" class="btn btn-ghost btn-lg" :disabled="busy" @click="decide(false)">{{ dootText('Deny') }}</button>
         </div>
-        <p class="fine">You can remove access later from your account settings.</p>
+        <p class="fine">{{ dootText('You can remove access later from your account settings.') }}</p>
       </div>
     </div>
   </main>

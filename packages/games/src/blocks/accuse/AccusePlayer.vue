@@ -1,4 +1,9 @@
 <script setup lang="ts">
+import { useDootText } from '@doot-games/ui/locale'
+
+/** Traducción de la interfaz. @author Sergio Vargas */
+const dootText = useDootText()
+
 /**
  * Phone vote for the Accuse round: read every clue attributed to its author, then
  * tap the player you think was bluffing. Your own clue is shown but not tappable
@@ -24,8 +29,8 @@ function pick(pid: string, name: string) {
 
 <template>
   <div class="accuse">
-    <p class="empty" role="status">{{ clues.length ? '' : 'Waiting for the clues...' }}</p>
-    <ul v-if="clues.length" class="clue-list" role="group" aria-label="Pick the faker">
+    <p class="empty" role="status">{{ clues.length ? '' : dootText('Waiting for the clues...') }}</p>
+    <ul v-if="clues.length" class="clue-list" role="group" :aria-label="dootText('Pick the faker')">
       <li v-for="c in clues" :key="c.pid">
         <button
           type="button"
@@ -35,8 +40,8 @@ function pick(pid: string, name: string) {
           :aria-pressed="modelValue.choice === c.pid"
           @click="pick(c.pid, c.name)"
         >
-          <span class="author">{{ c.name }}<span v-if="c.pid === myId" class="you"> (you)</span></span>
-          <span class="word" :class="{ quiet: !c.clue }">{{ c.clue || '(no clue)' }}</span>
+          <span class="author">{{ c.name }}<span v-if="c.pid === myId" class="you"> {{ dootText('(you)') }}</span></span>
+          <span class="word" :class="{ quiet: !c.clue }">{{ c.clue || dootText('(no clue)') }}</span>
         </button>
       </li>
     </ul>

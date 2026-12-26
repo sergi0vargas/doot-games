@@ -1,4 +1,9 @@
 <script setup lang="ts">
+import { useDootText } from '@doot-games/ui/locale'
+
+/** Traducción de la interfaz. @author Sergio Vargas */
+const dootText = useDootText()
+
 /**
  * The library deck editor: create or edit a reusable deck (name, description, kind,
  * visibility, remixable) and its columns + rows. Import a spreadsheet (CSV / paste
@@ -222,16 +227,16 @@ async function save() {
   <div class="de">
     <div class="de-meta">
       <label class="de-field">
-        <span class="de-label">Deck name</span>
+        <span class="de-label">{{ dootText('Deck name') }}</span>
         <input v-model="name" class="de-input" placeholder="e.g. World capitals" maxlength="120" />
       </label>
       <label class="de-field">
-        <span class="de-label">Description <small>(optional)</small></span>
-        <input v-model="description" class="de-input" placeholder="One line shown on the card" maxlength="300" />
+        <span class="de-label">{{ dootText('Description') }} <small>{{ dootText('(optional)') }}</small></span>
+        <input v-model="description" class="de-input" :placeholder="dootText('One line shown on the card')" maxlength="300" />
       </label>
 
       <div class="de-field">
-        <span class="de-label">Kind</span>
+        <span class="de-label">{{ dootText('Kind') }}</span>
         <div class="de-kinds">
           <button v-for="k in KINDS" :key="k.id" type="button" class="de-kind" :class="{ on: kind === k.id }" :title="k.hint" @click="selectKind(k.id)">{{ k.label }}</button>
         </div>
@@ -240,43 +245,43 @@ async function save() {
 
       <div class="de-row2">
         <label class="de-field">
-          <span class="de-label">Visibility</span>
+          <span class="de-label">{{ dootText('Visibility') }}</span>
           <select v-model="visibility" class="de-input">
-            <option value="private">Private (only you)</option>
-            <option value="unlisted">Unlisted (anyone with the link)</option>
-            <option value="public">Public (listed in the library)</option>
+            <option value="private">{{ dootText('Private (only you)') }}</option>
+            <option value="unlisted">{{ dootText('Unlisted (anyone with the link)') }}</option>
+            <option value="public">{{ dootText('Public (listed in the library)') }}</option>
           </select>
         </label>
         <label class="de-check">
           <input v-model="remixable" type="checkbox" />
-          <span>Let others copy this deck</span>
+          <span>{{ dootText('Let others copy this deck') }}</span>
         </label>
       </div>
     </div>
 
     <div class="de-toolbar">
-      <strong>{{ rows.length }} row{{ rows.length === 1 ? '' : 's' }} · {{ columns.length }} column{{ columns.length === 1 ? '' : 's' }}</strong>
+      <strong>{{ rows.length }} {{ dootText('row') }}{{ rows.length === 1 ? '' : 's' }} · {{ columns.length }} {{ dootText('column') }}{{ columns.length === 1 ? '' : 's' }}</strong>
       <div class="de-tools">
-        <button type="button" class="btn btn-ghost btn-sm" @click="importing = !importing">Import spreadsheet</button>
-        <button type="button" class="btn btn-ghost btn-sm" @click="addColumn">+ Column</button>
-        <button type="button" class="btn btn-ghost btn-sm" @click="addRow">+ Row</button>
+        <button type="button" class="btn btn-ghost btn-sm" @click="importing = !importing">{{ dootText('Import spreadsheet') }}</button>
+        <button type="button" class="btn btn-ghost btn-sm" @click="addColumn">{{ dootText('+ Column') }}</button>
+        <button type="button" class="btn btn-ghost btn-sm" @click="addRow">{{ dootText('+ Row') }}</button>
       </div>
     </div>
 
     <div v-if="importing" class="de-import">
-      <p class="de-label">Paste CSV or a copy from Google Sheets / Excel (first row = headers)</p>
-      <textarea v-model="pasteText" class="de-textarea" rows="5" placeholder="country, capital, flag&#10;France, Paris, https://…/fr.png" @input="preview = null" />
+      <p class="de-label">{{ dootText('Paste CSV or a copy from Google Sheets / Excel (first row = headers)') }}</p>
+      <textarea v-model="pasteText" class="de-textarea" rows="5" :placeholder="dootText('country, capital, flag France, Paris, https://…/fr.png')" @input="preview = null" />
       <div class="de-import-actions">
-        <button type="button" class="btn btn-ghost btn-sm" :disabled="!pasteText.trim()" @click="doPreview">Preview</button>
+        <button type="button" class="btn btn-ghost btn-sm" :disabled="!pasteText.trim()" @click="doPreview">{{ dootText('Preview') }}</button>
         <template v-if="preview && preview.columns.length">
-          <button type="button" class="btn btn-primary btn-sm" @click="applyImport('replace')">Replace all</button>
-          <button v-if="rows.length" type="button" class="btn btn-ghost btn-sm" @click="applyImport('append')">Append rows</button>
+          <button type="button" class="btn btn-primary btn-sm" @click="applyImport('replace')">{{ dootText('Replace all') }}</button>
+          <button v-if="rows.length" type="button" class="btn btn-ghost btn-sm" @click="applyImport('append')">{{ dootText('Append rows') }}</button>
         </template>
-        <button type="button" class="btn btn-ghost btn-sm" @click="importing = false">Cancel</button>
+        <button type="button" class="btn btn-ghost btn-sm" @click="importing = false">{{ dootText('Cancel') }}</button>
       </div>
       <div v-if="preview" class="de-preview">
-        <p v-if="!preview.columns.length" class="de-err">Couldn’t parse a header + rows. Check the paste.</p>
-        <p v-else class="de-ok">{{ preview.rows.length }} row{{ preview.rows.length === 1 ? '' : 's' }} · columns: {{ preview.columns.map((c) => c.key).join(', ') }}</p>
+        <p v-if="!preview.columns.length" class="de-err">{{ dootText('Couldn’t parse a header + rows. Check the paste.') }}</p>
+        <p v-else class="de-ok">{{ preview.rows.length }} {{ dootText('row') }}{{ preview.rows.length === 1 ? '' : 's' }} {{ dootText('· columns:') }} {{ preview.columns.map((c) => c.key).join(', ') }}</p>
         <ul v-if="preview.errors.length" class="de-errs"><li v-for="(e, i) in preview.errors.slice(0, 5)" :key="i">{{ e }}</li></ul>
       </div>
     </div>
@@ -290,11 +295,11 @@ async function save() {
               <input v-model="c.label" class="de-colname" :placeholder="c.key" @input="touched" />
               <div class="de-colctl">
                 <select v-model="c.type" class="de-coltype" @change="touched">
-                  <option value="text">text</option>
-                  <option value="image">image</option>
-                  <option value="number">number</option>
+                  <option value="text">{{ dootText('text') }}</option>
+                  <option value="image">{{ dootText('image') }}</option>
+                  <option value="number">{{ dootText('number') }}</option>
                 </select>
-                <button type="button" class="de-colx" :disabled="columns.length <= 1" aria-label="Remove column" @click="removeColumn(c.key)">✕</button>
+                <button type="button" class="de-colx" :disabled="columns.length <= 1" :aria-label="dootText('Remove column')" @click="removeColumn(c.key)">✕</button>
               </div>
             </th>
           </tr>
@@ -302,7 +307,7 @@ async function save() {
         <tbody>
           <tr v-for="(r, i) in rows" :key="i">
             <td class="de-rownum">
-              <button type="button" class="de-rowx" aria-label="Remove row" @click="removeRow(i)">✕</button>
+              <button type="button" class="de-rowx" :aria-label="dootText('Remove row')" @click="removeRow(i)">✕</button>
               <span class="mono">{{ i + 1 }}</span>
             </td>
             <td v-for="c in columns" :key="c.key" class="de-td">
@@ -310,10 +315,10 @@ async function save() {
                 <div class="de-img">
                   <img v-if="r[c.key]" :src="String(r[c.key])" alt="" class="de-thumb" />
                   <label class="de-imgbtn">
-                    {{ uploading === `${i}:${c.key}` ? '…' : r[c.key] ? 'Replace' : 'Upload' }}
+                    {{ uploading === `${i}:${c.key}` ? '…' : r[c.key] ? dootText('Replace') : dootText('Upload') }}
                     <input type="file" accept="image/*" class="visually-hidden" @change="onImagePick(i, c.key, $event)" />
                   </label>
-                  <input :value="r[c.key] ?? ''" class="de-cell de-cell-url" placeholder="or paste a URL" @input="setCell(i, c.key, ($event.target as HTMLInputElement).value)" />
+                  <input :value="r[c.key] ?? ''" class="de-cell de-cell-url" :placeholder="dootText('or paste a URL')" @input="setCell(i, c.key, ($event.target as HTMLInputElement).value)" />
                 </div>
               </template>
               <input v-else-if="c.type === 'number'" type="number" :value="r[c.key] ?? ''" class="de-cell" @input="setCell(i, c.key, ($event.target as HTMLInputElement).value === '' ? null : Number(($event.target as HTMLInputElement).value))" />
@@ -321,17 +326,17 @@ async function save() {
             </td>
           </tr>
           <tr v-if="!rows.length">
-            <td :colspan="columns.length + 1" class="de-empty">No rows yet. <button type="button" class="de-link" @click="addRow">Add one</button> or import a spreadsheet.</td>
+            <td :colspan="columns.length + 1" class="de-empty">{{ dootText('No rows yet.') }} <button type="button" class="de-link" @click="addRow">{{ dootText('Add one') }}</button> {{ dootText('or import a spreadsheet.') }}</td>
           </tr>
         </tbody>
       </table>
     </div>
 
     <div class="de-foot">
-      <p v-if="error" class="de-err">{{ error }}</p>
+      <p v-if="error" class="de-err">{{ dootText(error) }}</p>
       <div class="de-foot-actions">
-        <NuxtLink to="/decks" class="btn btn-ghost btn-sm">Cancel</NuxtLink>
-        <button type="button" class="btn btn-primary" :disabled="!canSave || saving" @click="save">{{ saving ? 'Saving…' : deckId ? 'Save deck' : 'Create deck' }}</button>
+        <NuxtLink to="/decks" class="btn btn-ghost btn-sm">{{ dootText('Cancel') }}</NuxtLink>
+        <button type="button" class="btn btn-primary" :disabled="!canSave || saving" @click="save">{{ saving ? dootText('Saving…') : deckId ? dootText('Save deck') : dootText('Create deck') }}</button>
       </div>
     </div>
   </div>

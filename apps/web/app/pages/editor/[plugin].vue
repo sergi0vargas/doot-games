@@ -1,4 +1,9 @@
 <script setup lang="ts">
+import { useDootText } from '@doot-games/ui/locale'
+
+/** Traducción de la interfaz. @author Sergio Vargas */
+const dootText = useDootText()
+
 const route = useRoute()
 const pluginId = computed(() => String(route.params.plugin))
 // Optional quick-start seed (/editor/custom?seed=guess): opens the builder with one
@@ -18,7 +23,7 @@ const seed = computed(() => {
          the instance and the new seed would not take). -->
     <GameEditor :key="`${pluginId}:${seed ?? ''}`" :plugin-id="pluginId" :seed="seed" />
     <template #fallback>
-      <div class="boot">Opening the editor…</div>
+      <div class="boot">{{ dootText('Opening the editor…') }}</div>
     </template>
   </ClientOnly>
 </template>

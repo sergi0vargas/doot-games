@@ -1,3 +1,4 @@
+import { formatMessage, useDootText } from '@doot-games/ui/locale'
 /**
  * Bingo block, the parked round for the Bingo custom-flow game. Like Circuit Cypher's
  * bars round or Truth or Share's spotlight, it gives the engine a single round to sit
@@ -37,16 +38,18 @@ const cell = 'aspect-ratio:1;display:flex;align-items:center;justify-content:cen
 const BingoPreview = defineComponent({
   name: 'BingoPreview',
   props: { content: { type: Object as PropType<BingoContent>, default: () => ({}) } },
+  /** Traduce la vista previa de la ronda en el editor. @author Sergio Vargas */
   setup(props) {
+    const dootText = useDootText()
     return () => {
       const size = props.content?.size ?? 5
       return h('div', { style: 'display:flex;flex-direction:column;gap:14px;text-align:center;align-items:center' }, [
-        h('div', { style: 'font-weight:800;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--mute)' }, 'Bingo'),
-        h('p', { style: 'margin:0;font-size:15px;line-height:1.5;color:var(--ink-soft);max-width:34ch' }, `Everyone gets a unique ${size} by ${size} card. The host calls items; mark yours, and shout bingo when you complete a line.`),
+        h('div', { style: 'font-weight:800;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--mute)' }, dootText('Bingo')),
+        h('p', { style: 'margin:0;font-size:15px;line-height:1.5;color:var(--ink-soft);max-width:34ch' }, formatMessage(dootText('Everyone gets a unique {size} by {size} card. The host calls items; mark yours, and shout bingo when you complete a line.'), { size })),
         h(
           'div',
           { style: `display:grid;grid-template-columns:repeat(${size},1fr);gap:6px;width:min(220px,80%)` },
-          Array.from({ length: size * size }, (_, i) => h('span', { style: cell }, i === Math.floor((size * size) / 2) && size % 2 === 1 ? 'FREE' : '')),
+          Array.from({ length: size * size }, (_, i) => h('span', { style: cell }, i === Math.floor((size * size) / 2) && size % 2 === 1 ? dootText('FREE') : '')),
         ),
       ])
     }

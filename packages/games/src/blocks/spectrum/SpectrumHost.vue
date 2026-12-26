@@ -1,4 +1,9 @@
 <script setup lang="ts">
+import { useDootText } from '@doot-games/ui/locale'
+
+/** Traducción de la interfaz. @author Sergio Vargas */
+const dootText = useDootText()
+
 /**
  * Big-screen Spectrum view. While players place their dials it shows a count (the
  * placements stay hidden so nobody anchors on the room). At reveal it plots every
@@ -42,11 +47,11 @@ const markValues = computed(() => result.value.marks.map((m) => m.value))
            a slashed zero that reads like a crossed-out mark, not "none yet". -->
       <div v-if="count > 0" class="big-count">
         <span class="num mono">{{ count }}</span>
-        <span class="lbl">placed</span>
+        <span class="lbl">{{ dootText('placed') }}</span>
       </div>
-      <p class="hint">{{ count > 0 ? 'Where does the room land?' : 'Waiting for the first guess…' }}</p>
+      <p class="hint">{{ count > 0 ? dootText('Where does the room land?') : dootText('Waiting for the first guess…') }}</p>
     </template>
-    <p v-else class="reveal-title">The room landed there.</p>
+    <p v-else class="reveal-title">{{ dootText('The room landed there.') }}</p>
   </div>
 </template>
 

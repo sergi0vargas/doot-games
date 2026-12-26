@@ -1,4 +1,9 @@
 <script setup lang="ts">
+import { useDootText } from '@doot-games/ui/locale'
+
+/** Traducción de la interfaz. @author Sergio Vargas */
+const dootText = useDootText()
+
 /**
  * Owner-only profile editor. Set a public display name, claim/change an @handle
  * (the vanity URL for your profile), set an avatar, and write a short bio. The
@@ -205,20 +210,20 @@ async function save() {
   <main>
     <div class="wrap account-wrap">
       <div class="panel account-card">
-        <span class="kicker">Your profile</span>
-        <h1>Account</h1>
+        <span class="kicker">{{ dootText('Your profile') }}</span>
+        <h1>{{ dootText('Account') }}</h1>
         <p class="account-note">
-          This is how you appear to other people on Doot. Your email is never shown.
+          {{ dootText('This is how you appear to other people on Doot. Your email is never shown.') }}
         </p>
 
         <p v-if="looksDefault" class="account-nudge" role="note">
-          Add a display name and claim a handle so people can find your games.
+          {{ dootText('Add a display name and claim a handle so people can find your games.') }}
         </p>
 
         <form class="account-form" @submit.prevent="save">
           <!-- Avatar -->
           <div class="sf-field">
-            <span class="sf-label">Avatar</span>
+            <span class="sf-label">{{ dootText('Avatar') }}</span>
             <div class="avatar-row">
               <span class="avatar" aria-hidden="true">
                 <img v-if="image && !avatarBroken" :src="image" :alt="name || 'Your avatar'" @error="avatarBroken = true" />
@@ -231,28 +236,28 @@ async function save() {
                   type="url"
                   inputmode="url"
                   placeholder="https://… (paste an image URL)"
-                  aria-label="Avatar image URL"
+                  :aria-label="dootText('Avatar image URL')"
                 />
                 <label v-if="canUpload" class="upload-btn" :class="{ busy: uploading }">
                   <input type="file" accept="image/png,image/jpeg,image/gif,image/webp" :disabled="uploading" @change="onAvatarFile" />
-                  <span>{{ uploading ? 'Uploading…' : 'Upload' }}</span>
+                  <span>{{ uploading ? dootText('Uploading…') : dootText('Upload') }}</span>
                 </label>
               </div>
             </div>
-            <p v-if="!storageConfigured" class="sf-hint">Paste an image URL. With no name set we show your first initial.</p>
-            <p v-if="uploadError" class="sf-error">{{ uploadError }}</p>
+            <p v-if="!storageConfigured" class="sf-hint">{{ dootText('Paste an image URL. With no name set we show your first initial.') }}</p>
+            <p v-if="uploadError" class="sf-error">{{ dootText(uploadError) }}</p>
           </div>
 
           <!-- Display name -->
           <label class="sf-field">
-            <span class="sf-label">Display name</span>
-            <input v-model="name" class="sf-input" type="text" :maxlength="NAME_MAX" placeholder="Your name" autocomplete="name" />
-            <p v-if="nameError" class="sf-error">{{ nameError }}</p>
+            <span class="sf-label">{{ dootText('Display name') }}</span>
+            <input v-model="name" class="sf-input" type="text" :maxlength="NAME_MAX" :placeholder="dootText('Your name')" autocomplete="name" />
+            <p v-if="nameError" class="sf-error">{{ dootText(nameError) }}</p>
           </label>
 
           <!-- Handle -->
           <div class="sf-field">
-            <span class="sf-label">Handle</span>
+            <span class="sf-label">{{ dootText('Handle') }}</span>
             <div class="handle-row">
               <span class="handle-at" aria-hidden="true">@</span>
               <input
@@ -260,11 +265,11 @@ async function save() {
                 class="sf-input handle-input"
                 type="text"
                 :maxlength="HANDLE_MAX"
-                placeholder="yourname"
+                :placeholder="dootText('yourname')"
                 autocapitalize="none"
                 autocomplete="off"
                 spellcheck="false"
-                aria-label="Profile handle"
+                :aria-label="dootText('Profile handle')"
               />
             </div>
             <p
@@ -278,25 +283,25 @@ async function save() {
 
           <!-- Bio -->
           <label class="sf-field">
-            <span class="sf-label">Bio</span>
+            <span class="sf-label">{{ dootText('Bio') }}</span>
             <textarea
               v-model="bio"
               class="sf-input account-bio"
               :maxlength="BIO_MAX"
               rows="3"
-              placeholder="A line about you or the games you make."
+              :placeholder="dootText('A line about you or the games you make.')"
             />
             <span class="bio-count" :class="{ over: bioCount > BIO_MAX }">{{ bioCount }} / {{ BIO_MAX }}</span>
           </label>
 
           <div class="account-actions">
             <button class="btn btn-primary btn-lg" type="submit" :disabled="!canSave">
-              {{ saving ? 'Saving…' : 'Save profile' }}
+              {{ saving ? dootText('Saving…') : dootText('Save profile') }}
             </button>
-            <NuxtLink v-if="savedHandle" :to="`/u/@${savedHandle}`" class="btn btn-ghost btn-lg">View my public profile</NuxtLink>
+            <NuxtLink v-if="savedHandle" :to="`/u/@${savedHandle}`" class="btn btn-ghost btn-lg">{{ dootText('View my public profile') }}</NuxtLink>
           </div>
-          <p v-if="error" class="sf-error" role="alert">{{ error }}</p>
-          <p v-if="saved" class="account-saved" role="status">Saved.</p>
+          <p v-if="error" class="sf-error" role="alert">{{ dootText(error) }}</p>
+          <p v-if="saved" class="account-saved" role="status">{{ dootText('Saved.') }}</p>
         </form>
       </div>
     </div>

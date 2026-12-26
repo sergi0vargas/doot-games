@@ -15,22 +15,25 @@ for (const plugin of builtinPlugins) {
 const derivedBlocks = [...blocks.values()].filter((b) => b.derive)
 
 describe('derived (two-phase) blocks', () => {
-  it('there is at least one (accuse/vote/split/fibvote/drawvote/photovote/wavelength)', () => {
+  /** Inventario de bloques con contenido generado. @author Sergio Vargas */
+  it('registers all derived round kinds', () => {
     expect(derivedBlocks.map((b) => b.kind).sort()).toEqual([
       'accuse',
       'drawvote',
       'fibvote',
+      'findlie',
       'photovote',
       'split',
       'vote',
       'wavelength',
+      'whowrote',
     ])
   })
 
   for (const block of derivedBlocks) {
     describe(block.kind, () => {
       it('declares the fields its derive fills in', () => {
-        expect(block.derivedFields && block.derivedFields.length).toBeTruthy()
+        expect(block.derivedFields?.length).toBeTruthy()
       })
 
       it('still validates with the derived fields omitted (so the editor can hide them)', () => {

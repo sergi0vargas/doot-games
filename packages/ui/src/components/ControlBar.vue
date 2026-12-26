@@ -1,4 +1,9 @@
 <script setup lang="ts">
+import { formatMessage, useDootText } from '../locale'
+
+/** Traducción de la interfaz. @author Sergio Vargas */
+const dootText = useDootText()
+
 /** The host control footer: round progress dots, a state pill, a live "locked in"
  *  count so the host knows when to advance, and an actions slot. */
 import { computed } from 'vue'
@@ -32,7 +37,7 @@ const allIn = computed(() => showCount.value && (props.lockedIn ?? 0) >= (props.
 <template>
   <div class="controlbar panel">
     <div class="progress">
-      <span class="pnum mono">Round {{ roundIndex + 1 }} / {{ roundCount }}</span>
+      <span class="pnum mono">{{ dootText('Round') }} {{ roundIndex + 1 }} / {{ roundCount }}</span>
       <span v-if="!manyRounds" class="dotbar">
         <i v-for="(d, i) in dots" :key="i" :class="{ done: d.done, cur: d.current }" />
       </span>
@@ -43,14 +48,14 @@ const allIn = computed(() => showCount.value && (props.lockedIn ?? 0) >= (props.
         aria-valuemin="0"
         :aria-valuenow="roundIndex + 1"
         :aria-valuemax="roundCount"
-        :aria-label="`Round ${roundIndex + 1} of ${roundCount}`"
+        :aria-label="formatMessage(dootText('Round {current} of {total}'), { current: roundIndex + 1, total: roundCount })"
       >
         <span class="track-fill" :style="{ width: `${progressPct}%` }" />
       </span>
       <span class="state-pill mono">{{ stateLabel }}</span>
       <span v-if="showCount" class="lockpill" :class="{ allin: allIn }" aria-live="polite">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 11V8a5 5 0 0 1 10 0v3" /><rect x="5" y="11" width="14" height="9" rx="2" /></svg>
-        <span class="lcount"><b>{{ lockedIn ?? 0 }}</b> / {{ total }} {{ allIn ? 'in ✓' : 'locked in' }}</span>
+        <span class="lcount"><b>{{ lockedIn ?? 0 }}</b> / {{ total }} {{ allIn ? dootText('in ✓') : dootText('locked in') }}</span>
       </span>
     </div>
     <div class="ctl-actions">

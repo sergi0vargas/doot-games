@@ -1,4 +1,9 @@
 <script setup lang="ts">
+import { useDootText } from '@doot-games/ui/locale'
+
+/** Traducción de la interfaz. @author Sergio Vargas */
+const dootText = useDootText()
+
 /**
  * Circuit Cypher's phone surface for the 1v1 tournament. A custom Player view
  * (the generic renderer can't sequence per-matchup battles):
@@ -150,66 +155,66 @@ watch([() => battle.value?.i, () => battle.value?.view, () => battle.value?.perf
 <template>
   <div class="cc-player" aria-live="polite">
     <div v-if="driveLabel" class="drive-bar">
-      <span class="drive-tag"><Icon name="mc" :size="15" /> You're the MC</span>
-      <button class="btn btn-primary drive-go" @click="drive">{{ driveLabel }} →</button>
+      <span class="drive-tag"><Icon name="mc" :size="15" /> {{ dootText('You\'re the MC') }}</span>
+      <button class="btn btn-primary drive-go" @click="drive">{{ dootText(driveLabel) }} →</button>
     </div>
 
-    <div v-if="!room.ready.value" class="big">Joining…</div>
+    <div v-if="!room.ready.value" class="big">{{ dootText('Joining…') }}</div>
 
     <div v-else-if="room.phase.value === 'lobby'" class="big">
-      <h2>You're in the cypher!</h2>
+      <h2>{{ dootText('You\'re in the cypher!') }}</h2>
       <template v-if="room.isDriver.value">
-        <p><Icon name="mc" :size="15" /> You're the MC. Start the cypher when everyone's in.</p>
-        <button class="btn btn-primary btn-block btn-lg" @click="drive">Start the cypher →</button>
+        <p><Icon name="mc" :size="15" /> {{ dootText('You\'re the MC. Start the cypher when everyone\'s in.') }}</p>
+        <button class="btn btn-primary btn-block btn-lg" @click="drive">{{ dootText('Start the cypher →') }}</button>
       </template>
-      <p v-else>Get your bars ready. Keep this page open.</p>
+      <p v-else>{{ dootText('Get your bars ready. Keep this page open.') }}</p>
     </div>
 
     <template v-else-if="room.phase.value === 'results' && room.results.value">
       <GameResults :results="room.results.value as any" :me="room.me.value.id" compact />
-      <a class="btn btn-ghost btn-block" href="/">Back to start</a>
+      <a class="btn btn-ghost btn-block" href="/">{{ dootText('Back to start') }}</a>
     </template>
 
     <!-- BATTLE PHASE -->
     <template v-else-if="inBattle && battle">
-      <div class="kicker">Battle {{ battle.i + 1 }} of {{ battle.total }}</div>
+      <div class="kicker">{{ dootText('Battle') }} {{ battle.i + 1 }} {{ dootText('of') }} {{ battle.total }}</div>
 
       <!-- intro -->
       <div v-if="battle.view === 'intro'" class="big">
-        <h2><span class="l">{{ battle.left.name }}</span> vs <span class="r">{{ battle.right.name }}</span></h2>
-        <p>{{ amPerformer ? "You're up! Get ready to spit." : 'Watch the big screen, then vote.' }}</p>
+        <h2><span class="l">{{ battle.left.name }}</span> {{ dootText('vs') }} <span class="r">{{ battle.right.name }}</span></h2>
+        <p>{{ amPerformer ? dootText('You\'re up! Get ready to spit.') : dootText('Watch the big screen, then vote.') }}</p>
       </div>
 
       <!-- perform: cheer the bot on the mic -->
       <template v-else-if="battle.view === 'perform'">
         <div class="big mic-now">
-          <p class="onmic" :class="battle.performing"><Icon name="mic" :size="22" /> {{ onMic ? onMic.name : 'Next up…' }}</p>
+          <p class="onmic" :class="battle.performing"><Icon name="mic" :size="22" /> {{ onMic ? onMic.name : dootText('Next up…') }}</p>
           <button v-if="onMic" class="cheer" type="button" @click="cheer">
             <Icon name="cheer" :size="24" />
-            <span>Cheer{{ cheerCount > 0 ? ` ×${cheerCount}` : '' }}</span>
+            <span>{{ dootText('Cheer') }}{{ cheerCount > 0 ? ` ×${cheerCount}` : '' }}</span>
           </button>
-          <p class="hint">{{ onMic ? 'Hype up the bot on the mic!' : 'Here comes the next verse.' }}</p>
+          <p class="hint">{{ onMic ? dootText('Hype up the bot on the mic!') : dootText('Here comes the next verse.') }}</p>
         </div>
       </template>
 
       <!-- vote -->
       <template v-else-if="battle.view === 'vote' && !myVote">
-        <p class="vote-q">Who had the hottest bars?</p>
+        <p class="vote-q">{{ dootText('Who had the hottest bars?') }}</p>
         <div class="vote-opts">
           <button type="button" class="vote-opt l" :disabled="amLeft" @click="vote('a')">
             <span class="vo-name">{{ battle.left.name }}</span>
-            <span v-if="amLeft" class="vo-you">your bars</span>
+            <span v-if="amLeft" class="vo-you">{{ dootText('your bars') }}</span>
           </button>
           <button type="button" class="vote-opt r" :disabled="amRight" @click="vote('b')">
             <span class="vo-name">{{ battle.right.name }}</span>
-            <span v-if="amRight" class="vo-you">your bars</span>
+            <span v-if="amRight" class="vo-you">{{ dootText('your bars') }}</span>
           </button>
         </div>
-        <p v-if="amPerformer" class="hint">You're on the mic, so vote for your challenger or sit this one out.</p>
+        <p v-if="amPerformer" class="hint">{{ dootText('You\'re on the mic, so vote for your challenger or sit this one out.') }}</p>
       </template>
       <div v-else-if="battle.view === 'vote' && myVote" class="big">
-        <h2>Vote in!</h2>
-        <p>Waiting for the rest of the crowd…</p>
+        <h2>{{ dootText('Vote in!') }}</h2>
+        <p>{{ dootText('Waiting for the rest of the crowd…') }}</p>
       </div>
 
       <!-- result -->
@@ -217,38 +222,38 @@ watch([() => battle.value?.i, () => battle.value?.view, () => battle.value?.perf
         <h2>
           {{
             battle.winner === 'tie'
-              ? "It's a tie!"
-              : `${(battle.winner === 'left' ? battle.left : battle.right).name} takes it!`
+              ? dootText('It\'s a tie!')
+              : `${(battle.winner === 'left' ? battle.left : battle.right).name} ${dootText('takes it!')}`
           }}
         </h2>
-        <p>Watch the big screen for the next battle.</p>
+        <p>{{ dootText('Watch the big screen for the next battle.') }}</p>
       </div>
     </template>
 
     <!-- WRITE PHASE -->
-    <div v-else-if="!content" class="big">Getting the cypher ready…</div>
+    <div v-else-if="!content" class="big">{{ dootText('Getting the cypher ready…') }}</div>
 
     <div v-else-if="state === 'ready'" class="big">
       <h2>{{ content.prompt }}</h2>
-      <p>Get ready, the mic opens in a moment.</p>
+      <p>{{ dootText('Get ready, the mic opens in a moment.') }}</p>
     </div>
 
     <template v-else-if="state === 'open' && !submitted && value && myContent">
-      <div class="kicker">Drop your bars</div>
+      <div class="kicker">{{ dootText('Drop your bars') }}</div>
       <component :is="barsBlock.PlayerInput" :content="myContent" v-model="value" />
       <button class="btn btn-primary btn-block btn-lg" :disabled="!canSubmit" @click="submit">
-        Lock in my verse
+        {{ dootText('Lock in my verse') }}
       </button>
     </template>
 
     <div v-else-if="state === 'open' && submitted" class="big">
-      <h2>Bars locked in</h2>
-      <p>Waiting for the other MCs…</p>
+      <h2>{{ dootText('Bars locked in') }}</h2>
+      <p>{{ dootText('Waiting for the other MCs…') }}</p>
     </div>
 
     <div v-else class="big">
-      <h2>Mic's closed</h2>
-      <p>The robots are about to battle. Watch the big screen!</p>
+      <h2>{{ dootText('Mic\'s closed') }}</h2>
+      <p>{{ dootText('The robots are about to battle. Watch the big screen!') }}</p>
     </div>
   </div>
 </template>

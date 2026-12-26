@@ -1,4 +1,9 @@
 <script setup lang="ts">
+import { useDootText } from '@doot-games/ui/locale'
+
+/** Traducción de la interfaz. @author Sergio Vargas */
+const dootText = useDootText()
+
 /**
  * Big-screen view for a chain round. It shows ONLY the round prompt and progress,
  * never any player's line (each line is secret to the player who holds it). The
@@ -23,20 +28,20 @@ const passing = computed(() => props.state === 'reveal')
 
 <template>
   <div class="chain-host">
-    <div class="step">Line {{ step }} of {{ total }}</div>
+    <div class="step">{{ dootText('Line') }} {{ step }} {{ dootText('of') }} {{ total }}</div>
 
     <template v-if="passing">
       <div class="glyph" aria-hidden="true">~</div>
-      <h2 class="title">Passing your stories along...</h2>
-      <p class="sub">Each story moves one seat. The next line builds on what just got written.</p>
+      <h2 class="title">{{ dootText('Passing your stories along...') }}</h2>
+      <p class="sub">{{ dootText('Each story moves one seat. The next line builds on what just got written.') }}</p>
     </template>
     <template v-else>
       <div class="glyph" aria-hidden="true">&ldquo;&rdquo;</div>
-      <h2 class="title">{{ isSeed ? 'Start a story' : 'Continue the story' }}</h2>
+      <h2 class="title">{{ isSeed ? dootText('Start a story') : dootText('Continue the story') }}</h2>
       <p class="sub">
         {{ isSeed
-          ? 'Everyone writes an opening line on their phone.'
-          : 'Each player got one line and writes what comes next, seeing only that line.' }}
+          ? dootText('Everyone writes an opening line on their phone.')
+          : dootText('Each player got one line and writes what comes next, seeing only that line.') }}
       </p>
     </template>
   </div>

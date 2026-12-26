@@ -1,4 +1,9 @@
 <script setup lang="ts">
+import { useDootText } from '@doot-games/ui/locale'
+
+/** Traducción de la interfaz. @author Sergio Vargas */
+const dootText = useDootText()
+
 /**
  * Joins a room from a phone. Client-only: it connects as a player, waits for
  * the host's published meta to learn which plugin is running, then provides the
@@ -63,26 +68,26 @@ onScopeDispose(() => {
   <PhoneShell>
     <template #banner>
       <div v-if="room.reconnecting.value" class="banner recon">
-        Reconnecting… your answers are safe.
+        {{ dootText('Reconnecting… your answers are safe.') }}
       </div>
       <div v-else-if="hostGone" class="banner recon">
-        The host's screen went away. Waiting for them to come back…
+        {{ dootText('The host\'s screen went away. Waiting for them to come back…') }}
       </div>
-      <div v-else-if="room.error.value" class="banner err">{{ room.error.value }}</div>
+      <div v-else-if="room.error.value" class="banner err">{{ dootText(room.error.value) }}</div>
     </template>
     <template #top>
       <span class="who"><Avatar :name="name" :id="room.me.value.id" :size="34" /> <span class="who-name">{{ name }}</span></span>
       <span class="conn mono" :class="{ live: room.connected.value }">
-        {{ room.connected.value ? 'live' : '…' }}
+        {{ room.connected.value ? dootText('live') : '…' }}
       </span>
     </template>
     <component :is="PlayerView" v-if="plugin" :plugin="plugin" />
     <div v-else-if="notFound" class="loading deadroom">
-      <h2>Can't find room {{ code }}</h2>
-      <p>Double-check the code with the host, or the room may have ended.</p>
-      <NuxtLink to="/" class="btn btn-primary">Back to start</NuxtLink>
+      <h2>{{ dootText('Can\'t find room') }} {{ code }}</h2>
+      <p>{{ dootText('Double-check the code with the host, or the room may have ended.') }}</p>
+      <NuxtLink to="/" class="btn btn-primary">{{ dootText('Back to start') }}</NuxtLink>
     </div>
-    <div v-else class="loading">Joining room {{ code }}…</div>
+    <div v-else class="loading">{{ dootText('Joining room') }} {{ code }}…</div>
   </PhoneShell>
 </template>
 

@@ -1,4 +1,9 @@
 <script setup lang="ts">
+import { useDootText } from '../../locale'
+
+/** Traducción de la interfaz. @author Sergio Vargas */
+const dootText = useDootText()
+
 /**
  * A directional pad as one positional surface (not four buttons): a single
  * pointer's position within the cross decides which directions are active, so
@@ -110,7 +115,7 @@ function onKeyup(e: KeyboardEvent) {
     :class="{ disabled }"
     :style="sizeStyle"
     role="group"
-    aria-label="Directional pad, use the arrow keys"
+    :aria-label="dootText('Directional pad, use the arrow keys')"
     :tabindex="disabled ? -1 : 0"
     @pointerdown="onPointerdown"
     @pointermove="onPointermove"

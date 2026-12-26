@@ -1,4 +1,9 @@
 <script setup lang="ts">
+import { useDootText } from '@doot-games/ui/locale'
+
+/** Traducción de la interfaz. @author Sergio Vargas */
+const dootText = useDootText()
+
 /** Phone input for a Quip: a char-counted textarea. Controlled via v-model. */
 import { computed } from 'vue'
 import type { QuipContent, QuipInput } from './block'
@@ -20,13 +25,13 @@ function onInput(e: Event) {
       :value="modelValue.text"
       :maxlength="content.maxLength"
       :disabled="disabled"
-      :placeholder="content.placeholder || 'Type your answer...'"
+      :placeholder="content.placeholder || dootText('Type your answer...')"
       rows="3"
-      aria-label="Your answer"
+      :aria-label="dootText('Your answer')"
       @input="onInput"
     />
     <div class="counter mono" :class="{ low: remaining <= 10 }" aria-live="polite">
-      {{ remaining }} left
+      {{ remaining }} {{ dootText('left') }}
     </div>
   </div>
 </template>

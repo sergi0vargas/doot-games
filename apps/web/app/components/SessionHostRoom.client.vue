@@ -1,4 +1,9 @@
 <script setup lang="ts">
+import { useDootText } from '@doot-games/ui/locale'
+
+/** Traducción de la interfaz. @author Sergio Vargas */
+const dootText = useDootText()
+
 /**
  * Hosts a SESSION: several games played back to back in one room (a "night of
  * games"). Players join once and stay for all of them; between games the room
@@ -10,6 +15,8 @@
  * engine's `room.host.nextGame`. Custom-flow games (their own Host + /x/ state) are
  * excluded, since nextGame only resets the engine, not their bespoke state.
  */
+import { colombiaGames, colombiaGame, drawColombia, type ColombiaLevel } from '../utils/trivia-colombia'
+import { builtinGame } from '../i18n'
 import { createClaspRelay } from '@doot-games/engine'
 import { provideDootRoom, useDootRoom } from '@doot-games/engine/vue'
 import { GameHost, getPlugin, listPlugins } from '@doot-games/games'
@@ -20,6 +27,7 @@ import { computed, onMounted, onScopeDispose, reactive, ref, watch } from 'vue'
 // `gameIds`: a saved playlist's lineup (from /host/playlist/[id]); when given, the
 // picker is skipped and the session starts on that lineup.
 const props = defineProps<{ gameIds?: string[] }>()
+const language = useNuxtApp().$language.value
 const runtime = useRuntimeConfig()
 const themeState = useState<string>('doot-theme', () => 'doot')
 const themeId = themeState.value
@@ -48,7 +56,11 @@ const candidates = listPlugins()
   .filter((p) => p.manifest.flagship && !p.components?.Host)
   .sort((a, b) => a.manifest.name.localeCompare(b.manifest.name))
 
+const pickers = useCategoryRounds(candidates, sessionContext, savedLobby)
 const picks = ref<string[]>([])
+const selectedPickers = computed(() => candidates.filter(game => pickers[game.manifest.id] && picks.value.includes(game.manifest.id)))
+const level = ref<ColombiaLevel | 'off'>(savedLobby?.colombiaLevel ?? 'off')
+const quizPicks = computed(() => picks.value.filter(id => colombiaGames.includes(id)))
 const idx = ref(-1) // -1 = setup; 0..n-1 = the current leg
 const finished = ref(false)
 const captured = ref(-1) // the last leg whose results were folded into the session
@@ -65,8 +77,15 @@ const sessionBoard = computed(() =>
 
 /** Build a full LoadedGame for one leg (the shared wiring, under the session theme). */
 function buildLoaded(plugin: GamePlugin) {
-  const base = plugin.buildConfig ? plugin.buildConfig(roomCode) : plugin.defaultConfig
-  return hosted.buildLoadedGame(plugin, base, themeId)
+  const base = plugin.buildConfig ? plugin.buildConfig(roomCode, pickers[plugin.manifest.id]?.selection) : plugin.defaultConfig
+  const stock = builtinGame(base, language)
+  if (level.value === 'off' || !colombiaGames.includes(plugin.manifest.id))
+    return hosted.buildLoadedGame(plugin, stock, themeId)
+  // Los juegos de una misma sesión consumen tramos contiguos de la baraja colombiana.
+  const offset = picks.value.slice(0, idx.value).reduce((total, id) =>
+    total + (colombiaGames.includes(id) ? getPlugin(id)?.roundOptions?.default ?? 0 : 0), 0)
+  const cards = drawColombia(roomCode, level.value, stock.rounds.length, offset)
+  return hosted.buildLoadedGame(plugin, colombiaGame(plugin.manifest.id, cards, stock), themeId)
 }
 
 function toggle(id: string) {
@@ -130,8 +149,10 @@ watch(
 )
 // Re-load the first game with/without timers when the host toggles them in its lobby
 // (later games are swapped in by nextGame, which reads the toggle as it stands).
-watch(timersOff, () => {
+// Ajustar los temas del primer juego también actualiza la sala ya abierta.
+watch([timersOff, level, () => currentPlugin.value && pickers[currentPlugin.value.manifest.id]?.selection], () => {
   const plugin = currentPlugin.value
+  persistHostLobby(sessionContext, { colombiaLevel: level.value })
   if (room.phase.value === 'lobby' && plugin) room.host.loadGame(buildLoaded(plugin) as never)
 })
 
@@ -145,7 +166,7 @@ async function saveLineup() {
   try {
     const r = await $fetch<{ id: string }>('/api/playlists', {
       method: 'POST',
-      body: { name: saveName.value.trim() || 'My session', games: picks.value },
+      body: { name: saveName.value.trim() || dootText('My session'), games: picks.value },
     })
     savedId.value = r.id
   } catch (e) {
@@ -205,20 +226,20 @@ function newRoom() {
 <template>
   <Stage>
     <template #bar>
-      <NuxtLink to="/" class="home-link" aria-label="Doot home"><DootLogo :size="40" /></NuxtLink>
+      <NuxtLink to="/" class="home-link" :aria-label="dootText('Doot home')"><DootLogo :size="40" /></NuxtLink>
       <div class="bar-right">
-        <span v-if="idx >= 0 && !finished" class="chip">Game {{ idx + 1 }}/{{ picks.length }}</span>
-        <span class="chip">{{ playerCount }} {{ playerCount === 1 ? 'player' : 'players' }}</span>
+        <span v-if="idx >= 0 && !finished" class="chip">{{ dootText('Game') }} {{ idx + 1 }}/{{ picks.length }}</span>
+        <span class="chip">{{ playerCount }} {{ playerCount === 1 ? dootText('player') : dootText('players') }}</span>
         <span class="code mono">{{ room.code.value }}</span>
-        <button v-if="canNewRoom" type="button" class="newroom" title="Start a fresh room with a new code" @click="newRoom">New room</button>
+        <button v-if="canNewRoom" type="button" class="newroom" :title="dootText('Start a fresh room with a new code')" @click="newRoom">{{ dootText('New room') }}</button>
       </div>
     </template>
 
     <!-- SETUP: pick the games -->
     <div v-if="idx === -1" class="setup">
-      <h1>Build your session</h1>
-      <p class="lead">Pick the games to play back to back. Everyone joins once and stays for the whole night.</p>
-      <div class="picks" role="group" aria-label="Pick games">
+      <h1>{{ dootText('Build your session') }}</h1>
+      <p class="lead">{{ dootText('Pick the games to play back to back. Everyone joins once and stays for the whole night.') }}</p>
+      <div class="picks" role="group" :aria-label="dootText('Pick games')">
         <button
           v-for="p in candidates"
           :key="p.manifest.id"
@@ -228,27 +249,31 @@ function newRoom() {
           :aria-pressed="picks.includes(p.manifest.id)"
           @click="toggle(p.manifest.id)"
         >
-          <span class="pick-name">{{ p.manifest.name }}</span>
+          <span class="pick-name">{{ dootText(p.manifest.name) }}</span>
           <span v-if="picks.includes(p.manifest.id)" class="pick-order mono">{{ picks.indexOf(p.manifest.id) + 1 }}</span>
         </button>
       </div>
+      <div v-for="game in selectedPickers" :key="game.manifest.id" class="session-categories">
+        <strong>{{ dootText(game.manifest.name) }}</strong>
+        <CategoryRounds :picker="pickers[game.manifest.id]!" />
+      </div>
       <button type="button" class="btn btn-primary btn-lg start" :disabled="!picks.length" @click="startSession">
-        Start session ({{ picks.length }} {{ picks.length === 1 ? 'game' : 'games' }})
+        {{ dootText('Start session (') }}{{ picks.length }} {{ picks.length === 1 ? dootText('game') : dootText('games') }})
       </button>
       <div v-if="picks.length" class="save-row">
         <template v-if="!savedId">
-          <input v-model="saveName" class="save-input" maxlength="120" placeholder="Name this lineup (optional)" aria-label="Lineup name" />
-          <button type="button" class="btn btn-ghost" @click="saveLineup">Save lineup</button>
-          <span v-if="saveError" class="save-err">{{ saveError }}</span>
+          <input v-model="saveName" class="save-input" maxlength="120" :placeholder="dootText('Name this lineup (optional)')" :aria-label="dootText('Lineup name')" />
+          <button type="button" class="btn btn-ghost" @click="saveLineup">{{ dootText('Save lineup') }}</button>
+          <span v-if="saveError" class="save-err">{{ dootText(saveError) }}</span>
         </template>
-        <p v-else class="save-ok">Saved. Host it any time at <a :href="`/host/playlist/${savedId}`" class="mono">/host/playlist/{{ savedId }}</a></p>
+        <p v-else class="save-ok">{{ dootText('Saved. Host it any time at') }} <a :href="`/host/playlist/${savedId}`" class="mono">/host/playlist/{{ savedId }}</a></p>
       </div>
     </div>
 
     <!-- DONE: the final session leaderboard -->
     <div v-else-if="finished" class="session-done">
-      <div class="kicker">That's a night</div>
-      <h1>Session champions</h1>
+      <div class="kicker">{{ dootText('That\'s a night') }}</div>
+      <h1>{{ dootText('Session champions') }}</h1>
       <ol class="session-board big">
         <li v-for="(e, i) in sessionBoard" :key="e.id" :class="{ win: i === 0 }">
           <span class="sb-rank mono">{{ i + 1 }}</span>
@@ -256,25 +281,33 @@ function newRoom() {
           <span class="sb-pts mono">{{ e.points }}</span>
         </li>
       </ol>
-      <p v-if="!sessionBoard.length" class="lead">Nobody put points on the board. Run it back!</p>
-      <a class="btn btn-primary btn-lg" href="/">Home</a>
+      <p v-if="!sessionBoard.length" class="lead">{{ dootText('Nobody put points on the board. Run it back!') }}</p>
+      <a class="btn btn-primary btn-lg" href="/">{{ dootText('Home') }}</a>
     </div>
 
     <!-- PLAYING: the current game + (at results) the session bar -->
     <template v-else-if="currentPlugin">
       <!-- Keyed per game: each leg gets a fresh GameHost, so its authored settings seed
            and no local state (lock counts, seeded flags) leaks from the previous game. -->
-      <GameHost :key="idx" :plugin="currentPlugin" :session-mode="true" />
+      <GameHost :key="idx" :plugin="currentPlugin" :session-mode="true">
+        <template #categoryPicker>
+          <ColombiaTrivia v-if="quizPicks.length" v-model:level="level" session />
+          <template v-for="game in selectedPickers" :key="game.manifest.id">
+            <strong v-if="game !== currentPlugin">{{ dootText(game.manifest.name) }}</strong>
+            <CategoryRounds :picker="pickers[game.manifest.id]!" />
+          </template>
+        </template>
+      </GameHost>
       <div v-if="atResults" class="session-bar">
-        <div class="sb-standings" aria-label="Session standings">
-          <span class="sb-label">Session</span>
+        <div class="sb-standings" :aria-label="dootText('Session standings')">
+          <span class="sb-label">{{ dootText('Session') }}</span>
           <span v-for="(e, i) in sessionBoard.slice(0, 5)" :key="e.id" class="sb-chip" :class="{ lead: i === 0 }">
             {{ i + 1 }}. {{ e.name }} <b>{{ e.points }}</b>
           </span>
-          <span v-if="!sessionBoard.length" class="sb-chip">No points yet</span>
+          <span v-if="!sessionBoard.length" class="sb-chip">{{ dootText('No points yet') }}</span>
         </div>
         <button type="button" class="btn btn-primary btn-lg" @click="advance">
-          {{ isLastGame ? 'Finish session →' : 'Next game →' }}
+          {{ isLastGame ? dootText('Finish session →') : dootText('Next game →') }}
         </button>
       </div>
     </template>
@@ -298,6 +331,7 @@ function newRoom() {
   flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center;
   gap: 18px; text-align: center; padding: 24px;
 }
+.session-categories { width: min(100%, 600px); }
 .setup h1, .session-done h1 { font-size: clamp(30px, 6vw, 52px); font-weight: 800; }
 .lead { color: var(--ink-soft); max-width: 50ch; line-height: 1.5; }
 .kicker { text-transform: uppercase; letter-spacing: 0.1em; font-weight: 800; color: var(--ink-soft); font-size: 13px; }

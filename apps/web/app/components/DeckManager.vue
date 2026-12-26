@@ -1,4 +1,9 @@
 <script setup lang="ts">
+import { useDootText } from '@doot-games/ui/locale'
+
+/** Traducción de la interfaz. @author Sergio Vargas */
+const dootText = useDootText()
+
 /**
  * Manage a game's content decks (config.decks): add by pasting CSV/TSV (from a
  * spreadsheet), preview the parsed columns + rows, and remove. Self-contained:
@@ -111,8 +116,7 @@ function removeDeck(id: string) {
 <template>
   <div class="dm">
     <p v-if="!list.length && !adding" class="dm-empty">
-      No decks yet. A deck is a table of rows (questions, prompts, images…) you paste from a spreadsheet,
-      then pull into rounds with “Pull from a deck”.
+      {{ dootText('No decks yet. A deck is a table of rows (questions, prompts, images…) you paste from a spreadsheet, then pull into rounds with “Pull from a deck”.') }}
     </p>
 
     <ul v-if="list.length" class="dm-list">
@@ -120,9 +124,9 @@ function removeDeck(id: string) {
         <div class="dm-row">
           <button type="button" class="dm-name" @click="expanded = expanded === d.id ? null : d.id">
             <span class="dm-id">{{ d.label }}</span>
-            <span class="dm-meta">{{ d.rows }} row{{ d.rows === 1 ? '' : 's' }} · {{ d.cols }} col{{ d.cols === 1 ? '' : 's' }}{{ d.inline ? '' : ' · linked' }}</span>
+            <span class="dm-meta">{{ d.rows }} {{ dootText('row') }}{{ d.rows === 1 ? '' : 's' }} · {{ d.cols }} {{ dootText('col') }}{{ d.cols === 1 ? '' : 's' }}{{ d.inline ? '' : ' · linked' }}</span>
           </button>
-          <button type="button" class="dm-x" aria-label="Remove deck" @click="removeDeck(d.id)">✕</button>
+          <button type="button" class="dm-x" :aria-label="dootText('Remove deck')" @click="removeDeck(d.id)">✕</button>
         </div>
         <div v-if="expanded === d.id && d.columns.length" class="dm-cols">
           <span v-for="c in d.columns" :key="c.key" class="dm-col" :title="`${c.label} (${c.type})`">{{ c.key }}<small>{{ c.type === 'image' ? ' ▦' : c.type === 'number' ? ' #' : '' }}</small></span>
@@ -131,22 +135,22 @@ function removeDeck(id: string) {
     </ul>
 
     <div v-if="!adding && !linking" class="dm-buttons">
-      <button type="button" class="btn btn-ghost btn-sm" @click="adding = true; linking = false">+ Paste a deck</button>
-      <button type="button" class="btn btn-ghost btn-sm" @click="openLink">Link a library deck</button>
+      <button type="button" class="btn btn-ghost btn-sm" @click="adding = true; linking = false">{{ dootText('+ Paste a deck') }}</button>
+      <button type="button" class="btn btn-ghost btn-sm" @click="openLink">{{ dootText('Link a library deck') }}</button>
     </div>
 
     <div v-if="linking" class="dm-add">
       <div class="dm-link-head">
-        <span class="dm-label">Link a deck from your library <small>(stays linked, so edits in <NuxtLink to="/decks" class="dm-a">Decks</NuxtLink> follow)</small></span>
-        <button type="button" class="dm-x" aria-label="Close" @click="linking = false">✕</button>
+        <span class="dm-label">{{ dootText('Link a deck from your library') }} <small>{{ dootText('(stays linked, so edits in') }} <NuxtLink to="/decks" class="dm-a">{{ dootText('Decks') }}</NuxtLink> {{ dootText('follow)') }}</small></span>
+        <button type="button" class="dm-x" :aria-label="dootText('Close')" @click="linking = false">✕</button>
       </div>
-      <p v-if="loadingDecks" class="dm-empty">Loading…</p>
-      <p v-else-if="!myDecks.length" class="dm-empty">No saved decks. <NuxtLink to="/decks/new" class="dm-a">Build one in the library</NuxtLink>, then link it here.</p>
+      <p v-if="loadingDecks" class="dm-empty">{{ dootText('Loading…') }}</p>
+      <p v-else-if="!myDecks.length" class="dm-empty">{{ dootText('No saved decks.') }} <NuxtLink to="/decks/new" class="dm-a">{{ dootText('Build one in the library') }}</NuxtLink>{{ dootText(', then link it here.') }}</p>
       <ul v-else class="dm-list">
         <li v-for="d in myDecks" :key="d.id" class="dm-item">
           <button type="button" class="dm-name" @click="linkDeck(d)">
             <span class="dm-id">{{ d.name }}</span>
-            <span class="dm-meta">{{ d.kind }} · {{ d.rowCount }} rows · {{ d.columnCount }} cols</span>
+            <span class="dm-meta">{{ d.kind }} · {{ d.rowCount }} {{ dootText('rows ·') }} {{ d.columnCount }} {{ dootText('cols') }}</span>
           </button>
         </li>
       </ul>
@@ -154,31 +158,30 @@ function removeDeck(id: string) {
 
     <div v-if="adding" class="dm-add">
       <label class="dm-field">
-        <span class="dm-label">Deck name</span>
+        <span class="dm-label">{{ dootText('Deck name') }}</span>
         <input v-model="newName" class="dm-input" placeholder="e.g. capitals" />
-        <small v-if="newName && slugName !== newName.trim()" class="dm-hint">saved as “{{ slugName }}”</small>
+        <small v-if="newName && slugName !== newName.trim()" class="dm-hint">{{ dootText('saved as “') }}{{ slugName }}”</small>
       </label>
       <label class="dm-field">
-        <span class="dm-label">Paste CSV or a copy from Google Sheets / Excel (first row = headers)</span>
+        <span class="dm-label">{{ dootText('Paste CSV or a copy from Google Sheets / Excel (first row = headers)') }}</span>
         <textarea
           v-model="pasteText"
           class="dm-textarea"
           rows="5"
-          placeholder="country, capital, flag&#10;France, Paris, https://…/fr.png&#10;Japan, Tokyo, https://…/jp.png"
+          :placeholder="dootText('country, capital, flag France, Paris, https://…/fr.png Japan, Tokyo, https://…/jp.png')"
           @input="preview = null"
         />
       </label>
       <div class="dm-actions">
-        <button type="button" class="btn btn-ghost btn-sm" :disabled="!pasteText.trim()" @click="doParse">Preview</button>
-        <button type="button" class="btn btn-primary btn-sm" :disabled="!canAdd" @click="confirmAdd">Add to game</button>
-        <button type="button" class="btn btn-ghost btn-sm" @click="reset">Cancel</button>
+        <button type="button" class="btn btn-ghost btn-sm" :disabled="!pasteText.trim()" @click="doParse">{{ dootText('Preview') }}</button>
+        <button type="button" class="btn btn-primary btn-sm" :disabled="!canAdd" @click="confirmAdd">{{ dootText('Add to game') }}</button>
+        <button type="button" class="btn btn-ghost btn-sm" @click="reset">{{ dootText('Cancel') }}</button>
       </div>
       <div v-if="preview" class="dm-preview">
-        <p v-if="!preview.columns.length" class="dm-err">Couldn’t parse a header + rows. Check the paste.</p>
+        <p v-if="!preview.columns.length" class="dm-err">{{ dootText('Couldn’t parse a header + rows. Check the paste.') }}</p>
         <template v-else>
           <p class="dm-ok">
-            {{ preview.rows.length }} row{{ preview.rows.length === 1 ? '' : 's' }} ·
-            columns: {{ preview.columns.map((c) => c.key).join(', ') }}
+            {{ preview.rows.length }} {{ dootText('row') }}{{ preview.rows.length === 1 ? '' : 's' }} {{ dootText('· columns:') }} {{ preview.columns.map((c) => c.key).join(', ') }}
           </p>
           <ul v-if="preview.errors.length" class="dm-errs">
             <li v-for="(e, i) in preview.errors.slice(0, 5)" :key="i">{{ e }}</li>

@@ -17,6 +17,12 @@ export const FLAGSHIP_COVERS: Record<string, string> = {
   'what-you-didnt-know': '/covers/what-you-didnt-know.jpg',
   backronym: '/covers/backronym.jpg',
   hivemind: '/covers/hivemind.jpg',
+  'family-court': '/covers/family-court.jpg',
+  'two-truths': '/covers/two-truths.jpg',
+  'family-dna': '/covers/family-dna.jpg',
+  'who-wrote-that': '/covers/who-wrote-that.jpg',
+  'family-awards': '/covers/family-awards.jpg',
+  'know-me': '/covers/know-me.jpg',
   'most-likely': '/covers/most-likely.jpg',
   ballpark: '/covers/ballpark.jpg',
   faker: '/covers/faker.jpg',
@@ -36,4 +42,11 @@ export const FLAGSHIP_COVERS: Record<string, string> = {
   'call-it': '/covers/call-it.jpg',
   'retro-arcade': '/covers/retro-arcade.jpg',
   'pit-party': '/covers/pit-party.jpg',
+}
+
+/** Solo las portadas incluidas en Doot tienen variantes locales. @author Sergio Vargas */
+export function localizedCover(url: string, language: string): string {
+  if (language !== 'es-CO') return url
+  if (url === '/og.png') return '/og-co.png'
+  return Object.values(FLAGSHIP_COVERS).includes(url) ? url.replace('/covers/', '/covers/es-CO/') : url
 }

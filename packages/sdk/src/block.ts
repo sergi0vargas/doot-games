@@ -85,6 +85,10 @@ export interface DeriveContext<Content = unknown> {
  */
 export interface DerivedContent<Content = unknown> {
   publish: Content
+  /** Información exclusiva del anfitrión que no se publica ni al revelar. @author Sergio Vargas */
+  local?: Content
+  /** Identificadores de autoría dirigidos a cada celular por su canal privado. */
+  owners?: Record<string, string[]>
   answer?: unknown
 }
 
@@ -197,6 +201,8 @@ export interface RoundBlock<Content = unknown, Input = unknown> {
   emptyInput: (content: Content) => Input
   /** Whether the input is complete enough to submit (default: always). */
   isComplete?: (content: Content, input: Input) => boolean
+  /** Protege los borradores que requieren confirmación explícita antes de compartirse. @author Sergio Vargas */
+  requireConfirmation?: boolean
   /** Phone input. Props: `{ content, modelValue, disabled }`; emits `update:modelValue`. */
   PlayerInput: Component
   /** Big screen. Props: `{ content, inputs: Map, state, answer }`. */
@@ -224,6 +230,9 @@ export interface RoundBlock<Content = unknown, Input = unknown> {
    * (`RoundInstance.from`, default: the previous round). Absent for static rounds.
    */
   derive?: (ctx: DeriveContext<Content>) => DerivedContent<Content>
+
+  /** Publica el turno de una ronda independiente según la sala al comenzar. @author Sergio Vargas */
+  fromRoster?: (content: Content, players: ScorePlayer[], index: number) => Content
 
   /**
    * Hidden-role pattern: build SECRET per-player content for this round from the
@@ -452,6 +461,37 @@ export interface ContentPool<Row extends Record<string, string | number> = Recor
   requires?: string[][]
 }
 
+/** Categorías disponibles en el banco original del juego. @author Sergio Vargas */
+export interface QuestionCategory {
+  id: string
+  label: string
+  count: number
+}
+
+/** Preferencias del anfitrión al sortear preguntas. @author Sergio Vargas */
+export interface CategorySelection {
+  modeId?: string
+  mixSeed?: string
+  categoryIds: string[]
+  rounds: number
+}
+
+/** Un modo fija los temas o sortea una parte del banco. @author Sergio Vargas */
+export type CategoryMode = { id: string; label: string; description: string } & (
+  | { categoryIds: string[] }
+  | { sample: number }
+)
+
+/** Duración y temas que se pueden ajustar desde la sala. @author Sergio Vargas */
+export interface RoundOptions {
+  min: number
+  max: number
+  default: number
+  label: string
+  categories?: QuestionCategory[]
+  modes?: CategoryMode[]
+}
+
 export interface GamePlugin {
   manifest: GameManifest
   /** The blocks this game composes. */
@@ -469,7 +509,14 @@ export interface GamePlugin {
    * (when set) is the host-chosen number of rounds/items to draw; `opts.rows` (when
    * set) overrides the built-in pool with a creator deck's rows (see `contentPool`).
    */
-  buildConfig?: (seed: string, opts?: { rounds?: number; rows?: Array<Record<string, string | number>> }) => GameComposition
+  buildConfig?: (
+    seed: string,
+    opts?: Partial<CategorySelection> & {
+      /** Cartas ya usadas en la sala al repetir. @author Sergio Vargas */
+      roundOffset?: number
+      rows?: Array<Record<string, string | number>>
+    },
+  ) => GameComposition
   /**
    * Opt-in: this game's pool is deck-feedable. When present (and a matching deck is
    * attached to the saved game), the host feeds the deck's rows into `buildConfig`.
@@ -480,7 +527,7 @@ export interface GamePlugin {
    * play from the lobby (a differentiator over fixed-length party games). `label`
    * names the unit (e.g. "Prompts", "Stories", "Dilemmas").
    */
-  roundOptions?: { min: number; max: number; default: number; label: string }
+  roundOptions?: RoundOptions
 }
 
 export function defineBlock<Content, Input>(

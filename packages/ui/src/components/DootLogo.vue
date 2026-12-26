@@ -1,4 +1,9 @@
 <script setup lang="ts">
+import { useDootText } from '../locale'
+
+/** Traducción de la interfaz. @author Sergio Vargas */
+const dootText = useDootText()
+
 /** The Doot mark, two eyes and a smile, plus the wordmark. */
 withDefaults(defineProps<{ size?: number; word?: boolean }>(), { size: 42, word: true })
 </script>
@@ -14,8 +19,8 @@ withDefaults(defineProps<{ size?: number; word?: boolean }>(), { size: 42, word:
         <path d="M7 16c1.6 1.6 8.4 1.6 10 0" stroke="#fff" stroke-width="2.2" stroke-linecap="round" />
       </svg>
     </span>
-    <span v-if="word" class="word">doot</span>
-    <span class="sr-only">Doot</span>
+    <span v-if="word" class="word">{{ dootText('doot') }}</span>
+    <span class="sr-only">{{ dootText('Doot') }}</span>
   </span>
 </template>
 

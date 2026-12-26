@@ -1,8 +1,18 @@
 <script setup lang="ts">
-import { flagshipGames, gameCatalog } from '@doot-games/games/catalog'
+import { useDootText } from '@doot-games/ui/locale'
+
+/** Traducción de la interfaz. @author Sergio Vargas */
+const dootText = useDootText()
+
+import { colombiaGames, familyGames, familySession, flagshipGames, gameCatalog } from '@doot-games/games/catalog'
 import { themeList } from '@doot-games/themes'
 import { GameCover } from '@doot-games/ui'
-import { computed, ref } from 'vue'
+import { computed, ref, watch } from 'vue'
+
+/** Traduce la ficha original sin modificar los juegos de la comunidad. */
+function localGame(game: (typeof flagshipGames)[number]) {
+  return { ...game, name: dootText(game.name), description: dootText(game.description) }
+}
 
 interface SavedGameSummary {
   id: string
@@ -18,13 +28,22 @@ interface SavedGameSummary {
 }
 const { data: pub } = await useFetch<{ games: SavedGameSummary[] }>('/api/games')
 const publicGames = computed(() => pub.value?.games ?? [])
-const typeName = (id: string) => gameCatalog.find((c) => c.id === id)?.name ?? id
+const typeName = (id: string) => dootText(gameCatalog.find((c) => c.id === id)?.name ?? id)
 
 // ---- filters -------------------------------------------------------------
 const search = ref('')
+const quizGame = ref('guess')
 const typeFilter = ref<string>('all')
 const themeFilter = ref<string>('all')
-const types = computed(() => gameCatalog.map((c) => ({ id: c.id, name: c.name })))
+const route = useRoute()
+const familyOnly = computed(() => route.query.category === 'family')
+/** La categoría admite enlaces directos y conserva la búsqueda al cambiar de colección. Autor Sergio Vargas. */
+watch(familyOnly, () => {
+  themeFilter.value = 'all'
+  typeFilter.value = 'all'
+})
+const lineup = computed(() => familySession.map(typeName).join(' · '))
+const types = computed(() => (familyOnly.value ? familyGames : gameCatalog).map((c) => ({ id: c.id, name: dootText(c.name) })))
 
 useDootSeo({
   title: 'Browse party games on Doot',
@@ -39,12 +58,10 @@ function textMatch(title: string, type: string) {
 // "Games From Doot": ready-to-play flagships, hosted directly. Listed
 // alphabetically by name for a predictable, scannable grid.
 const doot = computed(() =>
-  flagshipGames
+  (familyOnly.value ? familyGames.map(localGame) : flagshipGames.map(localGame).sort((a, b) => a.name.localeCompare(b.name)))
     .filter((g) => typeFilter.value === 'all' || g.id === typeFilter.value)
     .filter((g) => themeFilter.value === 'all') // flagships are theme-agnostic
-    .filter((g) => textMatch(g.name, g.id))
-    .slice()
-    .sort((a, b) => a.name.localeCompare(b.name)),
+    .filter((g) => textMatch(g.name, g.id) || (gameCatalog.find((item) => item.id === g.id)?.name.toLowerCase().includes(q.value) ?? false)),
 )
 // Community: public games published by others.
 const community = computed(() =>
@@ -58,71 +75,97 @@ const community = computed(() =>
 // if it is ever removed).
 const FEATURED_ID = 'retro-arcade'
 const featured = computed(
-  () => flagshipGames.find((g) => g.id === FEATURED_ID) ?? flagshipGames[0] ?? null,
+  () => doot.value.find((g) => g.id === FEATURED_ID) ?? doot.value[0] ?? null,
 )
 </script>
 
 <template>
   <main>
     <div class="wrap">
-      <section class="section" style="padding-top: 34px">
+      <section class="section" :class="{ 'family-tools': familyOnly }" style="padding-top: 34px">
         <div class="section-head" style="margin-bottom: 18px">
-          <div><span class="kicker">Discover</span><h2>Explore games</h2></div>
+          <div><span class="kicker">{{ dootText('Discover') }}</span><h2>{{ dootText('Explore games') }}</h2></div>
         </div>
 
         <div class="toolbar">
           <div class="search">
             <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="M21 21l-4.3-4.3" /></svg>
-            <input v-model="search" type="search" placeholder="Search games or topics" aria-label="Search games" />
+            <input v-model="search" type="search" :placeholder="dootText('Search games or topics')" :aria-label="dootText('Search games')" />
           </div>
           <div class="chips">
+            <nav class="chip-row" :aria-label="dootText('Category')">
+              <span class="filter-lbl">{{ dootText('Category') }}</span>
+              <NuxtLink class="chip" :class="{ on: !familyOnly }" :aria-current="!familyOnly ? 'page' : undefined" to="/explore">{{ dootText('All') }}</NuxtLink>
+              <NuxtLink class="chip" :class="{ on: familyOnly }" :aria-current="familyOnly ? 'page' : undefined" to="/explore?category=family">{{ dootText('Family Game Night') }}</NuxtLink>
+            </nav>
             <div class="chip-row">
-              <span id="filter-type-lbl" class="filter-lbl">Type</span>
+              <span id="filter-type-lbl" class="filter-lbl">{{ dootText('Type') }}</span>
               <div class="chip-scroll" role="group" aria-labelledby="filter-type-lbl">
-                <button class="chip" :class="{ on: typeFilter === 'all' }" :aria-pressed="typeFilter === 'all'" @click="typeFilter = 'all'">All</button>
-                <button v-for="t in types" :key="t.id" class="chip" :class="{ on: typeFilter === t.id }" :aria-pressed="typeFilter === t.id" @click="typeFilter = t.id">{{ t.name }}</button>
+                <button class="chip" :class="{ on: typeFilter === 'all' }" :aria-pressed="typeFilter === 'all'" @click="typeFilter = 'all'">{{ dootText('All') }}</button>
+                <button v-for="t in types" :key="t.id" class="chip" :class="{ on: typeFilter === t.id }" :aria-pressed="typeFilter === t.id" @click="typeFilter = t.id">{{ dootText(t.name) }}</button>
               </div>
             </div>
-            <div class="chip-row">
-              <span id="filter-theme-lbl" class="filter-lbl">Theme</span>
+            <div v-if="!familyOnly" class="chip-row">
+              <span id="filter-theme-lbl" class="filter-lbl">{{ dootText('Theme') }}</span>
               <div class="chip-scroll" role="group" aria-labelledby="filter-theme-lbl">
-                <button class="chip" :class="{ on: themeFilter === 'all' }" :aria-pressed="themeFilter === 'all'" @click="themeFilter = 'all'">All</button>
-                <button v-for="t in themeList" :key="t.id" class="chip" :class="{ on: themeFilter === t.id }" :aria-pressed="themeFilter === t.id" @click="themeFilter = t.id">{{ t.name }}</button>
+                <button class="chip" :class="{ on: themeFilter === 'all' }" :aria-pressed="themeFilter === 'all'" @click="themeFilter = 'all'">{{ dootText('All') }}</button>
+                <button v-for="t in themeList" :key="t.id" class="chip" :class="{ on: themeFilter === t.id }" :aria-pressed="themeFilter === t.id" @click="themeFilter = t.id">{{ dootText(t.name) }}</button>
               </div>
             </div>
           </div>
         </div>
 
         <!-- featured Game From Doot -->
-        <NuxtLink v-if="featured" :to="`/game/${featured.id}`" class="feature">
+        <div v-if="familyOnly" class="family-session">
+          <div>
+            <span class="kicker">{{ dootText('Family Game Night') }}</span>
+            <h2>{{ dootText('Three games, one room code') }}</h2>
+            <p>{{ lineup }}</p>
+          </div>
+          <NuxtLink to="/host/session?category=family" class="btn btn-primary">{{ dootText('Play all three') }}</NuxtLink>
+        </div>
+        <NuxtLink v-else-if="featured" :to="`/game/${featured.id}`" class="feature">
           <div class="fcontent">
-            <span class="fkick">Featured · Game From Doot</span>
+            <span class="fkick">{{ dootText('Featured · Game From Doot') }}</span>
             <h2>{{ featured.name }}</h2>
             <p>{{ featured.description }}</p>
-            <span class="btn btn-primary">Host now</span>
+            <span class="btn btn-primary">{{ dootText('Host now') }}</span>
           </div>
           <div class="fart"><GameCover :title="featured.name" :type="featured.id" :height="200" /></div>
         </NuxtLink>
       </section>
 
       <!-- Games From Doot: ready to play -->
-      <section v-if="doot.length" class="section">
-        <div class="section-head"><div><span class="kicker">Ready to play</span><h2>Games From Doot</h2></div></div>
+      <section v-if="doot.length" class="section" :class="{ 'family-games': familyOnly }">
+        <div class="section-head" :class="{ 'family-heading': familyOnly }">
+          <div><span class="kicker">{{ dootText('Ready to play') }}</span><h2>{{ familyOnly ? dootText('Family Game Night') : dootText('Games From Doot') }}</h2></div>
+          <div v-if="familyOnly" class="quiz-actions">
+            <label>
+              <span>{{ dootText('Choose how to play') }}</span>
+              <select v-model="quizGame" class="quiz-game">
+                <option v-for="id in colombiaGames" :key="id" :value="id">{{ typeName(id) }}</option>
+              </select>
+            </label>
+            <NuxtLink :to="'/host/' + quizGame + '?trivia=colombia'" class="btn btn-primary">{{ dootText('Play Colombia quiz') }} →</NuxtLink>
+            <NuxtLink to="/editor/custom?seed=trivia-colombia" class="quiz-edit">{{ dootText('Edit a random set') }}</NuxtLink>
+          </div>
+        </div>
         <div class="grid">
           <NuxtLink v-for="g in doot" :key="g.id" :to="`/game/${g.id}`" class="card">
             <GameCover :title="g.name" :type="g.id" />
             <div class="card-body">
               <div class="card-title">{{ g.name }}</div>
               <p class="card-desc">{{ g.description }}</p>
-              <span class="card-cta">Host now &rarr;</span>
+              <span class="card-cta">{{ dootText('Host now →') }}</span>
             </div>
           </NuxtLink>
         </div>
       </section>
 
+      <p v-else-if="familyOnly" class="empty">{{ dootText('No family games match your search.') }}</p>
       <!-- Community: public games -->
-      <section class="section">
-        <div class="section-head"><div><span class="kicker">From the community</span><h2>Public games</h2></div></div>
+      <section v-if="!familyOnly" class="section">
+        <div class="section-head"><div><span class="kicker">{{ dootText('From the community') }}</span><h2>{{ dootText('Public games') }}</h2></div></div>
         <div v-if="community.length" class="grid">
           <div v-for="g in community" :key="g.id" class="card card-link">
             <NuxtLink :to="`/g/${g.id}`" class="card-stretch" :aria-label="`${g.title}, view and host`" />
@@ -134,14 +177,14 @@ const featured = computed(
                 <span class="badge type">{{ typeName(g.pluginId) }}</span>
                 <span class="badge">{{ g.themeId }}</span>
               </div>
-              <NuxtLink v-if="g.authorHandle" :to="`/u/@${g.authorHandle}`" class="card-by card-by-link">by @{{ g.authorHandle }}</NuxtLink>
-              <p v-else-if="g.authorName" class="card-by">by {{ g.authorName }}</p>
-              <span class="card-cta">View &amp; host &rarr;</span>
+              <NuxtLink v-if="g.authorHandle" :to="`/u/@${g.authorHandle}`" class="card-by card-by-link">{{ dootText('by @') }}{{ g.authorHandle }}</NuxtLink>
+              <p v-else-if="g.authorName" class="card-by">{{ dootText('by') }} {{ g.authorName }}</p>
+              <span class="card-cta">{{ dootText('View \x26 host →') }}</span>
             </div>
           </div>
         </div>
         <p v-else class="empty">
-          No public games yet. <NuxtLink to="/create" class="explore-link">Build one</NuxtLink> and set it public to see it here.
+          {{ dootText('No public games yet.') }} <NuxtLink to="/create" class="explore-link">{{ dootText('Build one') }}</NuxtLink> {{ dootText('and set it public to see it here.') }}
         </p>
       </section>
     </div>
@@ -149,6 +192,30 @@ const featured = computed(
 </template>
 
 <style scoped>
+.family-tools { padding-bottom: 0; }
+.family-games { padding-top: 32px; }
+.family-heading { flex-wrap: wrap; }
+.quiz-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 12px; font-size: 14px; font-weight: 750; }
+.quiz-actions label { display: grid; gap: 3px; }
+.quiz-game { color: var(--ink); background: var(--surface); font: inherit; font-size: 16px; padding: 8px; border: 2px solid var(--line); border-radius: 12px; }
+.quiz-edit { text-decoration: underline; text-underline-offset: 3px; }
+@media (max-width: 650px) {
+  .quiz-actions { width: 100%; display: grid; text-align: center; }
+  .quiz-actions label { text-align: left; }
+}
+@media (min-width: 960px) {
+  .family-games .grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+@media (max-width: 390px) {
+  .chip-row .filter-lbl { width: 69px; letter-spacing: .04em; }
+  nav.chip-row .chip { padding-inline: 10px; }
+}
+.family-session { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; padding: clamp(18px, 2.25vw, 28px); gap: 20px; color: #fff8df; background: #432965; border: var(--bd) solid var(--line); border-radius: 22px; box-shadow: var(--shadow-sm); }
+.family-session h2 { font-size: clamp(25px, 3vw, 40px); margin: 6px 0; line-height: 1.1; }
+.family-session .kicker { color: #ffc978; }
+.family-session p { line-height: 1.5; }
+nav.chip-row { flex-wrap: wrap; }
+nav .chip { text-decoration: none; }
 .toolbar {
   display: flex;
   flex-direction: column;
@@ -222,7 +289,7 @@ const featured = computed(
 }
 .filter-lbl {
   flex: none;
-  width: 46px;
+  width: 76px;
   font-family: var(--font-mono);
   font-size: 11px;
   letter-spacing: 0.1em;

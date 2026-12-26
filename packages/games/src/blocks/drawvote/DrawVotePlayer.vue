@@ -1,4 +1,9 @@
 <script setup lang="ts">
+import { formatMessage, useDootText } from '@doot-games/ui/locale'
+
+/** Traducción de la interfaz. @author Sergio Vargas */
+const dootText = useDootText()
+
 /**
  * Phone draw vote: tap the best drawing. The player's OWN drawing is hidden
  * (you can't vote for yourself), found by matching their submission from the
@@ -39,11 +44,11 @@ function pick(id: string) {
 
 <template>
   <div class="dv-player">
-    <p class="lead" aria-live="polite">Tap the best drawing</p>
+    <p class="lead" aria-live="polite">{{ dootText('Tap the best drawing') }}</p>
     <p v-if="!visible.length" class="empty">
-      {{ content.options.length ? 'No other drawings to vote on.' : 'Waiting for drawings...' }}
+      {{ content.options.length ? dootText('No other drawings to vote on.') : dootText('Waiting for drawings...') }}
     </p>
-    <div v-else class="grid" role="radiogroup" aria-label="Drawings to vote on">
+    <div v-else class="grid" role="radiogroup" :aria-label="dootText('Drawings to vote on')">
       <button
         v-for="(o, i) in visible"
         :key="o.id"
@@ -52,11 +57,11 @@ function pick(id: string) {
         :class="{ on: modelValue.choice === o.id }"
         role="radio"
         :aria-checked="modelValue.choice === o.id"
-        :aria-label="`Vote for drawing ${i + 1}`"
+        :aria-label="formatMessage(dootText('Vote for drawing {number}'), { number: i + 1 })"
         :disabled="disabled"
         @click="pick(o.id)"
       >
-        <DrawThumb :value="o.drawing" :aspect="content.aspect" :label="`Drawing ${i + 1}`" />
+        <DrawThumb :value="o.drawing" :aspect="content.aspect" :label="`${dootText('Drawing')} ${i + 1}`" />
       </button>
     </div>
   </div>

@@ -1,4 +1,9 @@
 <script setup lang="ts">
+import { useDootText } from '@doot-games/ui/locale'
+
+/** Traducción de la interfaz. @author Sergio Vargas */
+const dootText = useDootText()
+
 /**
  * The schema-driven game editor. It seeds from a game type's default
  * composition, then lets the host edit the title and the ordered list of
@@ -6,7 +11,11 @@
  * `contentSchema` (via @doot-games/ui's SchemaForm), with a live preview of the
  * phone view. "Host this game" stashes the composition in the draft and opens
  * the host screen. Client-only: it mounts block player views and uses the draft.
+ * @author Sergio Vargas (plantilla de trivia en español)
  */
+import { builtinGame, exampleContent } from '../i18n'
+import { defaultQuizSize, drawColombia, colombiaGame } from '../utils/trivia-colombia'
+import triviaEs from '../templates/trivia-es.md?raw'
 import type { AnyBlock, GameComposition, GroupDef, RoundInstance } from '@doot-games/sdk'
 import { getBlock, getPlugin, parseMarkdownGame, resolveComposition } from '@doot-games/games'
 import { themeList } from '@doot-games/themes'
@@ -49,7 +58,8 @@ const editId = computed(() => (source && props.canEdit ? source.id : createdId.v
 const isFork = computed(() => !!source && !props.canEdit && !createdId.value)
 
 // Seed from the loaded game, or the type's default composition (deep-cloned).
-const config = reactive<GameComposition>(structuredClone(toRaw(source?.config ?? plugin.defaultConfig)))
+const { $language } = useNuxtApp()
+const config = reactive<GameComposition>(structuredClone(toRaw(source?.config ?? builtinGame(plugin.defaultConfig, $language.value))))
 const themeId = ref(source?.themeId ?? themeState.value)
 // Apply the game's theme to the editor live, so picking a theme restyles the
 // editor (and its preview) exactly as it will look when hosted. This drives the
@@ -115,7 +125,7 @@ const singleBlocks = computed(() => plugin!.blocks.filter((b) => !b.derive && !M
 // actually offers as a standalone round.
 if (!source && props.seed && singleBlocks.value.some((b) => b.kind === props.seed)) {
   const seedBlock = getBlock(plugin!, props.seed)
-  if (seedBlock) config.rounds.splice(0, config.rounds.length, { block: seedBlock.kind, content: seedBlock.defaultContent() })
+  if (seedBlock) config.rounds.splice(0, config.rounds.length, { block: seedBlock.kind, content: exampleContent(seedBlock.defaultContent(), $language.value) })
 }
 // One-line "what is this" for each standalone block, shown on the Add cards.
 const SINGLE_DESC: Record<string, string> = {
@@ -475,7 +485,7 @@ async function confirmPublish() {
 function addSingle(kind: string) {
   const block = getBlock(plugin!, kind)
   if (!block) return
-  config.rounds.push({ block: block.kind, content: block.defaultContent() })
+  config.rounds.push({ block: block.kind, content: exampleContent(block.defaultContent(), $language.value) })
   selected.value = config.rounds.length - 1
   showAdd.value = false
 }
@@ -487,8 +497,8 @@ function addRecipe(recipe: Recipe) {
   // default source is the round right above it, so adjacency wires the pair. A
   // recipe may override fields onto the defaults (e.g. Caption This sets a caption
   // prompt + an empty image the author fills in via the uploader).
-  config.rounds.push({ block: make.kind, content: { ...make.defaultContent(), ...(recipe.makeContent ?? {}) } })
-  config.rounds.push({ block: judge.kind, content: { ...judge.defaultContent(), ...(recipe.judgeContent ?? {}) } })
+  config.rounds.push({ block: make.kind, content: exampleContent({ ...make.defaultContent(), ...(recipe.makeContent ?? {}) }, $language.value) })
+  config.rounds.push({ block: judge.kind, content: exampleContent({ ...judge.defaultContent(), ...(recipe.judgeContent ?? {}) }, $language.value) })
   selected.value = config.rounds.length - 2 // land on the make round
   showAdd.value = false
 }
@@ -763,7 +773,7 @@ function dropBelowAt(i: number): boolean {
 // final results, suppress its between-round standings, and belong to a named
 // section. All additive metadata on RoundInstance; absent = the defaults.
 function roundTitle(round: RoundInstance, i: number): string {
-  return round.name?.trim() || `Round ${i + 1}`
+  return round.name?.trim() || `${dootText('Round')} ${i + 1}`
 }
 function setRoundName(i: number, name: string) {
   const r = config.rounds[i]
@@ -890,6 +900,7 @@ async function copyAiPrompt() {
 function loadExample() {
   markdownText.value = MARKDOWN_EXAMPLE
 }
+/** Importa las rondas compatibles y sus metadatos al borrador del editor. */
 function importMarkdown() {
   const parsed = parseMarkdownGame(markdownText.value)
   const supported = new Set(plugin!.blocks.map((b) => b.kind))
@@ -920,6 +931,24 @@ function importMarkdown() {
   if (kept.length) showImport.value = false
 }
 
+// Un borrador editado conserva exactamente sus rondas, incluso al repetir la partida.
+let colombiaSeed: string | undefined
+let initialQuiz: string | undefined
+if (!source && pluginId === 'custom' && props.seed === 'trivia-es') {
+  markdownText.value = triviaEs
+  importMarkdown()
+} else if (!source && pluginId === 'custom' && props.seed === 'trivia-colombia') {
+  colombiaSeed = String(Math.random())
+  const quiz = colombiaGame('custom', drawColombia(colombiaSeed, 'mixed', defaultQuizSize))
+  config.title = quiz.title
+  config.rounds.splice(0, config.rounds.length, ...quiz.rounds)
+  themeId.value = 'playful'
+  description.value = 'Preguntas sobre Bogotá, Chocontá, Barranquilla y el resto de Colombia.'
+  tagsText.value = 'Colombia, trivia, familia'
+  initialQuiz = JSON.stringify(config)
+}
+
+/** Entrega el sorteo a la sala solo si el anfitrión dejó la plantilla intacta. @author Sergio Vargas */
 function hostGame() {
   if (!valid.value) return
   themeState.value = themeId.value
@@ -930,7 +959,10 @@ function hostGame() {
   // Linked library decks go across RESOLVED (as the preview shows them): the host page
   // can't fetch a `{ ref }` for a draft, so it played the authored placeholder rows.
   const handoff = { ...config, decks: config.decks ? previewDecks.value : config.decks }
-  draft.value = { pluginId, config: JSON.parse(JSON.stringify(handoff)), themeId: themeId.value }
+  draft.value = {
+    pluginId, config: JSON.parse(JSON.stringify(handoff)), themeId: themeId.value,
+    colombiaSeed: initialQuiz && !savedId.value && initialQuiz === JSON.stringify(config) ? colombiaSeed : undefined,
+  }
   dirty.value = false // the work is preserved in the (now persisted) draft
   // `?draft=1` marks this as the editor hand-off; a bare /host/<type> (discovery,
   // the game page) must host the stock game, not whatever was edited last in this tab.
@@ -1037,8 +1069,8 @@ onScopeDispose(() => {
       <!-- Sticky top bar: title (left) + a compact actions cluster (right). -->
       <header class="ed-bar">
         <div class="ed-bar-title">
-          <span class="kicker">{{ headerLabel }} · {{ plugin.manifest.name }}</span>
-          <input v-model="config.title" class="ed-title" placeholder="Game title" aria-label="Game title" />
+          <span class="kicker">{{ dootText(headerLabel) }} · {{ dootText(plugin.manifest.name) }}</span>
+          <input v-model="config.title" class="ed-title" :placeholder="dootText('Game title')" :aria-label="dootText('Game title')" />
           <div class="ed-meta-row">
             <div class="ed-cover">
               <button
@@ -1046,24 +1078,24 @@ onScopeDispose(() => {
                 class="ed-cover-btn"
                 :class="{ set: !!coverImage }"
                 :aria-expanded="showCover"
-                :title="coverImage ? 'Change cover image' : 'Add a cover image'"
-                aria-label="Cover image"
+                :title="coverImage ? dootText('Change cover image') : dootText('Add a cover image')"
+                :aria-label="dootText('Cover image')"
                 @click="showCover = !showCover"
               >
                 <img v-if="coverImage" :src="coverImage" alt="" />
                 <svg v-else viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3" /><circle cx="9" cy="10" r="2" /><path d="M21 15l-5-4-9 8" /></svg>
               </button>
               <div v-if="showCover" class="ed-cover-pop">
-                <ImageField label="Cover image" :model-value="coverImage" @update:model-value="coverImage = $event" />
+                <ImageField :label="dootText('Cover image')" :model-value="coverImage" @update:model-value="coverImage = $event" />
               </div>
               <button v-if="showCover" type="button" class="ed-pop-scrim" aria-hidden="true" tabindex="-1" @click="showCover = false" />
             </div>
-            <input v-model="description" class="ed-desc" maxlength="300" placeholder="Add a one-line description (shown on cards)" aria-label="Game description" />
+            <input v-model="description" class="ed-desc" maxlength="300" :placeholder="dootText('Add a one-line description (shown on cards)')" :aria-label="dootText('Game description')" />
           </div>
-          <input v-model="tagsText" class="ed-tags" placeholder="Tags: trivia, party, music" aria-label="Tags (comma-separated)" />
+          <input v-model="tagsText" class="ed-tags" :placeholder="dootText('Tags: trivia, party, music')" :aria-label="dootText('Tags (comma-separated)')" />
         </div>
         <div class="ed-bar-actions">
-          <div class="ed-swatches" role="group" aria-label="Theme">
+          <div class="ed-swatches" role="group" :aria-label="dootText('Theme')">
             <button
               v-for="t in themeList"
               :key="t.id"
@@ -1077,55 +1109,55 @@ onScopeDispose(() => {
               @click="themeId = t.id"
             />
           </div>
-          <button type="button" class="ed-toggle" :class="{ on: showImport }" aria-label="Import a game from text" @click="showImport = true">
+          <button type="button" class="ed-toggle" :class="{ on: showImport }" :aria-label="dootText('Import a game from text')" @click="showImport = true">
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M5 21h14" /></svg>
-            Import
+            {{ dootText('Import') }}
           </button>
           <button class="btn btn-ghost" :disabled="!valid || saving" @click="saveGame">
-            {{ saving ? 'Saving…' : !loggedIn ? 'Log in to save' : editId ? 'Save changes' : isFork ? 'Save copy' : 'Save' }}
+            {{ saving ? dootText('Saving…') : !loggedIn ? dootText('Log in to save') : editId ? dootText('Save changes') : isFork ? dootText('Save copy') : dootText('Save') }}
           </button>
           <button v-if="loggedIn" type="button" class="btn btn-publish" :disabled="!valid" @click="openPublish">
-            {{ editId ? 'Share settings' : 'Publish' }}
+            {{ editId ? dootText('Share settings') : dootText('Publish') }}
           </button>
-          <button class="btn btn-primary" :disabled="!valid" @click="hostGame">Host now →</button>
+          <button class="btn btn-primary" :disabled="!valid" @click="hostGame">{{ dootText('Host now →') }}</button>
         </div>
       </header>
 
       <p v-if="!valid" class="ed-note">
-        Fix the highlighted rounds and give the game a title to start hosting.
+        {{ dootText('Fix the highlighted rounds and give the game a title to start hosting.') }}
       </p>
-      <p v-if="saveError" class="ed-note ed-note--err" role="alert">{{ saveError }}</p>
+      <p v-if="saveError" class="ed-note ed-note--err" role="alert">{{ dootText(saveError) }}</p>
       <div v-if="savedId" class="ed-saved" role="status">
         <div class="ed-saved-row">
-          <span>Saved. Share this link to host it from anywhere:</span>
+          <span>{{ dootText('Saved. Share this link to host it from anywhere:') }}</span>
           <NuxtLink :to="shareUrl" class="ed-saved-link mono">{{ shareUrl }}</NuxtLink>
-          <NuxtLink :to="`/host/g/${savedId}`" class="btn btn-primary btn-sm">Host saved game →</NuxtLink>
+          <NuxtLink :to="`/host/g/${savedId}`" class="btn btn-primary btn-sm">{{ dootText('Host saved game →') }}</NuxtLink>
         </div>
-        <p class="ed-saved-vis">{{ visibilityNote }}</p>
+        <p class="ed-saved-vis">{{ dootText(visibilityNote) }}</p>
       </div>
 
       <!-- 3-pane body: rounds rail | selected round | persistent preview. -->
       <div class="ed-body">
         <!-- LEFT: rounds navigator -->
-        <nav ref="railEl" class="ed-rail" aria-label="Rounds" @dragover="autoScroll">
+        <nav ref="railEl" class="ed-rail" :aria-label="dootText('Rounds')" @dragover="autoScroll">
           <div class="ed-rail-actions">
-            <button type="button" class="ed-add-btn" @click="showAdd = true">+ Add round</button>
+            <button type="button" class="ed-add-btn" @click="showAdd = true">{{ dootText('+ Add round') }}</button>
             <button
               type="button"
               class="ed-add-btn ed-add-section"
               :disabled="!config.rounds.length"
-              title="Group the selected round into a new section; drag rounds in to grow it"
+              :title="dootText('Group the selected round into a new section; drag rounds in to grow it')"
               @click="addSection()"
             >
-              + Add section
+              {{ dootText('+ Add section') }}
             </button>
           </div>
           <!-- While dragging, say exactly where the round (or the whole section) lands. -->
           <div v-if="isDragging" class="ed-drag-hint" :class="{ into: !!dropTargetGroup }">
-            <template v-if="draggingSection">Moving <strong>{{ dropTargetName }}</strong> and its rounds</template>
-            <template v-else-if="draggingPair">Moving <strong>both rounds</strong> of this pair<template v-if="dropTargetGroup"> into {{ dropTargetName }}</template></template>
-            <template v-else-if="dropTargetGroup">Drop into <strong>{{ dropTargetName }}</strong></template>
-            <template v-else>Drop here, <strong>no section</strong></template>
+            <template v-if="draggingSection">{{ dootText('Moving') }} <strong>{{ dropTargetName }}</strong> {{ dootText('and its rounds') }}</template>
+            <template v-else-if="draggingPair">{{ dootText('Moving') }} <strong>{{ dootText('both rounds') }}</strong> {{ dootText('of this pair') }}<template v-if="dropTargetGroup"> {{ dootText('into') }} {{ dropTargetName }}</template></template>
+            <template v-else-if="dropTargetGroup">{{ dootText('Drop into') }} <strong>{{ dropTargetName }}</strong></template>
+            <template v-else>{{ dootText('Drop here,') }} <strong>{{ dootText('no section') }}</strong></template>
           </div>
           <div v-if="config.rounds.length" class="ed-rail-list" role="list" @dragover="onRailDragOver" @drop="onDrop">
             <template v-for="(row, ri) in railRows" :key="ri">
@@ -1134,7 +1166,7 @@ onScopeDispose(() => {
                 v-if="row.type === 'loose'"
                 :block="row.round.block"
                 :title="roundTitle(row.round, row.index)"
-                :kind="blockFor(row.round)?.name ?? row.round.block"
+                :kind="dootText(blockFor(row.round)?.name ?? row.round.block)"
                 :summary="summaryOf(row.round)"
                 :accent="blockColor(row.round)"
                 :index="row.index"
@@ -1173,14 +1205,14 @@ onScopeDispose(() => {
                   @dragstart="onSectionDragStart(row.group.id, row.start, row.count, $event)"
                   @dragend="endDrag"
                 >
-                  <span class="ed-section-grip" aria-hidden="true" title="Drag to move this whole section">⠿</span>
-                  <span class="ed-section-tag">Section</span>
+                  <span class="ed-section-grip" aria-hidden="true" :title="dootText('Drag to move this whole section')">⠿</span>
+                  <span class="ed-section-tag">{{ dootText('Section') }}</span>
                   <input
                     class="ed-section-input"
                     :value="row.group.name"
-                    aria-label="Section name"
+                    :aria-label="dootText('Section name')"
                     maxlength="120"
-                    placeholder="Name this section"
+                    :placeholder="dootText('Name this section')"
                     draggable="false"
                     @input="renameGroup(row.group.id, ($event.target as HTMLInputElement).value)"
                   />
@@ -1211,7 +1243,7 @@ onScopeDispose(() => {
                     :key="item.index"
                     :block="item.round.block"
                     :title="roundTitle(item.round, item.index)"
-                    :kind="blockFor(item.round)?.name ?? item.round.block"
+                    :kind="dootText(blockFor(item.round)?.name ?? item.round.block)"
                     :summary="summaryOf(item.round)"
                     :accent="blockColor(item.round)"
                     :index="item.index"
@@ -1234,19 +1266,19 @@ onScopeDispose(() => {
               </div>
             </template>
           </div>
-          <p v-else class="ed-rail-empty">No rounds yet. Add one to begin.</p>
+          <p v-else class="ed-rail-empty">{{ dootText('No rounds yet. Add one to begin.') }}</p>
 
           <!-- Content decks: paste a spreadsheet of rows, then pull fields into rounds. -->
           <details class="ed-decks-disc">
             <summary class="ed-decks-summary">
-              Decks<span v-if="deckCount" class="ed-decks-count">{{ deckCount }}</span>
+              {{ dootText('Decks') }}<span v-if="deckCount" class="ed-decks-count">{{ deckCount }}</span>
             </summary>
             <DeckManager :model-value="config.decks" :ref-decks="refDecks" @update:model-value="config.decks = $event" />
           </details>
 
           <!-- Game settings: authored play defaults (host can still override) + results order. -->
           <details class="ed-decks-disc ed-settings-disc">
-            <summary class="ed-decks-summary">Game settings</summary>
+            <summary class="ed-decks-summary">{{ dootText('Game settings') }}</summary>
             <GameSettingsPanel :model-value="config.settings" @update:model-value="config.settings = $event" />
           </details>
         </nav>
@@ -1255,20 +1287,19 @@ onScopeDispose(() => {
         <section class="ed-center">
           <!-- A pool-fed flagship plays its attached deck, not these rounds. Make that clear. -->
           <div v-if="poolDeck" class="ed-pool-note">
-            <strong>This game plays your deck{{ poolDeck.name ? ` "${poolDeck.name}"` : '' }}{{ poolDeck.rows ? ` (${poolDeck.rows} rows)` : '' }}.</strong>
-            The host shuffles it and picks how many to play, so the round below is just a preview, not what plays.
-            To change the content, <NuxtLink v-if="poolDeck.ref" :to="`/decks/${poolDeck.ref}`" class="ed-pool-link">edit or copy the deck</NuxtLink><span v-else>edit the deck</span>.
+            <strong>{{ dootText('This game plays your deck') }}{{ poolDeck.name ? ` "${poolDeck.name}"` : '' }}{{ poolDeck.rows ? ` (${poolDeck.rows} rows)` : '' }}.</strong>
+            {{ dootText('The host shuffles it and picks how many to play, so the round below is just a preview, not what plays. To change the content,') }} <NuxtLink v-if="poolDeck.ref" :to="`/decks/${poolDeck.ref}`" class="ed-pool-link">{{ dootText('edit or copy the deck') }}</NuxtLink><span v-else>{{ dootText('edit the deck') }}</span>.
           </div>
           <template v-if="cur">
             <div class="ed-center-head" :style="{ '--round-accent': blockColor(cur) }">
               <GameTypeIcon :type="cur.block" :size="30" />
               <div class="ed-center-head-main">
-                <span class="ed-chip-kind">{{ blockFor(cur)?.name ?? cur.block }}</span>
+                <span class="ed-chip-kind">{{ dootText(blockFor(cur)?.name ?? cur.block) }}</span>
                 <input
                   class="ed-center-title-input"
                   :value="cur.name ?? ''"
-                  :placeholder="`Round ${selected + 1}`"
-                  aria-label="Round title"
+                  :placeholder="`${dootText('Round')} ${selected + 1}`"
+                  :aria-label="dootText('Round title')"
                   maxlength="120"
                   @input="setRoundName(selected, ($event.target as HTMLInputElement).value)"
                 />
@@ -1278,19 +1309,24 @@ onScopeDispose(() => {
                  round at runtime; explain it instead of showing empty fields. -->
             <div v-if="isDerived(cur)" class="ed-derived" :class="{ bad: errors[selected] }">
               <svg class="ed-derived-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 17H7A5 5 0 0 1 7 7h2M15 7h2a5 5 0 0 1 0 10h-2M8 12h8" /></svg>
-              <div class="ed-derived-body" v-if="sourceIndexFor(selected) !== null">
-                <strong>Built automatically from Round {{ sourceIndexFor(selected)! + 1 }}.</strong>
+              <div v-if="cur.block === 'findlie'" class="ed-derived-body">
+                <strong>{{ dootText('Spot the lie') }}</strong>
+                <p>{{ dootText('Place this vote after the round where everyone writes three statements.') }}</p>
+              </div>
+              <div v-else-if="cur.block === 'whowrote'" class="ed-derived-body">
+                <strong>{{ dootText('Anonymous stories') }}</strong>
+                <p>{{ dootText('Place this after a writing round. The host can review or skip each story before showing it.') }}</p>
+              </div>
+              <div class="ed-derived-body" v-else-if="sourceIndexFor(selected) !== null">
+                <strong>{{ dootText('Built automatically from Round') }} {{ sourceIndexFor(selected)! + 1 }}.</strong>
                 <p>
-                  You don't fill in the {{ derivedNoun(cur) }} here. Whatever players write in
-                  Round {{ sourceIndexFor(selected)! + 1 }} ({{ sourceName(selected) }}) becomes the answers
-                  everyone votes on, shuffled and anonymized. You fill in the prompt, timer, and any other fields below.
+                  {{ dootText('You don\'t fill in the') }} {{ derivedNoun(cur) }} {{ dootText('here. Whatever players write in Round') }} {{ sourceIndexFor(selected)! + 1 }} ({{ sourceName(selected) }}{{ dootText(') becomes the answers everyone votes on, shuffled and anonymized. You fill in the prompt, timer, and any other fields below.') }}
                 </p>
               </div>
               <div class="ed-derived-body" v-else>
-                <strong>This round needs a writing round before it.</strong>
+                <strong>{{ dootText('This round needs a writing round before it.') }}</strong>
                 <p>
-                  A {{ blockFor(cur)?.name }} round builds its {{ derivedNoun(cur) }} from the answers
-                  collected in the round right above it. Add a Quip or Fill round before this one.
+                  {{ dootText('A round of type') }} {{ dootText(blockFor(cur)?.name ?? '') }} {{ dootText('round builds its') }} {{ derivedNoun(cur) }} {{ dootText('from the answers collected in the round right above it. Add a Quip or Fill round before this one.') }}
                 </p>
               </div>
             </div>
@@ -1313,14 +1349,14 @@ onScopeDispose(() => {
             <p v-if="errors[selected]" class="sf-error" role="alert">{{ errors[selected] }}</p>
             <!-- Pull a round's fields from a content deck (drawn fresh each play). -->
             <div v-if="!isDerived(cur)" class="ed-bind">
-              <span class="ed-bind-label">Pull from a deck</span>
+              <span class="ed-bind-label">{{ dootText('Pull from a deck') }}</span>
               <RoundBindings :round="cur" :block="blockFor(cur)" :decks="config.decks" :ref-columns="refColumns" @change="onBindingsChange(selected, $event)" />
             </div>
             <div v-if="shareSource !== null" class="ed-bind">
-              <span class="ed-bind-label">Shared photo</span>
+              <span class="ed-bind-label">{{ dootText('Shared photo') }}</span>
               <label class="ed-share">
                 <input type="checkbox" :checked="usesShare" @change="toggleShare(($event.target as HTMLInputElement).checked)" />
-                <span>Use a photo shared in round {{ shareSource + 1 }}. A random one fills this round's image when you reach it.</span>
+                <span>{{ dootText('Use a photo shared in round') }} {{ shareSource + 1 }}. A random one fills this round's image when you reach it.</span>
               </label>
             </div>
 
@@ -1338,24 +1374,24 @@ onScopeDispose(() => {
           </template>
           <div v-else class="ed-empty">
             <GameTypeIcon type="custom" :size="46" />
-            <h2>Add your first round</h2>
-            <p>Pick a single round, or a two-phase recipe like Write &amp; Vote, from the Add panel.</p>
-            <button type="button" class="btn btn-primary" @click="showAdd = true">+ Add round</button>
+            <h2>{{ dootText('Add your first round') }}</h2>
+            <p>{{ dootText('Pick a single round, or a two-phase recipe like Write \x26 Vote, from the Add panel.') }}</p>
+            <button type="button" class="btn btn-primary" @click="showAdd = true">{{ dootText('+ Add round') }}</button>
           </div>
         </section>
 
         <!-- RIGHT: persistent preview (a drawer below ~1000px). -->
-        <aside class="ed-preview-pane" :class="{ open: showPreviewDrawer }" aria-label="Round preview">
+        <aside class="ed-preview-pane" :class="{ open: showPreviewDrawer }" :aria-label="dootText('Round preview')">
           <div class="ed-preview-bar">
-            <div class="ed-preview-head" role="group" aria-label="Preview surface">
-              <button type="button" class="ed-pt-btn" :class="{ on: previewMode === 'phone' }" :aria-pressed="previewMode === 'phone'" @click="previewMode = 'phone'">Phone</button>
-              <button type="button" class="ed-pt-btn" :class="{ on: previewMode === 'host' }" :aria-pressed="previewMode === 'host'" @click="previewMode = 'host'">Big screen</button>
+            <div class="ed-preview-head" role="group" :aria-label="dootText('Preview surface')">
+              <button type="button" class="ed-pt-btn" :class="{ on: previewMode === 'phone' }" :aria-pressed="previewMode === 'phone'" @click="previewMode = 'phone'">{{ dootText('Phone') }}</button>
+              <button type="button" class="ed-pt-btn" :class="{ on: previewMode === 'host' }" :aria-pressed="previewMode === 'host'" @click="previewMode = 'host'">{{ dootText('Big screen') }}</button>
             </div>
-            <div v-if="canPreviewReveal" class="ed-preview-head" role="group" aria-label="Preview moment">
-              <button type="button" class="ed-pt-btn" :class="{ on: previewState === 'open' }" :aria-pressed="previewState === 'open'" @click="previewState = 'open'">Answering</button>
-              <button type="button" class="ed-pt-btn" :class="{ on: previewState === 'reveal' }" :aria-pressed="previewState === 'reveal'" @click="previewState = 'reveal'">Reveal</button>
+            <div v-if="canPreviewReveal" class="ed-preview-head" role="group" :aria-label="dootText('Preview moment')">
+              <button type="button" class="ed-pt-btn" :class="{ on: previewState === 'open' }" :aria-pressed="previewState === 'open'" @click="previewState = 'open'">{{ dootText('Answering') }}</button>
+              <button type="button" class="ed-pt-btn" :class="{ on: previewState === 'reveal' }" :aria-pressed="previewState === 'reveal'" @click="previewState = 'reveal'">{{ dootText('Reveal') }}</button>
             </div>
-            <button type="button" class="ed-drawer-close" aria-label="Close preview" @click="showPreviewDrawer = false">✕</button>
+            <button type="button" class="ed-drawer-close" :aria-label="dootText('Close preview')" @click="showPreviewDrawer = false">✕</button>
           </div>
 
           <template v-if="cur">
@@ -1365,20 +1401,20 @@ onScopeDispose(() => {
                    like a real phone), scrolling within the screen. -->
               <div v-if="previewMode === 'phone'" class="ed-phone-device">
                 <div class="ed-phone-screen">
-                  <PreviewFrame :width="390" :max-scale="1" :theme-id="themeId" title="Phone preview">
+                  <PreviewFrame :width="390" :max-scale="1" :theme-id="themeId" :title="dootText('Phone preview')">
                   <div class="ed-phone">
                     <template v-if="!curIsDisplay && !curIsSolo">
-                      <div class="kicker">{{ blockFor(cur)?.name }}</div>
+                      <div class="kicker">{{ dootText(blockFor(cur)?.name ?? '') }}</div>
                       <h3 class="ed-phone-prompt">{{ previewPrompt || promptOf(cur) }}</h3>
                       <img v-if="previewContent.image" :src="previewContent.image as string" alt="" class="ed-phone-img" />
-                      <p v-if="previewContent.audio" class="ed-audio-hint">Listen to the big screen</p>
+                      <p v-if="previewContent.audio" class="ed-audio-hint">{{ dootText('Listen to the big screen') }}</p>
                     </template>
                     <template v-if="isDerived(cur)">
-                      <p class="ed-preview-hint">Filled in live from the previous round, for example:</p>
+                      <p class="ed-preview-hint">{{ dootText('Filled in live from the previous round, for example:') }}</p>
                       <ul class="ed-sample">
-                        <li>An answer a player wrote</li>
-                        <li>Another player's answer</li>
-                        <li>A third answer</li>
+                        <li>{{ dootText('An answer a player wrote') }}</li>
+                        <li>{{ dootText('Another player\'s answer') }}</li>
+                        <li>{{ dootText('A third answer') }}</li>
                       </ul>
                     </template>
                     <PlayerPreview
@@ -1389,18 +1425,18 @@ onScopeDispose(() => {
                       :state="previewState"
                       @update:model-value="previewInputs[selected] = $event"
                     />
-                    <p v-else class="ed-preview-hint">Preview appears once this round is valid.</p>
+                    <p v-else class="ed-preview-hint">{{ dootText('Preview appears once this round is valid.') }}</p>
                   </div>
                   </PreviewFrame>
                 </div>
-                <p class="ed-device-label">Phone · 390px</p>
+                <p class="ed-device-label">{{ dootText('Phone · 390px') }}</p>
               </div>
 
               <!-- BIG SCREEN: a 16:9 screen, the real host stage at a true 1280x720
                    viewport (iframe) transform-scaled to fit, so vw fonts read like
                    an actual TV. -->
               <div v-else class="ed-screen-device">
-                <PreviewFrame :width="1280" :height="720" :theme-id="themeId" title="Big screen preview">
+                <PreviewFrame :width="1280" :height="720" :theme-id="themeId" :title="dootText('Big screen preview')">
                 <div class="ed-screen-stage" inert>
                   <!-- Display OR solo block: owns the whole stage, like the host. -->
                   <div v-if="(curIsDisplay || curIsSolo) && blockFor(cur) && !errors[selected]" class="ed-bs-full">
@@ -1408,7 +1444,7 @@ onScopeDispose(() => {
                   </div>
                   <!-- Derived (judge) round: built live from the previous round. -->
                   <div v-else-if="isDerived(cur)" class="ed-bs-full">
-                    <p class="ed-bs-derived">The big screen fills in live from the previous round.</p>
+                    <p class="ed-bs-derived">{{ dootText('The big screen fills in live from the previous round.') }}</p>
                   </div>
                   <!-- Normal round: prompt/image on the left, the board on the right (the
                        real GameHost split stage). -->
@@ -1422,65 +1458,65 @@ onScopeDispose(() => {
                       <HostPreview :block="blockFor(cur)!" :content="previewContent" :index="selected" :state="previewState" />
                     </div>
                   </div>
-                  <div v-else class="ed-bs-full"><p class="ed-bs-derived">Preview appears once this round is valid.</p></div>
+                  <div v-else class="ed-bs-full"><p class="ed-bs-derived">{{ dootText('Preview appears once this round is valid.') }}</p></div>
                 </div>
                 </PreviewFrame>
-                <p class="ed-device-label">Big screen · 16:9</p>
+                <p class="ed-device-label">{{ dootText('Big screen · 16:9') }}</p>
               </div>
             </div>
           </template>
-          <p v-else class="ed-preview-hint">Add a round to see a preview.</p>
+          <p v-else class="ed-preview-hint">{{ dootText('Add a round to see a preview.') }}</p>
         </aside>
-        <button v-if="showPreviewDrawer" type="button" class="ed-drawer-scrim" aria-label="Close preview" @click="showPreviewDrawer = false" />
+        <button v-if="showPreviewDrawer" type="button" class="ed-drawer-scrim" :aria-label="dootText('Close preview')" @click="showPreviewDrawer = false" />
       </div>
 
       <!-- Narrow-screen floating button to open the preview drawer. -->
-      <button v-if="cur" type="button" class="ed-preview-fab" @click="showPreviewDrawer = true">Preview</button>
+      <button v-if="cur" type="button" class="ed-preview-fab" @click="showPreviewDrawer = true">{{ dootText('Preview') }}</button>
 
       <!-- ── Overlays ──────────────────────────────────────────────────── -->
 
       <!-- Add panel: Single rounds + Two-phase recipes -->
       <!-- Publish / share settings -->
       <div v-if="showPublish" class="ed-overlay" @click.self="showPublish = false">
-        <div class="ed-sheet ed-sheet-sm" role="dialog" aria-label="Share settings" aria-modal="true">
+        <div class="ed-sheet ed-sheet-sm" role="dialog" :aria-label="dootText('Share settings')" aria-modal="true">
           <div class="ed-sheet-head">
-            <h2>{{ savedId ? 'Saved' : editId ? 'Sharing settings' : 'Publish your game' }}</h2>
-            <button type="button" class="ed-drawer-close" aria-label="Close" @click="showPublish = false">✕</button>
+            <h2>{{ savedId ? dootText('Saved') : editId ? dootText('Sharing settings') : dootText('Publish your game') }}</h2>
+            <button type="button" class="ed-drawer-close" :aria-label="dootText('Close')" @click="showPublish = false">✕</button>
           </div>
           <div class="ed-sheet-body">
             <template v-if="!savedId">
-              <p class="ed-pub-lead">Who can find and play it? You can change this any time.</p>
+              <p class="ed-pub-lead">{{ dootText('Who can find and play it? You can change this any time.') }}</p>
               <div class="ed-vis-cards">
                 <label v-for="o in VIS_OPTIONS" :key="o.id" class="ed-vis-card" :class="{ on: pendingVis === o.id, off: visBlocked(o.id) }">
                   <input type="radio" name="ed-vis" :value="o.id" v-model="pendingVis" :disabled="visBlocked(o.id)" />
-                  <span class="ed-vis-name">{{ o.name }}</span>
-                  <span class="ed-vis-desc">{{ o.desc }}</span>
+                  <span class="ed-vis-name">{{ dootText(o.name) }}</span>
+                  <span class="ed-vis-desc">{{ dootText(o.desc) }}</span>
                 </label>
               </div>
               <p v-if="visCap" class="ed-note" role="note">
-                A moderator limited who can see this game. Contact support if you think that's a mistake.
+                {{ dootText('A moderator limited who can see this game. Contact support if you think that\'s a mistake.') }}
               </p>
               <label class="ed-remix-row">
                 <input type="checkbox" v-model="pendingForkable" />
-                <span><b>Let others remix it.</b> They can copy your game and change it to make their own version.</span>
+                <span><b>{{ dootText('Let others remix it.') }}</b> {{ dootText('They can copy your game and change it to make their own version.') }}</span>
               </label>
-              <p v-if="saveError" class="ed-note ed-note--err" role="alert">{{ saveError }}</p>
+              <p v-if="saveError" class="ed-note ed-note--err" role="alert">{{ dootText(saveError) }}</p>
               <div class="ed-sheet-actions">
-                <button type="button" class="btn btn-ghost" @click="showPublish = false">Cancel</button>
+                <button type="button" class="btn btn-ghost" @click="showPublish = false">{{ dootText('Cancel') }}</button>
                 <button type="button" class="btn btn-primary" :disabled="!valid || saving" @click="confirmPublish">
-                  {{ saving ? 'Saving…' : pendingVis === 'private' ? 'Save as private' : 'Save & get link' }}
+                  {{ saving ? dootText('Saving…') : pendingVis === 'private' ? dootText('Save as private') : dootText('Save \x26 get link') }}
                 </button>
               </div>
             </template>
             <template v-else>
-              <p class="ed-pub-ok">{{ visibilityNote }}</p>
+              <p class="ed-pub-ok">{{ dootText(visibilityNote) }}</p>
               <div v-if="visibility !== 'private'" class="ed-pub-share">
-                <span>Share this link to host it from anywhere:</span>
+                <span>{{ dootText('Share this link to host it from anywhere:') }}</span>
                 <NuxtLink :to="shareUrl" class="ed-saved-link mono">{{ shareUrl }}</NuxtLink>
               </div>
               <div class="ed-sheet-actions">
-                <NuxtLink :to="`/host/g/${savedId}`" class="btn btn-primary">Host now →</NuxtLink>
-                <button type="button" class="btn btn-ghost" @click="showPublish = false">Done</button>
+                <NuxtLink :to="`/host/g/${savedId}`" class="btn btn-primary">{{ dootText('Host now →') }}</NuxtLink>
+                <button type="button" class="btn btn-ghost" @click="showPublish = false">{{ dootText('Done') }}</button>
               </div>
             </template>
           </div>
@@ -1488,13 +1524,13 @@ onScopeDispose(() => {
       </div>
 
       <div v-if="showAdd" class="ed-overlay" @click.self="showAdd = false">
-        <div class="ed-sheet" role="dialog" aria-label="Add a round" aria-modal="true">
+        <div class="ed-sheet" role="dialog" :aria-label="dootText('Add a round')" aria-modal="true">
           <div class="ed-sheet-head">
-            <h2>Add a round</h2>
-            <button type="button" class="ed-drawer-close" aria-label="Close" @click="showAdd = false">✕</button>
+            <h2>{{ dootText('Add a round') }}</h2>
+            <button type="button" class="ed-drawer-close" :aria-label="dootText('Close')" @click="showAdd = false">✕</button>
           </div>
           <div class="ed-sheet-body">
-            <h3 class="ed-sheet-sub">Single rounds</h3>
+            <h3 class="ed-sheet-sub">{{ dootText('Single rounds') }}</h3>
             <div class="ed-add-grid">
               <button
                 v-for="b in singleBlocks"
@@ -1505,14 +1541,14 @@ onScopeDispose(() => {
                 @click="addSingle(b.kind)"
               >
                 <GameTypeIcon :type="b.kind" :size="30" />
-                <span class="ed-add-name">{{ b.name }}</span>
-                <span class="ed-add-desc">{{ singleDesc(b.kind) }}</span>
+                <span class="ed-add-name">{{ dootText(b.name) }}</span>
+                <span class="ed-add-desc">{{ dootText(singleDesc(b.kind)) }}</span>
               </button>
             </div>
 
             <template v-if="recipes.length">
-              <h3 class="ed-sheet-sub">Two-phase recipes</h3>
-              <p class="ed-sheet-note">Each one adds a writing round plus the judging round built from it, in one click.</p>
+              <h3 class="ed-sheet-sub">{{ dootText('Two-phase recipes') }}</h3>
+              <p class="ed-sheet-note">{{ dootText('Each one adds a writing round plus the judging round built from it, in one click.') }}</p>
               <div class="ed-add-grid">
                 <button
                   v-for="r in recipes"
@@ -1523,17 +1559,15 @@ onScopeDispose(() => {
                   @click="addRecipe(r)"
                 >
                   <GameTypeIcon :type="r.make" :size="30" />
-                  <span class="ed-add-name">{{ r.name }}</span>
+                  <span class="ed-add-name">{{ dootText(r.name) }}</span>
                   <span class="ed-add-pair">{{ kindName(r.make) }} + {{ kindName(r.judge) }}</span>
-                  <span class="ed-add-desc">{{ r.description }}</span>
+                  <span class="ed-add-desc">{{ dootText(r.description) }}</span>
                 </button>
               </div>
             </template>
 
             <p class="ed-sheet-foot">
-              Looking for Bars, Spotlight, or the Cellar quiz? Those blocks are built into their flagship
-              games (Circuit Cypher, Truth or Share, Quiz or Die) and run their own flow, so they are not
-              standalone rounds you add here.
+              {{ dootText('Looking for Bars, Spotlight, or the Cellar quiz? Those blocks are built into their flagship games (Circuit Cypher, Truth or Share, Quiz or Die) and run their own flow, so they are not standalone rounds you add here.') }}
             </p>
           </div>
         </div>
@@ -1541,32 +1575,30 @@ onScopeDispose(() => {
 
       <!-- Import overlay -->
       <div v-if="showImport" class="ed-overlay" @click.self="showImport = false">
-        <div class="ed-sheet" role="dialog" aria-label="Import from text" aria-modal="true">
+        <div class="ed-sheet" role="dialog" :aria-label="dootText('Import from text')" aria-modal="true">
           <div class="ed-sheet-head">
-            <h2>Import from text</h2>
-            <button type="button" class="ed-drawer-close" aria-label="Close" @click="showImport = false">✕</button>
+            <h2>{{ dootText('Import from text') }}</h2>
+            <button type="button" class="ed-drawer-close" :aria-label="dootText('Close')" @click="showImport = false">✕</button>
           </div>
           <div class="ed-sheet-body ed-import">
             <div class="ed-import-head">
               <div>
-                <strong>Build a whole game from a text spec.</strong>
+                <strong>{{ dootText('Build a whole game from a text spec.') }}</strong>
                 <p class="ed-import-lead">
-                  Don't want to fill in rounds by hand? Write (or have an AI write) a short spec and paste it
-                  here, then Import. It replaces the rounds below.
+                  {{ dootText('Don\'t want to fill in rounds by hand? Write (or have an AI write) a short spec and paste it here, then Import. It replaces the rounds below.') }}
                 </p>
               </div>
-              <a href="https://github.com/virgilvox/doot-games/blob/main/docs/markdown-games.md" target="_blank" rel="noopener" class="ed-import-doc">Full guide ↗</a>
+              <a href="https://github.com/virgilvox/doot-games/blob/main/docs/markdown-games.md" target="_blank" rel="noopener" class="ed-import-doc">{{ dootText('Full guide ↗') }}</a>
             </div>
 
             <div class="ed-import-actions ed-import-actions--top">
               <button class="btn btn-primary btn-sm" type="button" @click="copyAiPrompt">
-                {{ copiedPrompt ? 'Copied! Paste it into your AI assistant' : 'Copy an AI prompt' }}
+                {{ copiedPrompt ? dootText('Copied! Paste it into your AI assistant') : dootText('Copy an AI prompt') }}
               </button>
-              <button class="btn btn-ghost btn-sm" type="button" @click="loadExample">Load an example</button>
+              <button class="btn btn-ghost btn-sm" type="button" @click="loadExample">{{ dootText('Load an example') }}</button>
             </div>
             <p class="ed-import-tip">
-              New here? Click <b>Copy an AI prompt</b>, paste it into your AI assistant with your topic, and paste
-              what it gives you back into the box below. Or click <b>Load an example</b> to see the format.
+              {{ dootText('New here? Click') }} <b>{{ dootText('Copy an AI prompt') }}</b>{{ dootText(', paste it into your AI assistant with your topic, and paste what it gives you back into the box below. Or click') }} <b>{{ dootText('Load an example') }}</b> {{ dootText('to see the format.') }}
             </p>
 
             <textarea
@@ -1576,30 +1608,30 @@ onScopeDispose(() => {
               placeholder="# My Game&#10;theme: cyber&#10;&#10;## guess&#10;prompt: Who is this?&#10;timer: 20&#10;- Option A (correct)&#10;- Option B"
             />
             <div class="ed-import-actions">
-              <button class="btn btn-primary btn-sm" :disabled="!markdownText.trim()" @click="importMarkdown">Import</button>
-              <button class="btn btn-ghost btn-sm" @click="showImport = false">Cancel</button>
+              <button class="btn btn-primary btn-sm" :disabled="!markdownText.trim()" @click="importMarkdown">{{ dootText('Import') }}</button>
+              <button class="btn btn-ghost btn-sm" @click="showImport = false">{{ dootText('Cancel') }}</button>
             </div>
             <ul v-if="importWarnings.length" class="ed-import-warn">
               <li v-for="(w, i) in importWarnings" :key="i">{{ w }}</li>
             </ul>
 
             <details class="ed-import-fmt">
-              <summary>The format, in brief</summary>
+              <summary>{{ dootText('The format, in brief') }}</summary>
               <div class="ed-import-fmt-body">
                 <p>
-                  <code>#&nbsp;Title</code> at the top, an optional <code>theme:</code>, then one
-                  <code>##&nbsp;type</code> heading per round with <code>key: value</code> lines and
-                  <code>-&nbsp;item</code> choices. Round types you can use:
+                  <code>#&nbsp;Title</code> {{ dootText('at the top, an optional') }} <code>theme:</code>{{ dootText(', then one') }}
+                  <code>##&nbsp;type</code> {{ dootText('heading per round with') }} <code>key: value</code> {{ dootText('lines and') }}
+                  <code>-&nbsp;item</code> {{ dootText('choices. Round types you can use:') }}
                 </p>
                 <ul>
-                  <li><b>guess</b>: multiple choice with one right answer. Mark it <code>(correct)</code>. <code>timer:</code> in seconds.</li>
-                  <li><b>poll</b>: opinion, no right answer. Just list the choices.</li>
-                  <li><b>rank</b>: players drag items into order. List the items. Add a picture to one with <code>- Label | https://...</code>.</li>
-                  <li><b>rate</b>: score on a scale. <code>categories: A, B</code> and <code>scale: 1-5</code> (or letters like <code>F, D, C, B, A</code>).</li>
-                  <li><b>draw</b>: players sketch the prompt. Add <code>vote: true</code> to draw then vote on the gallery (best drawing wins).</li>
+                  <li><code>guess</code>{{ dootText(': multiple choice with one right answer. Mark it') }} <code>(correct)</code>. <code>timer:</code> {{ dootText('in seconds.') }}</li>
+                  <li><code>poll</code>{{ dootText(': opinion, no right answer. Just list the choices.') }}</li>
+                  <li><code>rank</code>{{ dootText(': players drag items into order. List the items. Add a picture to one with') }} <code>- Label | https://...</code>.</li>
+                  <li><code>rate</code>{{ dootText(': score on a scale.') }} <code>categories: A, B</code> {{ dootText('and') }} <code>scale: 1-5</code> {{ dootText('(or letters like') }} <code>F, D, C, B, A</code>).</li>
+                  <li><code>draw</code>{{ dootText(': players sketch the prompt. Add') }} <code>vote: true</code> {{ dootText('to draw then vote on the gallery (best drawing wins).') }}</li>
                 </ul>
                 <p class="ed-import-tip">
-                  Unknown lines are ignored; rounds that need attention are flagged below once imported.
+                  {{ dootText('Unknown lines are ignored; rounds that need attention are flagged below once imported.') }}
                 </p>
               </div>
             </details>

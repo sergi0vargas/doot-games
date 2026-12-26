@@ -1,4 +1,9 @@
 <script setup lang="ts">
+import { useDootText } from '@doot-games/ui/locale'
+
+/** Traducción de la interfaz. @author Sergio Vargas */
+const dootText = useDootText()
+
 /**
  * Big-screen gameshow board for a guess question: lettered, illuminated answer
  * panels, a live "locked in" count while answering (never the distribution,
@@ -106,13 +111,13 @@ const letter = (i: number) => String.fromCharCode(65 + i)
         @error="markBroken(revealImg)"
       />
       <div class="answer-body">
-        <span class="answer-kicker">The answer</span>
+        <span class="answer-kicker">{{ dootText('The answer') }}</span>
         <span class="answer-label">{{
-          correctOption?.label || (correctIndex >= 0 ? `Option ${letter(correctIndex)}` : '—')
+          correctOption?.label || (correctIndex >= 0 ? `${dootText('Option')} ${letter(correctIndex)}` : '—')
         }}</span>
         <span v-if="correctOption?.sublabel" class="answer-sub">{{ correctOption.sublabel }}</span>
         <span v-if="answeredCount > 0" class="answer-count">
-          <span class="ac-num mono">{{ correctCount }}</span> of {{ answeredCount }} got it
+          <span class="ac-num mono">{{ correctCount }}</span> {{ dootText('of') }} {{ answeredCount }} {{ dootText('got it') }}
         </span>
       </div>
     </div>
@@ -124,7 +129,7 @@ const letter = (i: number) => String.fromCharCode(65 + i)
           <span v-if="showLetters" class="letter">{{ letter(i) }}</span>
           <img v-if="usable(opt.image)" class="othumb" :src="usable(opt.image)" alt="" @error="markBroken(opt.image)" />
           <span class="label">
-            <span class="ltext">{{ opt.label || `Option ${letter(i)}` }}</span>
+            <span class="ltext">{{ opt.label || `${dootText('Option')} ${letter(i)}` }}</span>
             <span v-if="opt.sublabel" class="sub">{{ opt.sublabel }}</span>
           </span>
           <span v-if="showDistribution" class="count mono">{{ counts[i] ?? 0 }}</span>
@@ -132,9 +137,9 @@ const letter = (i: number) => String.fromCharCode(65 + i)
       </ul>
 
       <div class="status-row">
-        <span class="status"><span class="dot" aria-hidden="true" /> {{ lockedCount }} locked in</span>
+        <span class="status"><span class="dot" aria-hidden="true" /> {{ lockedCount }} {{ dootText('locked in') }}</span>
         <button type="button" class="peek" :aria-pressed="showLive" @click="showLive = !showLive">
-          {{ showLive ? 'Hide answers' : 'Peek at answers' }}
+          {{ showLive ? dootText('Hide answers') : dootText('Peek at answers') }}
         </button>
       </div>
     </template>

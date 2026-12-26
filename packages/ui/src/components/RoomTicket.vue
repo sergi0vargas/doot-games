@@ -1,4 +1,9 @@
 <script setup lang="ts">
+import { useDootText } from '../locale'
+
+/** Traducción de la interfaz. @author Sergio Vargas */
+const dootText = useDootText()
+
 /**
  * The lobby join ticket. This is the single most important thing on the big
  * screen: a room full of strangers has to figure out how to get in, fast, from
@@ -46,20 +51,20 @@ async function copyLink() {
   <div class="ticket">
     <div class="ticket-main">
       <div class="join-where">
-        Join at <b>{{ domain }}</b>
+        {{ dootText('Join at') }} <b>{{ domain }}</b>
       </div>
-      <div class="join-sub">and enter the code</div>
+      <div class="join-sub">{{ dootText('and enter the code') }}</div>
       <div class="big-code mono">{{ code }}</div>
       <div class="join-actions">
         <span class="url mono">{{ displayUrl }}</span>
         <button type="button" class="copy-btn" @click="copyLink">
-          {{ copied ? 'Copied!' : 'Copy link' }}
+          {{ copied ? dootText('Copied!') : dootText('Copy link') }}
         </button>
       </div>
     </div>
     <div v-if="showQr" class="ticket-qr">
       <QrCode :value="url" :size="qrSize" />
-      <div class="qr-label">Scan to join</div>
+      <div class="qr-label">{{ dootText('Scan to join') }}</div>
     </div>
   </div>
 </template>

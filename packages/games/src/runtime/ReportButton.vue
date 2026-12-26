@@ -1,4 +1,9 @@
 <script setup lang="ts">
+import { useDootText } from '@doot-games/ui/locale'
+
+/** Traducción de la interfaz. @author Sergio Vargas */
+const dootText = useDootText()
+
 /**
  * Post-game "report this game" control, shown on the results screen. A player taps
  * it, picks a reason (and optionally adds a note), and it files an anonymous report
@@ -74,20 +79,20 @@ async function submit() {
 <template>
   <div class="report">
     <p v-if="done" class="report-thanks" role="status">
-      <Icon name="flag" :size="15" /> Thanks. A moderator will take a look.
+      <Icon name="flag" :size="15" /> {{ dootText('Thanks. A moderator will take a look.') }}
     </p>
     <template v-else>
       <button type="button" class="report-trigger" :aria-expanded="open" @click="toggle">
         <Icon name="flag" :size="15" />
-        <span>{{ open ? 'Never mind' : 'Report this game' }}</span>
+        <span>{{ open ? dootText('Never mind') : dootText('Report this game') }}</span>
       </button>
 
       <div v-if="open" class="report-panel">
-        <p class="report-title">What's wrong with this game?</p>
-        <div class="report-reasons" role="radiogroup" aria-label="Reason for reporting">
+        <p class="report-title">{{ dootText('What\'s wrong with this game?') }}</p>
+        <div class="report-reasons" role="radiogroup" :aria-label="dootText('Reason for reporting')">
           <label v-for="r in REASONS" :key="r.key" class="report-reason" :class="{ on: reason === r.key }">
             <input v-model="reason" type="radio" name="doot-report-reason" :value="r.key" />
-            <span>{{ r.label }}</span>
+            <span>{{ dootText(r.label) }}</span>
           </label>
         </div>
         <textarea
@@ -95,16 +100,16 @@ async function submit() {
           class="report-detail"
           rows="2"
           maxlength="1000"
-          placeholder="Add a note (optional)"
+          :placeholder="dootText('Add a note (optional)')"
         />
-        <p v-if="error" class="report-error" role="alert">{{ error }}</p>
+        <p v-if="error" class="report-error" role="alert">{{ dootText(error) }}</p>
         <button
           type="button"
           class="btn btn-primary btn-block report-send"
           :disabled="!reason || busy"
           @click="submit"
         >
-          {{ busy ? 'Sending…' : 'Send report' }}
+          {{ busy ? dootText('Sending…') : dootText('Send report') }}
         </button>
       </div>
     </template>

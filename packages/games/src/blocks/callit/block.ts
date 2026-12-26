@@ -1,3 +1,4 @@
+import { useDootText } from '@doot-games/ui/locale'
 /**
  * Call It block, the parked round for the Call It custom-flow game. Like Truth or
  * Share's spotlight, it gives the engine a single round to sit on while the game drives
@@ -29,12 +30,14 @@ const pill = 'padding:14px;border-radius:12px;font-weight:800;background:var(--s
 const CallitPreview = defineComponent({
   name: 'CallitPreview',
   props: { content: { type: Object as PropType<CallitContent>, default: () => ({}) } },
+  /** Traduce la vista previa de la ronda en el editor. @author Sergio Vargas */
   setup() {
+    const dootText = useDootText()
     return () =>
       h('div', { style: 'display:flex;flex-direction:column;gap:14px;text-align:center;align-items:center' }, [
-        h('div', { style: 'font-weight:800;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--mute)' }, 'Call It'),
-        h('p', { style: 'margin:0;font-size:15px;line-height:1.5;color:var(--ink-soft);max-width:34ch' }, 'The host poses a live prediction; everyone locks a pick. When it actually happens, the host taps the real outcome and the room scores. Run as many calls as you like.'),
-        h('div', { style: 'display:flex;gap:10px;width:min(280px,90%)' }, [h('span', { style: pill }, 'Yes'), h('span', { style: pill }, 'No')]),
+        h('div', { style: 'font-weight:800;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--mute)' }, dootText('Call It')),
+        h('p', { style: 'margin:0;font-size:15px;line-height:1.5;color:var(--ink-soft);max-width:34ch' }, dootText('The host poses a live prediction; everyone locks a pick. When it actually happens, the host taps the real outcome and the room scores. Run as many calls as you like.')),
+        h('div', { style: 'display:flex;gap:10px;width:min(280px,90%)' }, [h('span', { style: pill }, dootText('Yes')), h('span', { style: pill }, dootText('No'))]),
       ])
   },
 })

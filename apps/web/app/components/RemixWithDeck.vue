@@ -1,4 +1,9 @@
 <script setup lang="ts">
+import { useDootText } from '@doot-games/ui/locale'
+
+/** Traducción de la interfaz. @author Sergio Vargas */
+const dootText = useDootText()
+
 /**
  * "Remix": for a pool-driven flagship (a plugin with a `contentPool`), let a creator play
  * the game with their own content. Two warm starts, chosen by the game's shape:
@@ -74,8 +79,8 @@ async function start() {
   error.value = ''
   if (starter.single) {
     mode.value = 'starter'
-    lines.value = [...starter.values]
-    deckName.value = `My ${props.gameName}`
+    lines.value = starter.values.map(dootText)
+    deckName.value = `${dootText('My')} ${props.gameName}`
   } else {
     mode.value = 'pick'
     await loadDecks()
@@ -123,12 +128,12 @@ async function createFromStarter() {
   if (creating.value || !plugin || !pool) return
   const values = lines.value.map((s) => s.trim()).filter(Boolean)
   if (!values.length) {
-    error.value = `Add at least one ${noun.value.one}.`
+    error.value = `${dootText('Add at least one')} ${dootText(noun.value.one)}.`
     return
   }
   creating.value = true
   error.value = ''
-  const name = deckName.value.trim() || `My ${props.gameName}`
+  const name = deckName.value.trim() || `${dootText('My')} ${props.gameName}`
   try {
     const deck = await $fetch<{ id: string }>('/api/decks', {
       method: 'POST',
@@ -136,7 +141,7 @@ async function createFromStarter() {
         name,
         kind: pool.deckKind,
         visibility: 'private',
-        columns: [{ key: starter.key, label: noun.value.one, type: 'text' }],
+        columns: [{ key: starter.key, label: dootText(noun.value.one), type: 'text' }],
         rows: values.map((v) => ({ [starter.key]: v })),
       },
     })
@@ -176,21 +181,21 @@ async function pick(deck: DeckSummary) {
 
 <template>
   <div v-if="pool" class="remix">
-    <button type="button" class="btn btn-ghost btn-lg" @click="start">{{ buttonLabel }}</button>
+    <button type="button" class="btn btn-ghost btn-lg" @click="start">{{ dootText(buttonLabel) }}</button>
 
     <div v-if="open" class="rx-overlay" @click.self="open = false">
       <div class="rx-sheet" role="dialog" aria-modal="true" :aria-label="`Remix ${gameName}`">
         <div class="rx-head">
-          <h2>Make {{ gameName }} your own</h2>
-          <button type="button" class="rx-x" aria-label="Close" @click="open = false">✕</button>
+          <h2>{{ dootText('Make') }} {{ gameName }} {{ dootText('your own') }}</h2>
+          <button type="button" class="rx-x" :aria-label="dootText('Close')" @click="open = false">✕</button>
         </div>
 
         <!-- Inline starter: edit a small subset of the official content. -->
         <template v-if="mode === 'starter'">
-          <p class="rx-sub">Start from the official {{ noun.many }} and make them yours. {{ formatHint }}</p>
+          <p class="rx-sub">{{ dootText('Start from the official') }} {{ dootText(noun.many) }} {{ dootText('and make them yours.') }} {{ dootText(formatHint) }}</p>
           <label class="rx-name">
-            <span>Name</span>
-            <input v-model="deckName" type="text" maxlength="80" :placeholder="`My ${gameName}`" />
+            <span>{{ dootText('Name') }}</span>
+            <input v-model="deckName" type="text" maxlength="80" :placeholder="`${dootText('My')} ${gameName}`" />
           </label>
           <ul class="rx-lines">
             <li v-for="(l, i) in lines" :key="i">
@@ -198,45 +203,45 @@ async function pick(deck: DeckSummary) {
                 :value="l"
                 rows="1"
                 maxlength="280"
-                :aria-label="`${noun.one} ${i + 1}`"
+                :aria-label="`${dootText(noun.one)} ${i + 1}`"
                 @input="lines[i] = ($event.target as HTMLTextAreaElement).value"
               />
-              <button type="button" class="rx-x rx-line-x" :aria-label="`Remove ${noun.one} ${i + 1}`" @click="removeLine(i)">✕</button>
+              <button type="button" class="rx-x rx-line-x" :aria-label="`${dootText('Remove')} ${dootText(noun.one)} ${i + 1}`" @click="removeLine(i)">✕</button>
             </li>
           </ul>
-          <button type="button" class="rx-add" @click="addLine">+ Add a {{ noun.one }}</button>
-          <p v-if="error" class="rx-err">{{ error }}</p>
+          <button type="button" class="rx-add" @click="addLine">{{ dootText('+ Add a') }} {{ dootText(noun.one) }}</button>
+          <p v-if="error" class="rx-err">{{ dootText(error) }}</p>
           <div class="rx-actions">
             <button type="button" class="btn btn-primary" :disabled="creating" @click="createFromStarter">
-              {{ creating ? 'Saving…' : 'Create and host' }}
+              {{ creating ? dootText('Saving…') : dootText('Create and host') }}
             </button>
-            <button type="button" class="rx-link rx-switch" @click="loadDecks">or use a deck you saved</button>
+            <button type="button" class="rx-link rx-switch" @click="loadDecks">{{ dootText('or use a deck you saved') }}</button>
           </div>
         </template>
 
         <!-- Picker: their decks + official Doot decks (badged). -->
         <template v-else>
-          <p class="rx-sub">Pick a {{ noun.one }} deck. Official Doot decks and any you have built both work.</p>
-          <p v-if="loading" class="rx-empty">Loading decks…</p>
+          <p class="rx-sub">{{ dootText('Pick a') }} {{ dootText(noun.one) }} {{ dootText('deck. Official Doot decks and any you have built both work.') }}</p>
+          <p v-if="loading" class="rx-empty">{{ dootText('Loading decks…') }}</p>
           <template v-else>
-            <p v-if="error" class="rx-err">{{ error }}</p>
+            <p v-if="error" class="rx-err">{{ dootText(error) }}</p>
             <p v-if="!decks.length" class="rx-empty">
-              No {{ noun.one }} decks yet. <NuxtLink :to="`/decks/new?kind=${pool.deckKind}`" class="rx-link">Build one</NuxtLink>, then come back to remix.
+              {{ dootText('No') }} {{ dootText(noun.one) }} {{ dootText('decks yet.') }} <NuxtLink :to="`/decks/new?kind=${pool.deckKind}`" class="rx-link">{{ dootText('Build one') }}</NuxtLink>{{ dootText(', then come back to remix.') }}
             </p>
             <ul v-else class="rx-list">
               <li v-for="d in decks" :key="d.id">
                 <button type="button" class="rx-deck" :disabled="creating" @click="pick(d)">
                   <span class="rx-name-row">
                     <span class="rx-deck-name">{{ d.name }}</span>
-                    <span v-if="isOfficial(d)" class="rx-badge">Official</span>
+                    <span v-if="isOfficial(d)" class="rx-badge">{{ dootText('Official') }}</span>
                   </span>
-                  <span class="rx-meta">{{ d.rowCount }} {{ noun.many }}</span>
+                  <span class="rx-meta">{{ d.rowCount }} {{ dootText(noun.many) }}</span>
                 </button>
               </li>
             </ul>
             <div class="rx-actions">
-              <NuxtLink :to="`/decks/new?kind=${pool.deckKind}`" class="rx-link">+ Build a new {{ noun.one }} deck</NuxtLink>
-              <button v-if="starter.single" type="button" class="rx-link rx-switch" @click="start">or start from the official ones</button>
+              <NuxtLink :to="`/decks/new?kind=${pool.deckKind}`" class="rx-link">{{ dootText('+ Build a new') }} {{ dootText(noun.one) }} {{ dootText('deck') }}</NuxtLink>
+              <button v-if="starter.single" type="button" class="rx-link rx-switch" @click="start">{{ dootText('or start from the official ones') }}</button>
             </div>
           </template>
         </template>

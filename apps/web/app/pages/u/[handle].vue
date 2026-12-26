@@ -1,4 +1,9 @@
 <script setup lang="ts">
+import { useDootText } from '@doot-games/ui/locale'
+
+/** Traducción de la interfaz. @author Sergio Vargas */
+const dootText = useDootText()
+
 /**
  * Public profile at /u/@handle: a creator's display name, handle, avatar, bio,
  * and the games they have published publicly. Read-only and email-free. An
@@ -39,7 +44,7 @@ const games = computed(() => data.value!.games ?? [])
 const displayName = computed(() => profile.value.name || `@${profile.value.handle}`)
 const monogram = computed(() => (displayName.value || '?').charAt(0).toUpperCase())
 const avatarBroken = ref(false)
-const typeName = (id: string) => gameCatalog.find((c) => c.id === id)?.name ?? id
+const typeName = (id: string) => dootText(gameCatalog.find((c) => c.id === id)?.name ?? id)
 
 useDootSeo({
   title: `${displayName.value} on Doot`,
@@ -67,7 +72,7 @@ useDootSeo({
 
       <section class="section">
         <div class="section-head">
-          <div><span class="kicker">Public games</span><h2>{{ games.length }} {{ games.length === 1 ? 'game' : 'games' }}</h2></div>
+          <div><span class="kicker">{{ dootText('Public games') }}</span><h2>{{ games.length }} {{ games.length === 1 ? dootText('game') : dootText('games') }}</h2></div>
         </div>
         <div v-if="games.length" class="grid">
           <NuxtLink v-for="g in games" :key="g.id" :to="`/g/${g.id}`" class="card">
@@ -78,11 +83,11 @@ useDootSeo({
                 <span class="badge type">{{ typeName(g.pluginId) }}</span>
                 <span class="badge">{{ g.themeId }}</span>
               </div>
-              <span class="card-cta">View &amp; host &rarr;</span>
+              <span class="card-cta">{{ dootText('View \x26 host →') }}</span>
             </div>
           </NuxtLink>
         </div>
-        <p v-else class="empty">No public games yet.</p>
+        <p v-else class="empty">{{ dootText('No public games yet.') }}</p>
       </section>
     </div>
   </main>

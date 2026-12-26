@@ -1,6 +1,14 @@
 <script setup lang="ts">
+import { useDootText } from '@doot-games/ui/locale'
+
+/** Traducción de la interfaz. @author Sergio Vargas */
+const dootText = useDootText()
+
 import { themeList } from '@doot-games/themes'
 import { DootLogo, SiteFooter, ThemeProvider } from '@doot-games/ui'
+
+const { $language } = useNuxtApp()
+useHead(() => ({ htmlAttrs: { lang: $language.value } }))
 
 const theme = useState('doot-theme', () => 'doot')
 const route = useRoute()
@@ -27,34 +35,35 @@ useDootSeo()
           <DootLogo :size="40" />
         </NuxtLink>
         <nav class="nav">
-          <NuxtLink to="/" class="navlink nav-home">Home</NuxtLink>
-          <NuxtLink to="/explore" class="navlink">Explore</NuxtLink>
-          <NuxtLink to="/create" class="navlink">Create</NuxtLink>
-          <NuxtLink to="/decks" class="navlink">Decks</NuxtLink>
-          <NuxtLink v-if="loggedIn" to="/mine" class="navlink">Your Games</NuxtLink>
-          <NuxtLink v-if="loggedIn" to="/saved" class="navlink">Saved</NuxtLink>
+          <NuxtLink to="/" class="navlink nav-home">{{ dootText('Home') }}</NuxtLink>
+          <NuxtLink to="/explore" class="navlink">{{ dootText('Explore') }}</NuxtLink>
+          <NuxtLink to="/create" class="navlink">{{ dootText('Create') }}</NuxtLink>
+          <NuxtLink to="/decks" class="navlink">{{ dootText('Decks') }}</NuxtLink>
+          <NuxtLink v-if="loggedIn" to="/mine" class="navlink">{{ dootText('Your Games') }}</NuxtLink>
+          <NuxtLink v-if="loggedIn" to="/saved" class="navlink">{{ dootText('Saved') }}</NuxtLink>
           <!-- On phones the Support pill is dropped from the top row (it wraps to its
                own line); surface it here in the nav row instead so it stays reachable. -->
-          <NuxtLink to="/support" class="navlink nav-support">Support</NuxtLink>
+          <NuxtLink to="/support" class="navlink nav-support">{{ dootText('Support') }}</NuxtLink>
         </nav>
         <div class="bar-spacer" />
+        <LanguagePicker />
         <AccountMenu class="account" />
-        <div class="themebar" role="group" aria-label="Theme">
-          <span class="lbl mono">theme</span>
+        <div class="themebar" role="group" :aria-label="dootText('Theme')">
+          <span class="lbl mono">{{ dootText('theme') }}</span>
           <button
             v-for="t in themeList"
             :key="t.id"
             class="swatch"
             :class="{ on: theme === t.id }"
-            :title="t.name"
-            :aria-label="`Theme: ${t.name}`"
+            :title="dootText(t.name)"
+            :aria-label="`${dootText('Theme')}: ${dootText(t.name)}`"
             :aria-pressed="theme === t.id"
             :style="{ background: `linear-gradient(135deg, ${t.tokens.primary}, ${t.tokens.c1})` }"
             @click="theme = t.id"
           />
         </div>
-        <NuxtLink to="/support" class="support-btn" title="Support Doot">
-          Support
+        <NuxtLink to="/support" class="support-btn" :title="dootText('Support Doot')">
+          {{ dootText('Support') }}
         </NuxtLink>
       </div>
     </header>
@@ -68,7 +77,7 @@ useDootSeo()
    A parent's scoped style reaches a child component's root element, so this lands
    on the AccountMenu root (which carries class="account"). */
 .account {
-  margin-right: 14px;
+  margin: 0 10px;
 }
 .themebar {
   display: flex;
@@ -138,7 +147,7 @@ useDootSeo()
     font-size: 14px;
   }
 }
-@media (max-width: 720px) {
+@media (max-width: 1140px) {
   .themebar {
     display: none;
   }
@@ -162,7 +171,7 @@ useDootSeo()
 /* Phones: the logo + account + Support don't fit on one row with the nav, so
    wrap the nav onto its own full-width row (scrollable if needed). Drop the flex
    spacer so the top row packs logo (left) against the actions (right). */
-@media (max-width: 620px) {
+@media (max-width: 950px) {
   .topbar .inner {
     flex-wrap: wrap;
     row-gap: 8px;
@@ -174,12 +183,12 @@ useDootSeo()
   .nav {
     order: 10;
     flex-basis: 100%;
-    justify-content: center;
+    justify-content: safe center;
     overflow-x: auto;
     gap: 4px;
   }
   .account {
-    margin-right: 0;
+    margin: 0;
   }
   /* Drop the standalone Support pill (it wraps to its own row at this width) and
      show Support as a nav link in the full-width nav row instead. */
@@ -189,5 +198,10 @@ useDootSeo()
   .nav-support {
     display: inline-flex;
   }
+}
+@media (max-width: 480px) {
+  .topbar .inner { padding-inline: 8px; gap: 4px; }
+  .navlink { padding-inline: 6px; }
+  .language-picker { padding: 5px 2px; width: 88px; font-size: 12px; }
 }
 </style>

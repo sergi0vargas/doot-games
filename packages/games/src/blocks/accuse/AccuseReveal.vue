@@ -1,4 +1,9 @@
 <script setup lang="ts">
+import { useDootText } from '@doot-games/ui/locale'
+
+/** Traducción de la interfaz. @author Sergio Vargas */
+const dootText = useDootText()
+
 /**
  * Phone reveal for the Accuse round: who the faker was, the word, and how you did.
  * If you were the faker it tells you whether you escaped; otherwise whether your
@@ -29,16 +34,16 @@ const gotIt = computed(() => !!myChoice.value && myChoice.value === fakerPid.val
     <div class="badge" :class="{ win: wasFaker ? !caught : gotIt }">
       <Icon :name="wasFaker ? 'mask' : 'eye'" :size="34" />
     </div>
-    <h2>The faker was {{ reveal?.fakerName || '...' }}</h2>
-    <p class="word">The word was <b>{{ reveal?.word || '...' }}</b></p>
+    <h2>{{ dootText('The faker was') }} {{ reveal?.fakerName || '...' }}</h2>
+    <p class="word">{{ dootText('The word was') }} <b>{{ reveal?.word || '...' }}</b></p>
 
     <p v-if="wasFaker" class="verdict">
-      <template v-if="caught">You got caught. Better luck blending in next time.</template>
-      <template v-else>You slipped right past them. Faker escapes.</template>
+      <template v-if="caught">{{ dootText('You got caught. Better luck blending in next time.') }}</template>
+      <template v-else>{{ dootText('You slipped right past them. Faker escapes.') }}</template>
     </p>
-    <p v-else-if="gotIt" class="verdict">You called it. Nice read.</p>
-    <p v-else-if="myChoice" class="verdict">You pointed the wrong way this time.</p>
-    <p v-else class="verdict">You sat this vote out.</p>
+    <p v-else-if="gotIt" class="verdict">{{ dootText('You called it. Nice read.') }}</p>
+    <p v-else-if="myChoice" class="verdict">{{ dootText('You pointed the wrong way this time.') }}</p>
+    <p v-else class="verdict">{{ dootText('You sat this vote out.') }}</p>
   </div>
 </template>
 

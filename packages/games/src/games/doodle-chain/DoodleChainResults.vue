@@ -1,4 +1,9 @@
 <script setup lang="ts">
+import { formatMessage, useDootText } from '@doot-games/ui/locale'
+
+/** Traducción de la interfaz. @author Sergio Vargas */
+const dootText = useDootText()
+
 /**
  * Doodle Chain results, with three ways to see a chain (Gartic-Phone style):
  *  - SLIDESHOW (host default): the reveal plays itself, one step at a time, with the
@@ -25,7 +30,13 @@ const recap = computed(() => (props.results?.recap as DoodleRecap | undefined) ?
 const threads = computed(() => livingThreads(recap.value.threads))
 const slides = computed<DoodleSlide[]>(() => flattenSlides(recap.value.threads))
 const aspect = computed(() => recap.value.aspect ?? 0.7)
-const headline = computed(() => props.results?.headline ?? 'The chains are in')
+/** Traduce el resultado que recibe el celular y conserva el conteo de la sala. */
+const headline = computed(() => {
+  const text = props.results?.headline ?? 'The chains are in'
+  const count = /^(\d+) doodle chains? unspooled$/.exec(text)?.[1]
+  if (!count) return dootText(text)
+  return count + ' ' + dootText(count === '1' ? 'doodle chain unspooled' : 'doodle chains unspooled')
+})
 
 const reducedMotion =
   typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
@@ -115,22 +126,22 @@ onUnmounted(() => {
   <div class="unspool" :class="{ compact }">
     <div class="topbar">
       <h2 class="headline">{{ headline }}</h2>
-      <div v-if="!compact && slides.length" class="viewtoggle" role="tablist" aria-label="View">
+      <div v-if="!compact && slides.length" class="viewtoggle" role="tablist" :aria-label="dootText('View')">
         <button role="tab" :aria-selected="mode === 'show'" :class="{ on: mode === 'show' }" @click="mode = 'show'">
-          Slideshow
+          {{ dootText('Slideshow') }}
         </button>
         <button role="tab" :aria-selected="mode === 'grid'" :class="{ on: mode === 'grid' }" @click="mode = 'grid'">
-          Overview
+          {{ dootText('Overview') }}
         </button>
       </div>
     </div>
 
-    <p v-if="!threads.length" class="empty">No chains were finished this round.</p>
+    <p v-if="!threads.length" class="empty">{{ dootText('No chains were finished this round.') }}</p>
 
     <!-- SLIDESHOW (host) -->
     <section v-else-if="!compact && mode === 'show' && current" class="show" aria-live="polite">
       <div class="show-meta">
-        <span class="chip">Chain {{ current.chainIndex + 1 }} of {{ current.chainCount }}</span>
+        <span class="chip">{{ dootText('Chain') }} {{ current.chainIndex + 1 }} {{ dootText('of') }} {{ current.chainCount }}</span>
         <span class="chip ghost">{{ current.stepIndex + 1 }} / {{ current.chainLen }}</span>
       </div>
       <div class="show-stage">
@@ -138,40 +149,40 @@ onUnmounted(() => {
           v-if="current.step.mode === 'draw' && current.step.drawing"
           class="slide-draw"
           :class="{ self: isMe(current.step) }"
-          :aria-label="`Enlarge ${current.step.name}'s drawing`"
+          :aria-label="formatMessage(dootText('Enlarge {name}\'s drawing'), { name: current.step.name })"
           @click="openZoom(current.step)"
         >
-          <DrawThumb :value="current.step.drawing" :aspect="aspect" :label="`${current.step.name}'s drawing`" />
+          <DrawThumb :value="current.step.drawing" :aspect="aspect" :label="formatMessage(dootText('{name}\'s drawing'), { name: current.step.name })" />
         </button>
         <div v-else class="slide-text" :class="{ self: isMe(current.step) }">
           <p>{{ current.step.text || '...' }}</p>
         </div>
       </div>
-      <div class="show-author"><b>{{ current.step.name }}</b> {{ verb(current) }}</div>
+      <div class="show-author"><b>{{ current.step.name }}</b> {{ dootText(verb(current)) }}</div>
       <div class="show-dots" aria-hidden="true">
         <span v-for="i in current.chainLen" :key="i" class="dot" :class="{ on: i - 1 === current.stepIndex }" />
       </div>
       <div class="show-controls">
-        <button class="ctl" :disabled="atStart" @click="prev">‹ Back</button>
-        <button class="ctl primary" @click="togglePlay">{{ playing ? 'Pause' : atEnd ? 'Replay' : 'Play' }}</button>
-        <button class="ctl" :disabled="atEnd" @click="next">Next ›</button>
+        <button class="ctl" :disabled="atStart" @click="prev">{{ dootText('‹ Back') }}</button>
+        <button class="ctl primary" @click="togglePlay">{{ playing ? dootText('Pause') : atEnd ? dootText('Replay') : dootText('Play') }}</button>
+        <button class="ctl" :disabled="atEnd" @click="next">{{ dootText('Next ›') }}</button>
       </div>
     </section>
 
     <!-- OVERVIEW grid (host toggle + phone default) -->
     <ol v-else class="threads">
       <li v-for="(thread, ti) in threads" :key="ti" class="chain">
-        <div class="chain-head">Chain {{ ti + 1 }}</div>
+        <div class="chain-head">{{ dootText('Chain') }} {{ ti + 1 }}</div>
         <ol class="steps">
           <li v-for="(s, si) in thread" :key="si" class="step" :class="{ self: isMe(s) }">
             <span class="who">{{ s.name }}</span>
             <button
               v-if="s.mode === 'draw' && s.drawing"
               class="thumbwrap"
-              :aria-label="`Enlarge ${s.name}'s drawing`"
+              :aria-label="formatMessage(dootText('Enlarge {name}\'s drawing'), { name: s.name })"
               @click="openZoom(s)"
             >
-              <DrawThumb :value="s.drawing" :aspect="aspect" :label="`${s.name}'s drawing`" />
+              <DrawThumb :value="s.drawing" :aspect="aspect" :label="formatMessage(dootText('{name}\'s drawing'), { name: s.name })" />
             </button>
             <span v-else class="text">{{ s.text || '...' }}</span>
           </li>
@@ -183,9 +194,9 @@ onUnmounted(() => {
     <div v-if="zoom" class="zoom" @click="closeZoom">
       <div class="zoom-inner" @click.stop>
         <div class="zoom-who">{{ zoom.name }}</div>
-        <DrawThumb v-if="zoom.drawing" :value="zoom.drawing" :aspect="aspect" :label="`${zoom.name}'s drawing`" />
+        <DrawThumb v-if="zoom.drawing" :value="zoom.drawing" :aspect="aspect" :label="formatMessage(dootText('{name}\'s drawing'), { name: zoom.name })" />
         <p v-if="zoom.text" class="zoom-text">"{{ zoom.text }}"</p>
-        <button class="zoom-close" @click="closeZoom">Close</button>
+        <button class="zoom-close" @click="closeZoom">{{ dootText('Close') }}</button>
       </div>
     </div>
   </div>

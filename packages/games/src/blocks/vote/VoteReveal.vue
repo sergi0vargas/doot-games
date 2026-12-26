@@ -1,4 +1,9 @@
 <script setup lang="ts">
+import { useDootText } from '@doot-games/ui/locale'
+
+/** Traducción de la interfaz. @author Sergio Vargas */
+const dootText = useDootText()
+
 /**
  * Phone reveal: tells the player how the vote landed on THEIR screen, not just
  * the big one (closing the "answers are up, look at the big screen" gap). Shows
@@ -33,15 +38,15 @@ const myVoteText = computed(() => {
 <template>
   <div class="vote-reveal big">
     <div v-if="winners.length" class="winner">
-      <div class="kicker">{{ winners.length > 1 ? 'Tied for the win' : 'Winner' }}</div>
+      <div class="kicker">{{ winners.length > 1 ? dootText('Tied for the win') : dootText('Winner') }}</div>
       <template v-for="w in shown" :key="w.id">
         <p class="wtext"><Icon name="crown" :size="20" /> &ldquo;{{ w.text }}&rdquo;</p>
-        <p class="wauthor">by {{ w.author }} &middot; {{ w.votes }} vote{{ w.votes === 1 ? '' : 's' }}</p>
+        <p class="wauthor">{{ dootText('by') }} {{ w.author }} &middot; {{ w.votes }} {{ dootText('vote') }}{{ w.votes === 1 ? '' : 's' }}</p>
       </template>
-      <p v-if="moreTied" class="wauthor">and {{ moreTied }} more tied</p>
+      <p v-if="moreTied" class="wauthor">{{ dootText('and') }} {{ moreTied }} {{ dootText('more tied') }}</p>
     </div>
-    <p v-if="myVoteText" class="myvote">You voted for &ldquo;{{ myVoteText }}&rdquo;</p>
-    <p v-else class="myvote muted">Results are up. Check the big screen!</p>
+    <p v-if="myVoteText" class="myvote">{{ dootText('You voted for “') }}{{ myVoteText }}&rdquo;</p>
+    <p v-else class="myvote muted">{{ dootText('Results are up. Check the big screen!') }}</p>
   </div>
 </template>
 

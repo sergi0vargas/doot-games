@@ -1,4 +1,9 @@
 <script setup lang="ts">
+import { useDootText } from '@doot-games/ui/locale'
+
+/** Traducción de la interfaz. @author Sergio Vargas */
+const dootText = useDootText()
+
 /** Sign in or create an account. Auth only gates saving games, you never need
  *  it to host or play. */
 import { computed, ref } from 'vue'
@@ -39,17 +44,17 @@ async function submit() {
 </script>
 
 <template>
-  <AuthCard :kicker="mode === 'login' ? 'Welcome back' : 'Join Doot'" :title="mode === 'login' ? 'Sign in' : 'Create an account'">
-    <p class="auth-note">You only need an account to <strong>save</strong> games, hosting and playing are always open.</p>
+  <AuthCard :kicker="mode === 'login' ? 'Welcome back' : 'Join Doot'" :title="mode === 'login' ? dootText('Sign in') : dootText('Create an account')">
+    <p class="auth-note">{{ dootText('You only need an account to') }} <strong>{{ dootText('save') }}</strong> {{ dootText('games, hosting and playing are always open.') }}</p>
     <form class="auth-form" @submit.prevent="submit">
       <label class="sf-field">
-        <span class="sf-label">Email</span>
+        <span class="sf-label">{{ dootText('Email') }}</span>
         <!-- autocomplete="username" (not "email") is what password managers key a
              saved credential on; type="email" still gives the email keyboard. -->
-        <input v-model="email" class="sf-input" type="email" autocomplete="username" required placeholder="you@example.com" />
+        <input v-model="email" class="sf-input" type="email" autocomplete="username" required :placeholder="dootText('you@example.com')" />
       </label>
       <label class="sf-field">
-        <span class="sf-label">Password</span>
+        <span class="sf-label">{{ dootText('Password') }}</span>
         <input
           v-model="password"
           class="sf-input"
@@ -57,23 +62,23 @@ async function submit() {
           :autocomplete="mode === 'login' ? 'current-password' : 'new-password'"
           required
           minlength="8"
-          placeholder="At least 8 characters"
+          :placeholder="dootText('At least 8 characters')"
         />
       </label>
-      <NuxtLink v-if="mode === 'login'" class="linkbtn auth-forgot" :to="forgotLink">Forgot password?</NuxtLink>
+      <NuxtLink v-if="mode === 'login'" class="linkbtn auth-forgot" :to="forgotLink">{{ dootText('Forgot password?') }}</NuxtLink>
       <button class="btn btn-primary btn-lg btn-block" type="submit" :disabled="busy">
-        {{ busy ? 'Working…' : mode === 'login' ? 'Sign in' : 'Create account' }}
+        {{ busy ? dootText('Working…') : mode === 'login' ? dootText('Sign in') : dootText('Create account') }}
       </button>
-      <p v-if="error" class="sf-error" role="alert">{{ error }}</p>
+      <p v-if="error" class="sf-error" role="alert">{{ dootText(error) }}</p>
     </form>
     <p class="auth-toggle">
       <template v-if="mode === 'login'">
-        New here?
-        <button type="button" class="linkbtn" @click="mode = 'register'; error = ''">Create an account</button>
+        {{ dootText('New here?') }}
+        <button type="button" class="linkbtn" @click="mode = 'register'; error = ''">{{ dootText('Create an account') }}</button>
       </template>
       <template v-else>
-        Already have an account?
-        <button type="button" class="linkbtn" @click="mode = 'login'; error = ''">Sign in</button>
+        {{ dootText('Already have an account?') }}
+        <button type="button" class="linkbtn" @click="mode = 'login'; error = ''">{{ dootText('Sign in') }}</button>
       </template>
     </p>
   </AuthCard>

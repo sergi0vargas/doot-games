@@ -1,4 +1,9 @@
 <script setup lang="ts">
+import { useDootText } from '@doot-games/ui/locale'
+
+/** Traducción de la interfaz. @author Sergio Vargas */
+const dootText = useDootText()
+
 /**
  * Big-screen view while players fill their blanks. It never shows the words (the
  * finished stories are the surprise, revealed in the following vote round), so it
@@ -34,10 +39,10 @@ const done = computed(() => props.state === 'locked' || props.state === 'reveal'
     </div>
     <div class="big-count">
       <span class="num mono">{{ count }}</span>
-      <span class="lbl">{{ done ? 'stories ready' : 'stories so far' }}</span>
+      <span class="lbl">{{ done ? dootText('stories ready') : dootText('stories so far') }}</span>
     </div>
     <div v-if="!done" class="dots" aria-hidden="true"><span /><span /><span /></div>
-    <p class="hint">{{ done ? 'Time to read them out!' : 'Everyone is filling in the blanks...' }}</p>
+    <p class="hint">{{ done ? dootText('Time to read them out!') : dootText('Everyone is filling in the blanks...') }}</p>
   </div>
 </template>
 

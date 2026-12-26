@@ -7,6 +7,7 @@
  * convenience renderer; a game can also compose the primitives by hand.
  */
 import { computed } from 'vue'
+import { useDootText } from '../../locale'
 import type { ControllerLayout, LayoutButton } from '../../controllers/layout'
 import type { AnalogInputEvent, DigitalInputEvent } from '../../controllers/logical-input'
 import ActionCluster from './ActionCluster.vue'
@@ -15,6 +16,8 @@ import DPad from './DPad.vue'
 import PadButton from './PadButton.vue'
 import Thumbstick from './Thumbstick.vue'
 
+/** Traduce las etiquetas de los controles sin cambiar los identificadores. @author Sergio Vargas */
+const dootText = useDootText()
 const props = withDefaults(defineProps<{ layout: ControllerLayout; disabled?: boolean }>(), {
   disabled: false,
 })
@@ -58,7 +61,7 @@ const dirIds = computed(() => {
           v-for="b in shouldersLeft"
           :key="b.id"
           :id="b.id"
-          :label="b.label"
+          :label="dootText(b.label)"
           side="left"
           :disabled="disabled"
           @input="onInput"
@@ -69,7 +72,7 @@ const dirIds = computed(() => {
           v-for="b in shouldersMid"
           :key="b.id"
           :id="b.id"
-          :label="b.label"
+          :label="dootText(b.label)"
           side="left"
           :disabled="disabled"
           @input="onInput"
@@ -80,7 +83,7 @@ const dirIds = computed(() => {
           v-for="b in shouldersRight"
           :key="b.id"
           :id="b.id"
-          :label="b.label"
+          :label="dootText(b.label)"
           side="right"
           :disabled="disabled"
           @input="onInput"
@@ -109,7 +112,7 @@ const dirIds = computed(() => {
             v-for="b in system"
             :key="b.id"
             :id="b.id"
-            :label="b.label"
+            :label="dootText(b.label)"
             :hue="b.hue"
             shape="pill"
             :disabled="disabled"

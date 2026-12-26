@@ -1,4 +1,9 @@
 <script setup lang="ts">
+import { useDootText } from '@doot-games/ui/locale'
+
+/** Traducción de la interfaz. @author Sergio Vargas */
+const dootText = useDootText()
+
 /** Big-screen host view for Collect: a gallery (photos) or a wall (text) that fills
  *  in live as players share. */
 import { computed } from 'vue'
@@ -20,16 +25,16 @@ const texts = computed(() => shares.value.filter((v) => !v.media && !!v.text?.tr
   <div class="collect-host">
     <div class="collect-host-head">
       <span class="count">{{ shares.length }}</span>
-      <span class="count-label">shared</span>
+      <span class="count-label">{{ dootText('shared') }}</span>
     </div>
     <div v-if="photos.length" class="gallery">
-      <img v-for="(s, i) in photos" :key="i" :src="s.media" alt="A shared photo" class="tile" />
+      <img v-for="(s, i) in photos" :key="i" :src="s.media" :alt="dootText('A shared photo')" class="tile" />
     </div>
     <div v-if="texts.length" class="texts">
       <p v-for="(s, i) in texts" :key="i" class="text-card">{{ s.text }}</p>
     </div>
     <p v-if="!shares.length" class="empty">
-      {{ state === 'open' ? 'Waiting for the first share…' : 'Shares will appear here.' }}
+      {{ state === 'open' ? dootText('Waiting for the first share…') : dootText('Shares will appear here.') }}
     </p>
   </div>
 </template>

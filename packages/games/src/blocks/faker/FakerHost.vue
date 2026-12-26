@@ -1,4 +1,9 @@
 <script setup lang="ts">
+import { useDootText } from '@doot-games/ui/locale'
+
+/** Traducción de la interfaz. @author Sergio Vargas */
+const dootText = useDootText()
+
 /**
  * Big-screen view for a Faker make round. It shows ONLY the category and a count
  * of clues in, NEVER the secret word, because the faker is watching this screen
@@ -27,13 +32,13 @@ const done = computed(() => props.state === 'locked' || props.state === 'reveal'
 
 <template>
   <div class="faker-host">
-    <div class="kicker"><Icon name="mask" :size="18" /> One of you is the faker</div>
+    <div class="kicker"><Icon name="mask" :size="18" /> {{ dootText('One of you is the faker') }}</div>
     <div class="category">{{ content.category }}</div>
     <div class="big-count">
       <span class="num mono">{{ count }}</span>
-      <span class="lbl">{{ done ? 'clues locked in' : 'clues so far' }}</span>
+      <span class="lbl">{{ done ? dootText('clues locked in') : dootText('clues so far') }}</span>
     </div>
-    <p class="hint">{{ done ? 'Now find the faker.' : 'Everyone is writing a one-word clue...' }}</p>
+    <p class="hint">{{ done ? dootText('Now find the faker.') : dootText('Everyone is writing a one-word clue...') }}</p>
   </div>
 </template>
 

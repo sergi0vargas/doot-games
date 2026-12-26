@@ -9,6 +9,8 @@ import type { RelayValue } from "@doot-games/engine";
 import { injectDootRoom } from "@doot-games/engine/vue";
 import type { GameComposition, StandardResults } from "@doot-games/sdk";
 import { announce, cancelSpeech, canSpeak, hasVoices, primeSpeech, warmUpSpeech } from "@doot-games/ui";
+import { formatMessage, useDootText } from "@doot-games/ui/locale";
+import { useStageClock } from "../../runtime/countdown";
 import { computed, onBeforeUnmount, onMounted, ref, watch } from "vue";
 import type { CellarContent } from "../../blocks/cellar/block";
 import { type HorrorAudio, createHorrorAudio } from "./audio";
@@ -41,7 +43,9 @@ import {
 } from "./logic";
 import type { CastView, CellarGame, ShowState } from "./show";
 
+/** Adapta la narración al idioma del anfitrión. @author Sergio Vargas */
 export function useQuizShow() {
+  const dootText = useDootText();
   const room = injectDootRoom();
   const config = computed<GameComposition | null>(
     () => (room.config.value as unknown as GameComposition) ?? null,
@@ -229,7 +233,8 @@ export function useQuizShow() {
     );
   }
   async function narrate(text: string, who = "YOUR HOST", extra = 0) {
-    caption.value = { who, text };
+    text = dootText(text);
+    caption.value = { who: dootText(who), text };
     const words = text
       .replace(/<[^>]+>/g, " ")
       .split(/\s+/)
@@ -331,8 +336,8 @@ export function useQuizShow() {
     audio?.sfx.whoosh();
     villainOn.value = false;
     // a host quip during the answer window (overlaps the clock, never blocks)
-    const introLine = rand(intros);
-    caption.value = { who: "YOUR HOST", text: introLine };
+    const introLine = dootText(rand(intros));
+    caption.value = { who: dootText("YOUR HOST"), text: introLine };
     speak(introLine, 2600);
     await wait(450);
     // collect answers from the living until all in or the clock runs out
@@ -376,7 +381,7 @@ export function useQuizShow() {
     audio?.sfx.wrong();
     const names = atRisk.map((p) => castMap.get(p)?.name ?? "someone").join(", ");
     await narrate(
-      `Wrong. The answer was "${Q.a[Q.c]}." ${names}, to the cellar. Chop chop. Chop being the operative word.`,
+      formatMessage(dootText("Wrong. The answer was \"{answer}.\" {names}, to the cellar. Chop chop. Chop being the operative word."), { answer: Q.a[Q.c]!, names }),
       "YOUR HOST",
       120,
     );
@@ -495,7 +500,7 @@ export function useQuizShow() {
         new Set(atRisk),
       );
       await narrate(
-        `${castMap.get(pid)?.name ?? "You"}, give the wheel a spin. Five-to-one against you, which I think is terribly sporting of me.`,
+        formatMessage(dootText("{name}, give the wheel a spin. Five-to-one against you, which I think is terribly sporting of me."), { name: castMap.get(pid)?.name ?? dootText("You") }),
         "THE CELLAR",
         40,
       );
@@ -539,7 +544,7 @@ export function useQuizShow() {
     const dying: string[] = [];
     audio?.sfx.diceroll();
     await narrate(
-      `The bones show ${setup.target}. Roll ${setup.higher ? "higher" : "lower"}, or stay down here with the others.`,
+      formatMessage(dootText("The bones show {target}. Roll {direction}, or stay down here with the others."), { target: setup.target, direction: dootText(setup.higher ? "higher" : "lower") }),
       "THE CELLAR",
       60,
     );
@@ -622,7 +627,7 @@ export function useQuizShow() {
 
   async function kill(pid: string) {
     const c = castMap.get(pid);
-    const cause = rand(causes);
+    const cause = dootText(rand(causes));
     publishShow({ phase: "death", death: { pid, name: c?.name ?? "Someone", you: cause } });
     await wait(450);
     audio?.sfx.death();
@@ -644,8 +649,8 @@ export function useQuizShow() {
     villainOn.value = true;
     await narrate(
       rand([
-        `And ${c?.name ?? "they"} take their final bow. No encore, I checked.`,
-        `Goodnight, ${c?.name ?? "friend"}. You were a delight to cancel.`,
+        formatMessage(dootText("And {name} take their final bow. No encore, I checked."), { name: c?.name ?? dootText("they") }),
+        formatMessage(dootText("Goodnight, {name}. You were a delight to cancel."), { name: c?.name ?? dootText("friend") }),
         "One down. The leaderboard of the living grows pleasingly short.",
       ]),
       "YOUR HOST",
@@ -791,7 +796,7 @@ export function useQuizShow() {
             finale: { racers, darkness, round, cat: fc.cat, opts: [], deadline },
           });
           await narrate(
-            `${castMap.get(gPid)?.name ?? "A ghost"} just helped themselves to ${castMap.get(tPid)?.name ?? "a"} body! The dead do not knock, darling.`,
+            formatMessage(dootText("{ghost} just helped themselves to {name} body! The dead do not knock, darling."), { ghost: castMap.get(gPid)?.name ?? dootText("A ghost"), name: castMap.get(tPid)?.name ?? dootText("Someone") }),
             "THE ESCAPE",
             100,
           );
@@ -854,7 +859,7 @@ export function useQuizShow() {
     publishShow({ phase: "ending", ending: { result: "won", survivors: pid ? [pid] : [] } });
     confetti.value = true;
     await narrate(
-      `${c?.name ?? "Someone"} is out the door. Alive. I am not angry, just deeply, professionally disappointed. Do come again. You will.`,
+      formatMessage(dootText("{name} is out the door. Alive. I am not angry, just deeply, professionally disappointed. Do come again. You will."), { name: c?.name ?? dootText("Someone") }),
       "YOUR HOST",
       150,
     );
@@ -1017,6 +1022,15 @@ export function useQuizShow() {
   });
 
   // ── Host visual helpers ───────────────────────────────────────────────────────
+  /** Solo la pantalla anfitriona marca el tiempo mientras se reciben respuestas. @author Sergio Vargas */
+  useStageClock(() => {
+    const scene = show.value;
+    if (!room.isHost.value || room.phase.value !== "active") return null;
+    if (scene?.phase === "question") return scene.question?.deadline;
+    if (scene?.phase === "cellar" && scene.cellar?.step === "choose") return scene.cellar.deadline;
+    if (scene?.phase === "finale" && !scene.finale?.reveal) return scene.finale?.deadline;
+    return null;
+  }, () => !muted.value);
   const remaining = computed(() => {
     const d =
       show.value?.question?.deadline ??

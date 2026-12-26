@@ -1,4 +1,9 @@
 <script setup lang="ts">
+import { useDootText } from '@doot-games/ui/locale'
+
+/** Traducción de la interfaz. @author Sergio Vargas */
+const dootText = useDootText()
+
 /**
  * One round row in the editor's rounds rail: a drag handle, a select button (icon +
  * title + block kind + a one-line summary), and the move/remove controls. Draggable
@@ -45,7 +50,7 @@ const emit = defineEmits<{
     @drop="emit('drop', $event)"
     @dragend="emit('dragend')"
   >
-    <span class="ed-drag-handle" aria-hidden="true" title="Drag to reorder, or into/out of a section">⠿</span>
+    <span class="ed-drag-handle" aria-hidden="true" :title="dootText('Drag to reorder, or into/out of a section')">⠿</span>
     <button type="button" class="ed-chip" :aria-current="selected" @click="emit('select')">
       <GameTypeIcon :type="block" :size="28" />
       <span class="ed-chip-main">
@@ -55,12 +60,12 @@ const emit = defineEmits<{
         </span>
         <span class="ed-chip-sub">{{ summary }}</span>
       </span>
-      <span v-if="error" class="ed-chip-dot" :title="error" aria-label="needs attention" />
+      <span v-if="error" class="ed-chip-dot" :title="error" :aria-label="dootText('needs attention')" />
     </button>
     <span class="ed-chip-controls">
-      <button type="button" class="sf-icon-btn" :disabled="index === 0" aria-label="Move up" @click="emit('move-up')">↑</button>
-      <button type="button" class="sf-icon-btn" :disabled="index === total - 1" aria-label="Move down" @click="emit('move-down')">↓</button>
-      <button type="button" class="sf-icon-btn" aria-label="Remove round" @click="emit('remove')">✕</button>
+      <button type="button" class="sf-icon-btn" :disabled="index === 0" :aria-label="dootText('Move up')" @click="emit('move-up')">↑</button>
+      <button type="button" class="sf-icon-btn" :disabled="index === total - 1" :aria-label="dootText('Move down')" @click="emit('move-down')">↓</button>
+      <button type="button" class="sf-icon-btn" :aria-label="dootText('Remove round')" @click="emit('remove')">✕</button>
     </span>
   </div>
 </template>

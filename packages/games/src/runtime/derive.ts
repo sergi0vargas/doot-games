@@ -512,6 +512,8 @@ export function buildDeriveContent(
       return { publish, local: content }
     }
     const block = getBlock(plugin, inst.block)
+    // Turno público sin depender de respuestas de una ronda anterior. Autor Sergio Vargas.
+    if (block?.fromRoster) return { publish: block.fromRoster(inst.content, getPlayers(), index) }
     if (!block?.derive) return undefined
     const sources = buildSources(plugin, config, index, inputsFor, getAnswerKey)
     const players = getPlayers()
@@ -521,7 +523,12 @@ export function buildDeriveContent(
       players,
       shuffle: seededShuffle(`${seed}:${index}`),
     })
-    return { publish: result.publish, answer: result.answer, owners: ownersOf(result.answer, players) }
+    return {
+      publish: result.publish,
+      local: result.local,
+      answer: result.answer,
+      owners: result.owners ?? ownersOf(result.answer, players),
+    }
   }
 }
 

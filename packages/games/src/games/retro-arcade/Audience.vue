@@ -1,4 +1,9 @@
 <script setup lang="ts">
+import { useDootText } from '@doot-games/ui/locale'
+
+/** Traducción de la interfaz. @author Sergio Vargas */
+const dootText = useDootText()
+
 /**
  * Retro Arcade spectator view: someone opened the room to watch (not play), so we
  * show the live emulator stream instead of the generic audience board. Connects as
@@ -46,11 +51,11 @@ onUnmounted(() => viewer?.close())
 <template>
   <div class="watch">
     <header class="bar">
-      <span class="brand">Retro Arcade</span>
-      <span class="mid mono">Room {{ code ?? room.code.value }}</span>
+      <span class="brand">{{ dootText('Retro Arcade') }}</span>
+      <span class="mid mono">{{ dootText('Room') }} {{ code ?? room.code.value }}</span>
       <span class="right">
-        <span class="state mono" :class="{ on: state === 'connected' }">{{ state === 'connected' ? 'live' : '...' }}</span>
-        <button class="fs" :class="{ on: soundOn }" :aria-pressed="soundOn" aria-label="Sound" @click="toggleSound">
+        <span class="state mono" :class="{ on: state === 'connected' }">{{ state === 'connected' ? dootText('live') : '...' }}</span>
+        <button class="fs" :class="{ on: soundOn }" :aria-pressed="soundOn" :aria-label="dootText('Sound')" @click="toggleSound">
           <svg v-if="soundOn" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <path d="M11 5 6 9H3v6h3l5 4zM16 9a4 4 0 0 1 0 6M19 7a8 8 0 0 1 0 10" />
           </svg>
@@ -58,7 +63,7 @@ onUnmounted(() => viewer?.close())
             <path d="M11 5 6 9H3v6h3l5 4zM22 9l-6 6M16 9l6 6" />
           </svg>
         </button>
-        <button class="fs" aria-label="Fullscreen" @click="fullscreen">
+        <button class="fs" :aria-label="dootText('Fullscreen')" @click="fullscreen">
           <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" />
           </svg>
@@ -70,7 +75,7 @@ onUnmounted(() => viewer?.close())
       <video ref="video" class="vid" playsinline autoplay muted />
       <div v-if="state !== 'connected'" class="overlay">
         <div class="spinner" :class="{ stop: state === 'failed' || !supported }" />
-        <p>{{ status }}</p>
+        <p>{{ dootText(status) }}</p>
       </div>
     </div>
   </div>

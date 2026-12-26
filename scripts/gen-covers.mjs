@@ -23,7 +23,7 @@ import { chromium } from 'playwright'
 const here = dirname(fileURLToPath(import.meta.url))
 const outDir = resolve(here, '../apps/web/public/covers')
 
-function pageFor({ fonts, css, html }) {
+export function pageFor({ fonts, css, html }) {
   const fam = fonts.map((f) => `family=${encodeURIComponent(f).replace(/%3A/g, ':').replace(/%40/g, '@')}`).join('&')
   return `<!doctype html>
 <html><head><meta charset="utf-8">
@@ -38,7 +38,232 @@ function pageFor({ fonts, css, html }) {
 </style></head><body>${html}</body></html>`
 }
 
-const COVERS = [
+export const COVERS = [
+  {
+    // Una tajada de torta minúscula ante el mazo del tribunal. Autor Sergio Vargas.
+    id: 'family-court',
+    fonts: [],
+    css: `
+      body { background:radial-gradient(ellipse at 50% 25%,#268a80,#104e58 62%,#0c3445); color:#fff0c6; font-family:Georgia,serif; text-align:center; }
+      svg { position:absolute; inset:0; }
+      h1 { position:absolute; top:445px; width:100%; font-size:72px; letter-spacing:0; font-weight:900; text-shadow:0 6px #311c36; }
+      .tag { position:absolute; top:563px; width:100%; color:#ffc963; font:900 27px system-ui; letter-spacing:5px; }
+    `,
+    html: `<svg viewBox="0 0 1280 720" fill="none" stroke="#301d35" stroke-width="9" stroke-linejoin="round" stroke-linecap="round">
+      <defs>
+        <path id="spark" d="M0 -36Q5 -4 30 0Q4 5 0 36Q-5 4 -30 0Q-5 -5 0 -36Z" stroke-width="5" fill="#ffd575"/>
+        <g id="end">
+          <rect x="-88" y="-121" width="176" height="57" rx="18" fill="#ba523d"/>
+          <path d="M-64 -105h99" stroke="#ff9962" />
+          <rect x="-75" y="-74" width="150" height="26" rx="10" fill="#ffca5a"/>
+        </g>
+      </defs>
+      <circle cx="640" cy="255" r="173" stroke-width="4" stroke="#52ac99" stroke-dasharray="5 16"/>
+      <ellipse cx="650" cy="415" rx="300" ry="23" fill="#112f40" stroke="none"/>
+      <g transform="translate(552 211) rotate(-26)">
+        <path d="M-42 -25 L-414 -41 Q-478 0 -414 41 L-42 25Z" fill="#b8523f"/>
+        <path d="M-406 -19l297 9" stroke="#fa9452"/>
+        <rect x="-428" y="-49" width="46" height="98" rx="18" fill="#ffbf51"/>
+        <rect x="-132" y="-46" width="50" height="92" rx="15" fill="#ffbf51"/>
+        <rect x="-63" y="-65" width="126" height="130" rx="20" fill="#f48046"/>
+        <path d="M-35 -24v48" stroke="#ffca73" stroke-width="15"/>
+        <use href="#end"/><use href="#end" transform="rotate(180)"/>
+      </g>
+      <rect x="448" y="375" width="258" height="48" rx="18" fill="#b84f3b"/>
+      <rect x="470" y="350" width="214" height="39" rx="16" fill="#ffb250"/>
+      <path d="M658 319l43 -40 M677 339l50 -12 M631 302l14 -42" stroke="#ffcf72" stroke-width="12"/>
+      <g transform="translate(785 201) rotate(6)">
+        <path d="M-18 63L127 29 L173 142 L7 189Z" fill="#ffd583"/>
+        <path d="M-8 111l150 -43 10 29 -154 43Z" fill="#ff7181"/>
+        <path d="M-20 54L60 0Q99 -12 130 23L140 58Q134 78 117 64L103 52L64 66L61 95Q54 114 37 100L30 75L-5 87Q-23 86 -20 54Z" fill="#fff3d9"/>
+        <circle cx="55" cy="8" r="28" fill="#fb5256"/><path d="M55 -15Q55 -78 95 -75"/>
+        <circle cx="44" cy="2" r="6" stroke="none" fill="#fff"/>
+      </g>
+      <use href="#spark" transform="translate(280 172) scale(.83)"/><use href="#spark" transform="translate(1021 290)"/><use href="#spark" transform="translate(727 122) scale(.7)"/>
+      <path d="M210 241l-24 -20 M337 251l-7 -38 M969 151l18 -26 M995 196l43 -16" stroke="#65d9bb" stroke-width="14"/>
+    </svg><h1>FAMILY COURT</h1><div class="tag">WHO ATE THE LAST SLICE?</div>`,
+  },
+  {
+    // Dos cartas sinceras y una que intenta disimular. Autor Sergio Vargas.
+    id: 'two-truths',
+    fonts: [],
+    css: `
+      body { background:radial-gradient(ellipse at 50% 40%,#975ce7,#5b30b5 62%,#33186c); color:#fff4cb; font-family:system-ui,sans-serif; text-align:center; }
+      svg { position:absolute; inset:0; }
+      h1 { position:absolute; top:434px; width:100%; font-size:70px; letter-spacing:-3px; font-weight:1000; text-shadow:0 7px #28163d; }
+      .tag { position:absolute; top:558px; width:100%; color:#ffda66; font-size:28px; letter-spacing:5px; font-weight:900; }
+    `,
+    html: `<svg viewBox="0 0 1280 720" fill="none" stroke="#291640" stroke-linejoin="round" stroke-linecap="round" stroke-width="10">
+      <defs>
+        <g id="truth">
+          <rect x="-106" y="-129" width="212" height="280" rx="28" fill="#291640"/>
+          <rect x="-106" y="-144" width="212" height="280" rx="28" fill="#70ecd0"/>
+          <rect x="-88" y="-126" width="176" height="244" rx="16" stroke="#c7ffea" stroke-width="5"/>
+          <path d="M-54 -2 -15 37 54 -44" stroke-width="42"/><path d="M-54 -2 -15 37 54 -44" stroke-width="23" stroke="#fff9ce"/>
+        </g>
+        <path id="spark" d="M0 -36 Q4 -5 31 0 Q5 5 0 36 Q-5 5 -31 0 Q-4 -5 0 -36Z" fill="#ffde6b" stroke-width="5"/>
+      </defs>
+      <use href="#spark" transform="translate(226 297) rotate(-10)"/><use href="#spark" transform="translate(1034 173) scale(.8)"/>
+      <use href="#spark" transform="translate(1090 342) scale(1.18)"/><use href="#spark" transform="translate(388 100) scale(.65)"/>
+      <path d="M292 182l-31 -23 M297 341l-19 20 M956 83l20 -21 M1002 297l19 -8 M160 389l-5 24 M1160 404l24 13" stroke="#fb9281" stroke-width="16"/>
+      <path d="M545 88l-17 -31 M620 69l1 -28 M702 77l14 -34" stroke="#ffde6b"/>
+      <use href="#truth" transform="translate(459 270) rotate(-21)"/>
+      <use href="#truth" transform="translate(821 270) rotate(21)"/>
+      <g transform="translate(640 252) rotate(-4)">
+        <rect x="-116" y="-135" width="232" height="300" rx="32" fill="#291640"/>
+        <rect x="-116" y="-151" width="232" height="300" rx="32" fill="#ff795f"/>
+        <rect x="-97" y="-132" width="194" height="262" rx="17" stroke="#ffba80" stroke-width="5"/>
+        <path d="M-68 -72 Q-55 -91 -33 -84 M27 -76l38 13"/>
+        <ellipse cx="-44" cy="-23" rx="14" ry="23" fill="#291640"/><path d="M24 -17 Q47 -43 70 -16" stroke-width="13"/>
+        <path d="M-57 30 Q-3 64 57 17 Q8 130 -57 30Z" fill="#fff4cb"/>
+        <path d="M-77 8h18 M55 3h20" stroke="#ed3b58"/>
+      </g>
+    </svg><h1>TWO TRUTHS AND A LIE</h1><div class="tag">CAN YOU SPOT THE LIE?</div>`,
+  },
+  {
+    // Dos hélices de colores unen a dos personajes de la misma familia. Autor Sergio Vargas.
+    id: 'family-dna',
+    fonts: [],
+    css: `
+      body { background:radial-gradient(ellipse at 50% 33%,#41669f,#233968 56%,#141d44); color:#fff5d2; font-family:system-ui,sans-serif; text-align:center; }
+      body::before { content:""; position:absolute; inset:0; background:radial-gradient(#83fbe633 2px,transparent 2px) 0 0/23px 23px; mask-image:linear-gradient(90deg,black,transparent 45%,transparent 55%,black); }
+      svg { position:absolute; inset:0; filter:drop-shadow(0 10px #0e1a3e99); }
+      h1 { position:absolute; width:100%; top:398px; font-weight:1000; font-size:115px; line-height:1.18; letter-spacing:-5px; text-shadow:0 7px #f08d50,0 16px #141e42; }
+      .tag { position:absolute; width:100%; top:582px; font-weight:850; font-size:26px; letter-spacing:5px; color:#85fdd2; }`,
+    html: `<svg viewBox="0 0 1280 720" stroke-linejoin="round" stroke-linecap="round" fill="none">
+      <defs>
+        <path id="wave" d="M329 179C461 159 468 321 556 321S706 158 788 158S875 320 966 287"/>
+        <clipPath id="front"><rect x="424" y="194" width="74" height="95"/><rect x="831" y="194" width="74" height="95"/></clipPath>
+        <g id="eyes" stroke="#152049">
+          <path d="M-35-14v15m70-15v15" stroke-width="15"/>
+          <path d="M-17 24q17 24 34 0" stroke-width="10"/>
+          <path d="M-61 17h11m100 0h11" stroke="#fa7567" stroke-width="12"/>
+        </g>
+        <path id="sparkle" fill="#ffdb6e" d="M0-40Q4-4 32 0Q4 4 0 40Q-4 4-32 0Q-4-4 0-40Z"/>
+      </defs>
+      <path stroke="#addeff" stroke-width="15" d="M405 175v130M444 213v54M494 199v81M540 169v142M588 173v133M636 209v62M709 210v60M751 174v132M797 171v138M841 202v72M908 185v111"/>
+      <g stroke-width="43" stroke="#12224a"><use href="#wave"/><use href="#wave" transform="translate(0 479) scale(1 -1)"/></g>
+      <use href="#wave" stroke-width="26" stroke="#ff8766"/>
+      <use href="#wave" stroke-width="26" stroke="#5cf9c0" transform="translate(0 479) scale(1 -1)"/>
+      <use href="#wave" clip-path="url(#front)" stroke="#ff8766" stroke-width="26"/>
+      <g transform="translate(318 245) rotate(-12)">
+        <circle r="107" fill="#60eec1" stroke="#152049" stroke-width="10"/>
+        <path d="M-79-45Q-45-98 8-80" stroke="#bbffe4" stroke-width="12"/>
+        <use href="#eyes"/>
+      </g>
+      <g transform="translate(970 232) rotate(12)">
+        <rect x="-97" y="-97" width="194" height="194" rx="62" fill="#ffbd58" stroke="#152049" stroke-width="10"/>
+        <path d="M-68-44Q-65-74-32-74H3" stroke="#ffeb99" stroke-width="12"/>
+        <use href="#eyes"/>
+      </g>
+      <path d="M656 155C630 135 598 106 621 86Q640 73 656 95Q677 73 693 91C713 115 678 141 656 155Z" fill="#ff8395" stroke="#142451" stroke-width="8"/>
+      <use href="#sparkle" transform="translate(181 119)"/><use href="#sparkle" transform="translate(1092 351) scale(.88)"/>
+      <use href="#sparkle" transform="translate(455 359) scale(.56)"/><use href="#sparkle" transform="translate(843 100) scale(.55)"/>
+      <path stroke="#fec1a0" stroke-width="11" d="M411 82l16 19m-46-5 10 13m672-6 13-24m9 50 20-12"/>
+    </svg><h1>FAMILY DNA</h1><div class="tag">HOW MUCH DO YOU HAVE IN COMMON?</div>`,
+  },
+  {
+    // Nota anónima con lupa y lápiz. Autor Sergio Vargas.
+    id: 'who-wrote-that',
+    fonts: [],
+    css: `
+      body { background:radial-gradient(ellipse at 52% 42%,#218e92,#10586c 66%,#12364b); text-align:center; font-family:system-ui,sans-serif; }
+      body::before { content:''; position:absolute; inset:0; background:radial-gradient(#a0ffe444 2px,transparent 2px) 0 0/24px 24px; mask-image:linear-gradient(90deg,black,transparent 43%,transparent 57%,black); }
+      svg { position:absolute; inset:0; filter:drop-shadow(0 10px 0 #0c2b42aa); }
+      h1 { position:absolute; top:425px; width:100%; font-size:88px; line-height:1.15; font-weight:1000; letter-spacing:-4px; color:#fff9d5; text-shadow:0 6px #c26738,0 12px #102b46; transform:rotate(-2deg); }
+      .tag { position:absolute; top:580px; width:100%; font-size:26px; font-weight:900; color:#97ffe3; letter-spacing:5px; }`,
+    html: `<svg viewBox="0 0 1280 720" stroke="#102b46" stroke-width="10" stroke-linejoin="round" stroke-linecap="round">
+      <g transform="rotate(-8 596 235)">
+        <path fill="#fff5cc" d="M414 92H767V306L684 384H414Z"/>
+        <path stroke="#82bbbd" stroke-width="4" d="M422 167H758M422 218H758M422 269H758M422 320H693"/>
+        <path fill="#ffcf5b" d="M684 384V304H767Z"/>
+        <path stroke="#ec8370" stroke-width="4" d="M471 98V378"/>
+        <path fill="none" d="M500 166q38-44 36-17t56-10l-13 24 65-16M499 217q43-49 41-17t39-10l-8 24 40-16M498 267h76M499 317q44-44 36-23t59-5"/>
+        <path fill="#91f0d1" stroke="none" opacity=".87" d="M530 70l155-7-5 10 7 9-5 12 7 14-157 10 6-14-9-10 5-12z"/>
+      </g>
+      <g transform="rotate(27 331 250)">
+        <rect x="306" y="136" width="53" height="170" fill="#ffc451"/>
+        <path fill="#ff937e" d="M306 136v-24q0-12 12-12h29q12 0 12 12v24z"/>
+        <path stroke-width="6" d="M332 145v152"/>
+        <path fill="#ffeab8" d="M306 306h53l-27 57z"/>
+      </g>
+      <path d="M820 291L946 400" stroke-width="65"/>
+      <path d="M850 316L946 400" stroke="#ff855b" stroke-width="42"/>
+      <circle fill="#64dbc6" cx="745" cy="218" r="120"/>
+      <circle fill="#fff9d5" cx="745" cy="218" r="94"/>
+      <path d="M705 193c1-49 87-51 80 0-3 27-40 24-40 52" stroke-width="23" fill="none"/>
+      <circle stroke="none" fill="#102b46" cx="745" cy="276" r="13"/>
+      <path fill="none" stroke="#ffdc67" stroke-width="13" d="M900 152l41-23M916 209l52 4M875 104l22-35M266 211l-45-23M270 155l-16-29"/>
+      <path fill="#ffda69" stroke="none" d="M1019 290l15 34 31 12-31 11-15 33-11-33-35-11 35-12zM191 322l10 22 26 11-26 8-10 27-10-27-26-8 26-11z"/>
+    </svg><h1>WHO WROTE THAT?</h1><div class="tag">A TRUE STORY · A SECRET AUTHOR</div>`,
+  },
+  {
+    // Telón de terciopelo y copa bajo los reflectores. Autor Sergio Vargas.
+    id: 'family-awards',
+    fonts: [],
+    css: `
+      body { background:radial-gradient(ellipse at 50% 38%,#e44c46 0%,#9b1846 37%,#531038 70%,#270f30); text-align:center; font-family:system-ui,sans-serif; }
+      svg { position:absolute; inset:0; }
+      h1 { position:absolute; top:424px; width:100%; font-size:80px; line-height:1.15; font-weight:1000; letter-spacing:-3px; color:#fff3ca; text-shadow:0 6px #b74c2a,0 12px #3a0d2c; }
+      .tag { position:absolute; top:565px; width:100%; font-size:26px; font-weight:850; color:#ffdc82; letter-spacing:5px; }`,
+    html: `<svg viewBox="0 0 1280 720" fill="#ffe089">
+      <defs>
+        <linearGradient id="gold"><stop stop-color="#ffa31a"/><stop offset=".24" stop-color="#fff4aa"/><stop offset=".57" stop-color="#ffca36"/><stop offset=".85" stop-color="#f68411"/><stop offset="1" stop-color="#ffdb56"/></linearGradient>
+        <linearGradient id="silk"><stop stop-color="#510828"/><stop offset=".54" stop-color="#cf1643"/><stop offset="1" stop-color="#7a0828"/></linearGradient>
+        <path id="spark" d="M0-34Q3-3 27 0Q3 3 0 34Q-3 3-27 0Q-3-3 0-34"/>
+        <g id="wing">
+          <path opacity=".11" d="M270 0H410L875 720H324Z"/>
+          <path fill="url(#silk)" d="M0 0H287Q206 260 55 370L79 720H0Z"/>
+          <path fill="url(#silk)" d="M0 0H177Q130 211 14 358L51 720H0Z"/>
+          <path fill="url(#silk)" d="M0 0H80L0 234Z"/>
+          <path d="M0 333L94 356L79 390L0 372Z" fill="url(#gold)"/>
+          <use href="#spark" transform="translate(328 230) scale(1.2)"/>
+          <use href="#spark" transform="translate(472 102) scale(.7)"/>
+          <use href="#spark" transform="translate(426 345) scale(.65)"/>
+          <path fill="#ffb4a2" d="M247 118l14-6 10 34-11 6zM422 191l6-17 26 12-5 11zM315 343l-8-10 20-15 9 9z"/>
+          <circle cx="397" cy="258" r="8"/><circle cx="360" cy="115" r="5"/><circle cx="489" cy="303" r="6"/>
+        </g>
+      </defs>
+      <use href="#wing"/><use href="#wing" transform="translate(1280 0) scale(-1 1)"/>
+      <g stroke="#60132b" stroke-width="9" stroke-linejoin="round" fill="url(#gold)">
+        <path fill="none" stroke="#ffbd37" stroke-width="24" d="M547 158H468Q477 253 570 258M733 158H812Q803 253 710 258"/>
+        <path d="M616 284H664Q653 326 698 353L581 353Q626 326 616 284Z"/>
+        <path d="M526 122H754Q743 307 640 307Q537 307 526 122Z"/>
+        <rect x="505" y="96" height="39" width="270" rx="18"/>
+        <rect x="555" y="351" height="52" width="170" rx="12" fill="#461432"/>
+        <rect x="577" y="363" height="28" width="126" rx="5" stroke="none"/>
+        <path d="M640 157L658 191L698 197L669 224L676 264L640 245L604 264L611 224L582 197L622 191Z" fill="#b63a23" stroke="#ffed91" stroke-width="6"/>
+      </g>
+      <use href="#spark" transform="translate(541 102)" fill="#fff"/>
+    </svg><h1>THE FAMILY AWARDS</h1><div class="tag">CAST YOUR VOTE · SHARE THE GLORY</div>`,
+  },
+  {
+    // Dos burbujas de diálogo comparten la misma idea. Autor Sergio Vargas.
+    id: 'know-me',
+    fonts: [],
+    css: `
+      body { background:radial-gradient(ellipse at 50% 20%,#7347de,#432099 70%,#29185f); font-family:system-ui,sans-serif; color:#fff7dc; text-align:center; }
+      body::before { content:""; position:absolute; inset:0; background:radial-gradient(#fff2 1.8px,transparent 2px) 0 0/17px 17px; mask-image:linear-gradient(90deg,black,transparent 42%,transparent 58%,black); }
+      svg { width:100%; height:438px; filter:drop-shadow(0 13px 0 #211046); }
+      h1 { position:absolute; width:100%; top:405px; font-size:132px; line-height:1.18; font-weight:1000; letter-spacing:-6px; transform:rotate(-3deg); text-shadow:0 10px 0 #28114f,0 16px 0 #1b113c; }
+      .tag { position:absolute; bottom:54px; width:100%; font-size:28px; font-weight:900; letter-spacing:6px; color:#ffe56a; }`,
+    html: `<svg viewBox="0 0 1280 438" stroke="#271449" stroke-width="12" stroke-linecap="round" stroke-linejoin="round">
+      <path fill="#ffb9e6" d="M204 174l26 51 51 15-51 19-26 51-17-52-50-15 50-21zM1025 79l13 33 34 11-34 12-13 35-12-35-33-12 33-11z"/>
+      <g transform="rotate(-10 466 242)">
+        <path fill="#ffcf44" d="M390 331q-75-12-75-100V177q0-82 91-82h120q91 0 91 82v73q0 85-97 85h-48l-86 54z"/>
+        <path d="M418 182v23m95-23v23" stroke-width="23"/>
+        <path fill="#552058" d="M419 242q42 15 94 0-6 51-47 51t-47-51z"/>
+        <path stroke="#ff8666" stroke-width="17" d="M370 229h18m153 0h18"/>
+      </g>
+      <g transform="rotate(10 806 253)">
+        <path fill="#5be7ce" d="M868 340q82-14 82-114t-151-110-151 110 145 115l83 49z"/>
+        <path fill="none" d="M726 213q17-40 37 0m74 0q17-40 37 0m-106 46q30 38 67 0"/>
+        <path stroke="#f988ab" stroke-width="17" d="M704 244h18m149 0h18"/>
+      </g>
+      <path fill="#ff668e" d="M638 154l-61-52c-54-55 19-108 61-52 44-56 115-3 61 52z"/>
+      <path fill="none" stroke="#ffe56a" stroke-width="15" d="M302 88l-28-32m-10 72-40-9m810 154 38-15m-34 63 40 11"/>
+    </svg><h1>KNOW ME?</h1><div class="tag">ONE SECRET PICK · EVERYONE GUESSES</div>`,
+  },
   {
     // A typewriter on a writer's desk: ink, paper, round keys with metal rims.
     id: 'type-the-answer',
@@ -1069,25 +1294,28 @@ const COVERS = [
   },
 ]
 
-const only = process.argv.slice(2)
-const list = only.length ? COVERS.filter((c) => only.includes(c.id)) : COVERS
-if (!list.length) {
-  console.error('no matching cover ids')
-  process.exit(1)
-}
-
-const browser = await chromium.launch()
-const page = await browser.newPage({ viewport: { width: 1280, height: 720 }, deviceScaleFactor: 2 })
-for (const c of list) {
-  await page.setContent(pageFor(c), { waitUntil: 'networkidle' })
-  try {
-    await page.evaluate(() => document.fonts.ready)
-  } catch {
-    /* system fallback is fine */
+/** Permite reutilizar la plantilla sin sobrescribir las imágenes en inglés. @author Sergio Vargas */
+if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+  const only = process.argv.slice(2)
+  const list = only.length ? COVERS.filter((c) => only.includes(c.id)) : COVERS
+  if (!list.length) {
+    console.error('no matching cover ids')
+    process.exit(1)
   }
-  await page.waitForTimeout(250)
-  const out = resolve(outDir, `${c.id}.jpg`)
-  await page.screenshot({ path: out, type: 'jpeg', quality: 84 })
-  console.log('wrote', out)
+
+  const browser = await chromium.launch()
+  const page = await browser.newPage({ viewport: { width: 1280, height: 720 }, deviceScaleFactor: 2 })
+  for (const c of list) {
+    await page.setContent(pageFor(c), { waitUntil: 'networkidle' })
+    try {
+      await page.evaluate(() => document.fonts.ready)
+    } catch {
+      /* system fallback is fine */
+    }
+    await page.waitForTimeout(250)
+    const out = resolve(outDir, `${c.id}.jpg`)
+    await page.screenshot({ path: out, type: 'jpeg', quality: 84 })
+    console.log('wrote', out)
+  }
+  await browser.close()
 }
-await browser.close()

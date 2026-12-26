@@ -1,4 +1,12 @@
 <script setup lang="ts">
+import { formatMessage, scoreText, useDootLanguage } from '../locale'
+/** Idioma del puntaje recibido desde la sala. @author Sergio Vargas */
+const language = useDootLanguage()
+import { useDootText } from '../locale'
+
+/** Traducción de la interfaz. @author Sergio Vargas */
+const dootText = useDootText()
+
 /** Final standings, winner emphasized. Reads the SDK's LeaderboardEntry shape. */
 import { computed } from 'vue'
 import Avatar from './Avatar.vue'
@@ -96,8 +104,8 @@ const tiedHidden = computed(() => {
 const tieText = computed(() => {
   const t = tiedHidden.value
   if (!t) return ''
-  if (t.first) return `${t.n} more tied for first`
-  return `${t.n} more tied on ${t.score}`
+  if (t.first) return formatMessage(dootText('{count} more tied for first'), { count: t.n })
+  return formatMessage(dootText('{count} more tied on {score}'), { count: t.n, score: t.score })
 })
 // Match on id first: names are not unique (two Sams collide) and a player whose name
 // was masked by the profanity filter would never match their own row.
@@ -120,15 +128,15 @@ const isMe = (e: Entry) => !!props.highlight && (e.id === props.highlight || e.n
             {{ e.name }}
             <!-- Colour alone must never carry meaning, so the viewer's own row is
                  labelled as well as tinted. -->
-            <span v-if="isMe(e)" class="you">You</span>
+            <span v-if="isMe(e)" class="you">{{ dootText('You') }}</span>
           </span>
-          <span v-if="e.detail" class="dt">{{ e.detail }}</span>
+          <span v-if="e.detail" class="dt">{{ scoreText(e.detail, language) }}</span>
         </span>
         <span class="sc mono">{{ e.score }}</span>
       </li>
     </ol>
     <p v-if="showRest && hiddenCount" class="lb-rest mono">
-      + {{ hiddenCount }} more player{{ hiddenCount === 1 ? '' : 's' }}<template v-if="tieText">, {{ tieText }}</template>
+      + {{ hiddenCount }} {{ dootText(hiddenCount === 1 ? 'more player' : 'more players') }}<template v-if="tieText">, {{ tieText }}</template>
     </p>
     <p v-else-if="tieText" class="lb-rest mono">+ {{ tieText }}</p>
     <ol v-if="pinnedRow" class="lb pinned">
@@ -136,8 +144,8 @@ const isMe = (e: Entry) => !!props.highlight && (e.id === props.highlight || e.n
         <span class="rank">{{ pinnedRow.rank }}</span>
         <Avatar :name="pinnedRow.name" :id="pinnedRow.id ?? pinnedRow.name" :size="avatarSize(false)" class="av" />
         <span class="who">
-          <span class="nm">{{ pinnedRow.name }}<span class="you">You</span></span>
-          <span v-if="pinnedRow.detail" class="dt">{{ pinnedRow.detail }}</span>
+          <span class="nm">{{ pinnedRow.name }}<span class="you">{{ dootText('You') }}</span></span>
+          <span v-if="pinnedRow.detail" class="dt">{{ scoreText(pinnedRow.detail, language) }}</span>
         </span>
         <span class="sc mono">{{ pinnedRow.score }}</span>
       </li>

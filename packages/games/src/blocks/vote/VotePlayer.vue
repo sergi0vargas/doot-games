@@ -1,4 +1,9 @@
 <script setup lang="ts">
+import { useDootText } from '@doot-games/ui/locale'
+
+/** Traducción de la interfaz. @author Sergio Vargas */
+const dootText = useDootText()
+
 /**
  * Phone vote: tap the best answer. The player's OWN answer is hidden so they
  * can't vote for themselves. The generic renderer passes `myMakeText` (this
@@ -49,7 +54,7 @@ function onSelect(i: number) {
 
 <template>
   <div class="vote-player">
-    <p class="empty" role="status">{{ visible.length ? '' : content.options.length ? 'No other answers to vote on this round.' : 'Waiting for answers...' }}</p>
+    <p class="empty" role="status">{{ visible.length ? '' : content.options.length ? dootText('No other answers to vote on this round.') : dootText('Waiting for answers...') }}</p>
     <OptionGrid
       v-if="visible.length"
       :options="visible.map((o) => ({ label: o.text }))"

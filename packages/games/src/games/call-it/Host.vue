@@ -1,4 +1,9 @@
 <script setup lang="ts">
+import { formatMessage, useDootText } from '@doot-games/ui/locale'
+
+/** Traducción de la interfaz. @author Sergio Vargas */
+const dootText = useDootText()
+
 /**
  * Call It host, the big-screen caller for live predictions. A custom-flow Host that
  * parks the engine on the single `callit` round and drives every call over the relay's
@@ -50,7 +55,7 @@ type Fine = 'compose' | 'open' | 'locked' | 'result'
 const fine = ref<Fine>('compose')
 const callIndex = ref(0)
 const promptInput = ref('')
-const options = ref<string[]>(['Yes', 'No'])
+const options = ref<string[]>([dootText('Yes'), dootText('No')])
 const call = ref<CallState | null>(null)
 const picks = new Map<string, number>()
 const pickTick = ref(0)
@@ -141,7 +146,7 @@ function resolve(outcome: number | null) {
 function nextCall() {
   callIndex.value++
   promptInput.value = ''
-  options.value = ['Yes', 'No']
+  options.value = [dootText('Yes'), dootText('No')]
   call.value = null
   fine.value = 'compose'
 }
@@ -265,21 +270,21 @@ onMounted(() => {
     </section>
     <section class="panel roster-card">
       <div class="roster-head">
-        <div class="kicker">Players</div>
-        <span class="count mono">{{ room.players.value.length }} joined</span>
+        <div class="kicker">{{ dootText('Players') }}</div>
+        <span class="count mono">{{ room.players.value.length }} {{ dootText('joined') }}</span>
       </div>
       <RosterChips :players="room.players.value" />
       <div class="pick">
         <label class="cap-row">
           <input type="checkbox" :checked="playerCap != null" @change="toggleCap(($event.target as HTMLInputElement).checked)" />
-          <span class="kicker">Limit how many can join</span>
+          <span class="kicker">{{ dootText('Limit how many can join') }}</span>
         </label>
-        <input v-if="playerCap != null" type="number" min="1" inputmode="numeric" class="cap-input" :value="playerCap ?? 30" aria-label="Maximum players" @input="setCap(($event.target as HTMLInputElement).value)" />
+        <input v-if="playerCap != null" type="number" min="1" inputmode="numeric" class="cap-input" :value="playerCap ?? 30" :aria-label="dootText('Maximum players')" @input="setCap(($event.target as HTMLInputElement).value)" />
       </div>
       <div class="lobby-actions">
-        <DButton variant="primary" size="lg" :disabled="!content || room.players.value.length < 1" @click="startGame">Start calling</DButton>
+        <DButton variant="primary" size="lg" :disabled="!content || room.players.value.length < 1" @click="startGame">{{ dootText('Start calling') }}</DButton>
       </div>
-      <p class="note">Pose a quick prediction from this screen, let the room pick, then tap what actually happens. Right calls score, and the board rolls across as many calls as you want. You need at least two players.</p>
+      <p class="note">{{ dootText('Pose a quick prediction from this screen, let the room pick, then tap what actually happens. Right calls score, and the board rolls across as many calls as you want. You need at least two players.') }}</p>
     </section>
   </div>
 
@@ -287,9 +292,9 @@ onMounted(() => {
   <div v-else-if="room.phase.value === 'results' && room.results.value" class="results-wrap">
     <GameResults :results="room.results.value as any" />
     <div class="results-next">
-      <button type="button" class="btn btn-primary btn-lg" @click="playAgain">Play again</button>
-      <a class="btn btn-ghost btn-lg" href="/explore">Pick another game</a>
-      <a class="btn btn-ghost btn-lg" href="/">Home</a>
+      <button type="button" class="btn btn-primary btn-lg" @click="playAgain">{{ dootText('Play again') }}</button>
+      <a class="btn btn-ghost btn-lg" href="/explore">{{ dootText('Pick another game') }}</a>
+      <a class="btn btn-ghost btn-lg" href="/">{{ dootText('Home') }}</a>
     </div>
   </div>
 
@@ -297,37 +302,37 @@ onMounted(() => {
   <div v-else-if="room.phase.value === 'active'" class="stage">
     <ConfettiBurst v-if="confetti" class="stage-confetti" />
     <div class="hud">
-      <span class="tag">CALL {{ callIndex + 1 }}</span>
-      <span v-if="board.length" class="tag">LEADER: {{ board[0]?.name }} ({{ board[0]?.score }})</span>
+      <span class="tag">{{ dootText('CALL') }} {{ callIndex + 1 }}</span>
+      <span v-if="board.length" class="tag">{{ dootText('LEADER:') }} {{ board[0]?.name }} ({{ board[0]?.score }})</span>
     </div>
 
     <!-- compose: host writes the next call -->
     <div v-if="fine === 'compose'" class="compose">
-      <div class="kicker"><Icon name="bell" :size="18" /> Pose a call</div>
-      <textarea v-model="promptInput" class="prompt-input" rows="2" maxlength="160" placeholder="What's going to happen?" aria-label="Prediction prompt" />
+      <div class="kicker"><Icon name="bell" :size="18" /> {{ dootText('Pose a call') }}</div>
+      <textarea v-model="promptInput" class="prompt-input" rows="2" maxlength="160" :placeholder="dootText('What\'s going to happen?')" :aria-label="dootText('Prediction prompt')" />
       <div class="examples">
         <button v-for="(ex, i) in content?.examples ?? []" :key="i" type="button" class="chip" @click="setExample(ex)">{{ ex }}</button>
       </div>
       <div class="opt-edit">
         <div v-for="(_o, i) in options" :key="i" class="opt-row">
-          <input v-model="options[i]" class="opt-input" maxlength="40" :placeholder="`Option ${i + 1}`" :aria-label="`Option ${i + 1}`" />
-          <button v-if="options.length > 2" type="button" class="opt-x" aria-label="Remove option" @click="removeOption(i)">x</button>
+          <input v-model="options[i]" class="opt-input" maxlength="40" :placeholder="formatMessage(dootText('Option {number}'), { number: i + 1 })" :aria-label="formatMessage(dootText('Option {number}'), { number: i + 1 })" />
+          <button v-if="options.length > 2" type="button" class="opt-x" :aria-label="dootText('Remove option')" @click="removeOption(i)">x</button>
         </div>
-        <button v-if="options.length < 4" type="button" class="chip add" @click="addOption">+ option</button>
+        <button v-if="options.length < 4" type="button" class="chip add" @click="addOption">{{ dootText('+ option') }}</button>
       </div>
       <div class="sets">
-        <span class="mini">Quick sets:</span>
+        <span class="mini">{{ dootText('Quick sets:') }}</span>
         <button v-for="s in content?.optionSets ?? []" :key="s.name" type="button" class="chip" @click="applyOptionSet(s.options)">{{ s.name }}</button>
       </div>
       <div class="ctrls">
-        <DButton variant="ghost" @click="endGame">End game</DButton>
-        <DButton variant="primary" size="lg" :disabled="!playable" @click="openCall">Open the call</DButton>
+        <DButton variant="ghost" @click="endGame">{{ dootText('End game') }}</DButton>
+        <DButton variant="primary" size="lg" :disabled="!playable" @click="openCall">{{ dootText('Open the call') }}</DButton>
       </div>
     </div>
 
     <!-- open / locked: the room is picking -->
     <div v-else-if="(fine === 'open' || fine === 'locked') && call" class="live">
-      <div class="kicker">{{ fine === 'open' ? 'Picks are open' : 'Picks locked, tap what happened' }}</div>
+      <div class="kicker">{{ fine === 'open' ? dootText('Picks are open') : dootText('Picks locked, tap what happened') }}</div>
       <h1 class="prompt">{{ call.prompt }}</h1>
       <div class="opt-grid">
         <button v-for="(o, i) in call.options" :key="i" type="button" class="opt-card" :disabled="fine === 'open'" @click="resolve(i)">
@@ -335,16 +340,16 @@ onMounted(() => {
           <span class="opt-n">{{ liveTally[i] ?? 0 }}</span>
         </button>
       </div>
-      <p class="sub">{{ pickCount }} {{ pickCount === 1 ? 'pick' : 'picks' }} in{{ fine === 'locked' ? '. Tap the option that actually happened.' : '' }}</p>
+      <p class="sub">{{ pickCount }} {{ dootText(pickCount === 1 ? 'pick in' : 'picks in') }}{{ fine === 'locked' ? '. ' + dootText('Tap the option that actually happened.') : '' }}</p>
       <div class="ctrls">
-        <DButton v-if="fine === 'open'" variant="primary" size="lg" @click="lockPicks">Lock picks</DButton>
-        <DButton v-else variant="ghost" @click="resolve(null)">Void (no result)</DButton>
+        <DButton v-if="fine === 'open'" variant="primary" size="lg" @click="lockPicks">{{ dootText('Lock picks') }}</DButton>
+        <DButton v-else variant="ghost" @click="resolve(null)">{{ dootText('Void (no result)') }}</DButton>
       </div>
     </div>
 
     <!-- result -->
     <div v-else-if="fine === 'result' && call" class="live">
-      <div class="kicker"><Icon name="crown" :size="18" /> The call</div>
+      <div class="kicker"><Icon name="crown" :size="18" /> {{ dootText('The call') }}</div>
       <h1 class="prompt">{{ call.prompt }}</h1>
       <div class="opt-grid">
         <div v-for="(o, i) in call.options" :key="i" class="opt-card" :class="{ won: call.outcome === i }">
@@ -352,19 +357,19 @@ onMounted(() => {
           <span class="opt-n">{{ call.tally[i] ?? 0 }}</span>
         </div>
       </div>
-      <p v-if="call.outcome != null" class="sub"><b>{{ call.options[call.outcome] }}</b> it is. {{ lastWinners.length }} {{ lastWinners.length === 1 ? 'player' : 'players' }} called it.</p>
-      <p v-else class="sub">Voided, no points this time.</p>
+      <p v-if="call.outcome != null" class="sub"><b>{{ call.options[call.outcome] }}</b> {{ dootText('it is.') }} {{ lastWinners.length }} {{ dootText(lastWinners.length === 1 ? 'player called it.' : 'players called it.') }}</p>
+      <p v-else class="sub">{{ dootText('Voided, no points this time.') }}</p>
       <ol v-if="board.length" class="board">
         <li v-for="(r, i) in board.slice(0, 5)" :key="r.id"><b>{{ i + 1 }}.</b> {{ r.name }} <span class="bscore">{{ r.score }}</span></li>
       </ol>
       <div class="ctrls">
-        <DButton variant="ghost" @click="endGame">End game</DButton>
-        <DButton variant="primary" size="lg" @click="nextCall">Next call</DButton>
+        <DButton variant="ghost" @click="endGame">{{ dootText('End game') }}</DButton>
+        <DButton variant="primary" size="lg" @click="nextCall">{{ dootText('Next call') }}</DButton>
       </div>
     </div>
   </div>
 
-  <div v-else class="stage"><p class="loading">Getting ready…</p></div>
+  <div v-else class="stage"><p class="loading">{{ dootText('Getting ready…') }}</p></div>
 </template>
 
 <style scoped>

@@ -1,4 +1,9 @@
 <script setup lang="ts">
+import { useDootText } from '@doot-games/ui/locale'
+
+/** Traducción de la interfaz. @author Sergio Vargas */
+const dootText = useDootText()
+
 /** Build a new library deck. Requires a session (saving is gated). */
 import { computed } from 'vue'
 
@@ -11,11 +16,11 @@ const loggedIn = computed(() => !!session.value?.data?.user)
     <div class="wrap">
       <section class="section editor-section" style="padding-top: 34px">
         <div class="section-head" style="margin-bottom: 18px">
-          <div><span class="kicker">Content library</span><h2>New deck</h2></div>
-          <NuxtLink to="/decks" class="btn btn-ghost btn-sm">← All decks</NuxtLink>
+          <div><span class="kicker">{{ dootText('Content library') }}</span><h2>{{ dootText('New deck') }}</h2></div>
+          <NuxtLink to="/decks" class="btn btn-ghost btn-sm">{{ dootText('← All decks') }}</NuxtLink>
         </div>
         <div v-if="!loggedIn" class="empty">
-          <p><NuxtLink to="/login" class="explore-link">Log in</NuxtLink> to build and save decks.</p>
+          <p><NuxtLink to="/login" class="explore-link">{{ dootText('Log in') }}</NuxtLink> {{ dootText('to build and save decks.') }}</p>
         </div>
         <DeckEditor v-else />
       </section>

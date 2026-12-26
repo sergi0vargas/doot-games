@@ -1,4 +1,9 @@
 <script setup lang="ts">
+import { useDootText } from '@doot-games/ui/locale'
+
+/** Traducción de la interfaz. @author Sergio Vargas */
+const dootText = useDootText()
+
 /**
  * Phone view for a doodle (draw-and-describe chain) round. The `content` prop is the
  * authored seed content (round 0: write a prompt) or this player's SECRET per-player
@@ -42,12 +47,12 @@ function onDraw(v: DrawValue) {
 
 <template>
   <div class="doodle">
-    <div class="step">Round {{ step }} of {{ total }}</div>
+    <div class="step">{{ dootText('Round') }} {{ step }} {{ dootText('of') }} {{ total }}</div>
 
     <!-- DRAW round: show the prompt you were handed, then a canvas. -->
     <template v-if="isDraw">
-      <div class="card pass" role="group" :aria-label="`Draw this prompt: ${receivedText || 'anything you like'}`">
-        <span class="badge">Draw this</span>
+      <div class="card pass" role="group" :aria-label="`${dootText('Draw this prompt:')} ${receivedText || dootText('anything you like')}`">
+        <span class="badge">{{ dootText('Draw this') }}</span>
         <p class="received">{{ receivedText || '(no prompt reached you, draw anything)' }}</p>
       </div>
       <DrawToolbar
@@ -72,10 +77,10 @@ function onDraw(v: DrawValue) {
     <!-- DESCRIBE round (pass): show the drawing you were handed, then a text box. -->
     <template v-else-if="!isSeed">
       <div class="card pass">
-        <span class="badge">What is this?</span>
-        <DrawThumb :value="receivedDrawing" :aspect="aspect" label="The drawing you were handed" />
+        <span class="badge">{{ dootText('What is this?') }}</span>
+        <DrawThumb :value="receivedDrawing" :aspect="aspect" :label="dootText('The drawing you were handed')" />
       </div>
-      <label class="line-label" for="doodle-text">Your guess</label>
+      <label class="line-label" for="doodle-text">{{ dootText('Your guess') }}</label>
       <textarea
         id="doodle-text"
         class="line-input"
@@ -84,7 +89,7 @@ function onDraw(v: DrawValue) {
         maxlength="200"
         rows="2"
         autocomplete="off"
-        placeholder="A cat riding a bike?"
+        :placeholder="dootText('A cat riding a bike?')"
         @input="onText"
       />
     </template>
@@ -92,10 +97,10 @@ function onDraw(v: DrawValue) {
     <!-- SEED round: write a prompt for the next player to draw. -->
     <template v-else>
       <div class="card seed">
-        <span class="badge">Write a prompt</span>
-        <p class="lead">Write something for the next player to draw. The funnier the better.</p>
+        <span class="badge">{{ dootText('Write a prompt') }}</span>
+        <p class="lead">{{ dootText('Write something for the next player to draw. The funnier the better.') }}</p>
       </div>
-      <label class="line-label" for="doodle-text">Your prompt</label>
+      <label class="line-label" for="doodle-text">{{ dootText('Your prompt') }}</label>
       <textarea
         id="doodle-text"
         class="line-input"
@@ -104,7 +109,7 @@ function onDraw(v: DrawValue) {
         maxlength="200"
         rows="2"
         autocomplete="off"
-        placeholder="A dog wearing sunglasses on the moon"
+        :placeholder="dootText('A dog wearing sunglasses on the moon')"
         @input="onText"
       />
     </template>

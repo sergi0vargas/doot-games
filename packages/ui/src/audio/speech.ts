@@ -192,16 +192,21 @@ const FEMALE_VOICE =
   /\b(samantha|victoria|karen|moira|tessa|fiona|serena|allison|ava|susan|zoe|nicky|female|zira|aria|jenny|michelle|hazel|eva|sonia|clara|nora)/i
 
 /**
- * The device's usable voices, English first and LOCAL (on-device) first within
+ * The device's usable voices, document language first and LOCAL (on-device) first within
  * that, since local voices work offline and don't silently fail like the
  * network-backed "Google …" voices. Order is stable so role assignment is
  * deterministic across calls (and across clients on the same platform).
  */
+/** Prioriza voces del idioma y región del jugador. @author Sergio Vargas */
 function usableVoices(): SpeechSynthesisVoice[] {
   const voices = window.speechSynthesis.getVoices()
   if (!voices.length) return []
-  const en = voices.filter((v) => /^en([-_]|$)/i.test(v.lang))
-  const pool = en.length ? en : voices
+  const locale = document.documentElement.lang.toLowerCase() || 'en'
+  const language = locale.split('-')[0]
+  const matches = voices.filter((v) => v.lang.toLowerCase().split(/[-_]/)[0] === language)
+  const pool = matches.sort((a, b) =>
+    Number(b.lang.toLowerCase() === locale) - Number(a.lang.toLowerCase() === locale),
+  )
   const local = pool.filter((v) => v.localService)
   const net = pool.filter((v) => !v.localService)
   return [...local, ...net]
@@ -229,16 +234,22 @@ export type VoiceRole = 'mc' | 'robotA' | 'robotB'
  */
 type AssignedVoices = { mc?: SpeechSynthesisVoice; robotA?: SpeechSynthesisVoice; robotB?: SpeechSynthesisVoice }
 let assignedCache: AssignedVoices | null = null
+let assignedLanguage = ''
+/** Reasigna los personajes al cambiar el idioma aunque no cambien las voces del sistema. */
 function assignVoices(): AssignedVoices {
-  if (assignedCache) return assignedCache
+  const language = document.documentElement.lang || 'en'
+  if (assignedCache && assignedLanguage === language) return assignedCache
+  assignedLanguage = language
   const all = usableVoices()
   if (!all.length) return {} // nothing loaded yet: retry next call, don't cache
   const local = all.filter((v) => v.localService)
   const pool = local.length ? local : all // network only as a last resort
-  const robot = pool.find((v) => v.default) ?? pool[0]
+  const regional = pool.filter((v) => v.lang.replace('_', '-').toLowerCase() === language.toLowerCase())
+  const candidates = regional.length ? regional : pool
+  const robot = candidates.find((v) => v.default) ?? candidates[0]
   const mc =
-    pool.find((v) => v.name !== robot?.name && FEMALE_VOICE.test(v.name)) ??
-    pool.find((v) => v.name !== robot?.name) ??
+    candidates.find((v) => v.name !== robot?.name && FEMALE_VOICE.test(v.name)) ??
+    candidates.find((v) => v.name !== robot?.name) ??
     robot
   // Both robots use the same proven voice; pitch/rate (set by the caller) make the
   // two performers sound distinct without risking a silent side.
@@ -331,6 +342,7 @@ function speakQueue(
       return
     }
     const u = new window.SpeechSynthesisUtterance(chunks[i])
+    u.lang = document.documentElement.lang || 'en'
     shape(u)
     cbs.onLine?.(i)
     u.onstart = () => {
@@ -491,6 +503,7 @@ export function speakVerse(text: string, opts: VerseOptions = {}): () => void {
   let started = false
   const t0 = performance.now()
   const u = new window.SpeechSynthesisUtterance(clean)
+  u.lang = document.documentElement.lang || 'en'
   u.rate = opts.rate ?? 0.95
   u.pitch = opts.pitch ?? 0.6
   if (voice) u.voice = voice

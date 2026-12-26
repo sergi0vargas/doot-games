@@ -1,4 +1,9 @@
 <script setup lang="ts">
+import { formatMessage, useDootText } from '../locale'
+
+/** Traducción de la interfaz. @author Sergio Vargas */
+const dootText = useDootText()
+
 /**
  * Renders one field of an auto-generated editor form from its `FieldNode`, and
  * recurses for objects, arrays, and discriminated unions. It also applies a few
@@ -25,9 +30,9 @@ const props = defineProps<{
 }>()
 const emit = defineEmits<{ 'update:modelValue': [value: unknown] }>()
 
-const label = computed(() => props.forceLabel ?? (props.name === 'id' ? 'ID' : humanizeName(props.name)))
+const label = computed(() => props.forceLabel ?? (props.name === 'id' ? 'ID' : dootText(props.name === 'correct' ? 'Correct answer' : humanizeName(props.name))))
 /** Help text from the schema's `.describe()`, shown under the field. */
-const hint = computed(() => props.node.description ?? '')
+const hint = computed(() => dootText(props.node.description ?? ''))
 
 // Any string field named `image` or ending in `Image` (e.g. `revealImage`) gets the
 // URL+preview+upload control, not a bare text box.
@@ -45,7 +50,7 @@ const optionLabels = computed(() => {
   if (!Array.isArray(options)) return []
   return options.map((o, i) => {
     const label = (o as { label?: string } | null)?.label
-    return label && label.trim() ? label : `Option ${i + 1}`
+    return label && label.trim() ? label : formatMessage(dootText('Option {number}'), { number: i + 1 })
   })
 })
 
@@ -156,10 +161,10 @@ function toggleNullableNumber(on: boolean) {
       :value="String(modelValue ?? 0)"
       @change="emit('update:modelValue', Number(($event.target as HTMLSelectElement).value))"
     >
-      <option v-if="typeof modelValue === 'number' && modelValue < 0" value="-1" disabled>Pick the right answer</option>
+      <option v-if="typeof modelValue === 'number' && modelValue < 0" value="-1" disabled>{{ dootText('Pick the right answer') }}</option>
       <option v-for="(opt, i) in optionLabels" :key="i" :value="i">{{ opt }}</option>
     </select>
-    <p class="sf-hint">Withheld from players until the reveal.</p>
+    <p class="sf-hint">{{ dootText('Withheld from players until the reveal.') }}</p>
   </label>
 
   <!-- nullable number (e.g. timer): on/off toggle + value -->
@@ -171,7 +176,7 @@ function toggleNullableNumber(on: boolean) {
         :checked="modelValue != null"
         @change="toggleNullableNumber(($event.target as HTMLInputElement).checked)"
       />
-      <span>{{ modelValue != null ? 'On' : 'Off' }}</span>
+      <span>{{ modelValue != null ? dootText('On') : dootText('Off') }}</span>
     </label>
     <input
       v-if="modelValue != null"
@@ -241,7 +246,7 @@ function toggleNullableNumber(on: boolean) {
       :value="modelValue as string"
       @change="emit('update:modelValue', ($event.target as HTMLSelectElement).value)"
     >
-      <option v-for="v in node.values" :key="v" :value="v">{{ v }}</option>
+      <option v-for="v in node.values" :key="v" :value="v">{{ dootText(v) }}</option>
     </select>
     <p v-if="hint" class="sf-hint">{{ hint }}</p>
   </label>
@@ -250,7 +255,7 @@ function toggleNullableNumber(on: boolean) {
   <div v-else-if="node.kind === 'union'" class="sf-field">
     <span class="sf-label">{{ label }}</span>
     <select class="sf-select" :value="unionTag" @change="switchVariant(($event.target as HTMLSelectElement).value)">
-      <option v-for="v in node.variants" :key="v.tag" :value="v.tag">{{ humanizeName(v.tag) }}</option>
+      <option v-for="v in node.variants" :key="v.tag" :value="v.tag">{{ dootText(humanizeName(v.tag)) }}</option>
     </select>
     <div v-if="activeVariant" class="sf-group" style="margin-top: 11px">
       <SchemaField
@@ -274,9 +279,9 @@ function toggleNullableNumber(on: boolean) {
         <div class="sf-array-head">
           <span class="sf-array-index">#{{ i + 1 }}</span>
           <div class="sf-array-controls">
-            <button type="button" class="sf-icon-btn" :disabled="i === 0" aria-label="Move up" @click="moveItem(i, -1)">↑</button>
-            <button type="button" class="sf-icon-btn" :disabled="i === arrValue.length - 1" aria-label="Move down" @click="moveItem(i, 1)">↓</button>
-            <button type="button" class="sf-icon-btn" aria-label="Remove" @click="removeItem(i)">✕</button>
+            <button type="button" class="sf-icon-btn" :disabled="i === 0" :aria-label="dootText('Move up')" @click="moveItem(i, -1)">↑</button>
+            <button type="button" class="sf-icon-btn" :disabled="i === arrValue.length - 1" :aria-label="dootText('Move down')" @click="moveItem(i, 1)">↓</button>
+            <button type="button" class="sf-icon-btn" :aria-label="dootText('Remove')" @click="removeItem(i)">✕</button>
           </div>
         </div>
         <!-- object items: flatten the item's fields inline -->
@@ -303,7 +308,7 @@ function toggleNullableNumber(on: boolean) {
       </div>
     </div>
     <button type="button" class="btn btn-ghost btn-sm" style="margin-top: 10px" @click="addItem">
-      + Add {{ humanizeName(name).replace(/s$/, '').toLowerCase() }}
+      {{ dootText('+ Add') }} {{ dootText(humanizeName(name).replace(/s$/, '')).toLowerCase() }}
     </button>
   </div>
 

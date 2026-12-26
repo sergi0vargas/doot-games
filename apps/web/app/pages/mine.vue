@@ -1,4 +1,9 @@
 <script setup lang="ts">
+import { useDootText } from '@doot-games/ui/locale'
+
+/** Traducción de la interfaz. @author Sergio Vargas */
+const dootText = useDootText()
+
 import { gameCatalog } from '@doot-games/games/catalog'
 import { GameCover } from '@doot-games/ui'
 import { computed, ref } from 'vue'
@@ -20,7 +25,7 @@ const { data } = await useFetch<{ games: SavedGameSummary[] }>('/api/games', {
   default: () => ({ games: [] }),
 })
 const games = computed(() => data.value?.games ?? [])
-const typeName = (id: string) => gameCatalog.find((c) => c.id === id)?.name ?? id
+const typeName = (id: string) => dootText(gameCatalog.find((c) => c.id === id)?.name ?? id)
 
 const visLabel = { private: 'Private', unlisted: 'Unlisted', public: 'Public' } as const
 const filter = ref<'all' | 'private' | 'unlisted' | 'public'>('all')
@@ -61,18 +66,18 @@ async function setVisibility(g: SavedGameSummary, e: Event) {
     <div class="wrap">
       <section class="section" style="padding-top: 34px">
         <div class="section-head" style="margin-bottom: 18px">
-          <div><span class="kicker">Your library</span><h2>Your games</h2></div>
-          <NuxtLink to="/create" class="btn btn-primary btn-sm">+ New game</NuxtLink>
+          <div><span class="kicker">{{ dootText('Your library') }}</span><h2>{{ dootText('Your games') }}</h2></div>
+          <NuxtLink to="/create" class="btn btn-primary btn-sm">{{ dootText('+ New game') }}</NuxtLink>
         </div>
 
         <div v-if="!loggedIn" class="empty">
-          <p><NuxtLink to="/login" class="explore-link">Log in</NuxtLink> to save games and find them here. Hosting and playing never need an account.</p>
+          <p><NuxtLink to="/login" class="explore-link">{{ dootText('Log in') }}</NuxtLink> {{ dootText('to save games and find them here. Hosting and playing never need an account.') }}</p>
         </div>
 
         <template v-else>
           <div class="chips">
             <button v-for="f in filters" :key="f" class="chip" :class="{ on: filter === f }" @click="filter = f">
-              {{ f === 'all' ? 'All' : visLabel[f] }} <span class="n mono">{{ counts[f] }}</span>
+              {{ f === 'all' ? dootText('All') : visLabel[f] }} <span class="n mono">{{ counts[f] }}</span>
             </button>
           </div>
 
@@ -91,21 +96,21 @@ async function setVisibility(g: SavedGameSummary, e: Event) {
                     class="vis-edit"
                     :class="`vis-${g.visibility}`"
                     :value="g.visibility"
-                    aria-label="Change who can see this game"
+                    :aria-label="dootText('Change who can see this game')"
                     @change="setVisibility(g, $event)"
                   >
-                    <option value="private">Private</option>
-                    <option value="unlisted">Unlisted</option>
-                    <option value="public">Public</option>
+                    <option value="private">{{ dootText('Private') }}</option>
+                    <option value="unlisted">{{ dootText('Unlisted') }}</option>
+                    <option value="public">{{ dootText('Public') }}</option>
                   </select>
                 </div>
-                <span class="card-cta">Manage &amp; host &rarr;</span>
+                <span class="card-cta">{{ dootText('Manage \x26 host →') }}</span>
               </div>
             </div>
           </div>
           <p v-else class="empty">
-            <template v-if="counts.all === 0">You have not saved any games yet. <NuxtLink to="/create" class="explore-link">Build your first one</NuxtLink>.</template>
-            <template v-else>No {{ filter }} games.</template>
+            <template v-if="counts.all === 0">{{ dootText('You have not saved any games yet.') }} <NuxtLink to="/create" class="explore-link">{{ dootText('Build your first one') }}</NuxtLink>.</template>
+            <template v-else>{{ dootText('No') }} {{ filter }} {{ dootText('games.') }}</template>
           </p>
         </template>
       </section>

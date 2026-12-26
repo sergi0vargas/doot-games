@@ -1,4 +1,10 @@
 <script setup lang="ts">
+import { roundPrompt } from '../blocks/vote/prompt'
+import { useDootText } from '@doot-games/ui/locale'
+
+/** Traducción de la interfaz. @author Sergio Vargas */
+const dootText = useDootText()
+
 /**
  * Generic player surface for any block-composed game: waiting/lobby/results
  * states are shared; the open-round input delegates to the current block's
@@ -104,7 +110,7 @@ const content = computed(
 const mirrorDisplay = computed(
   () => (content.value as { showOnPhone?: boolean } | null)?.showOnPhone !== false,
 )
-const prompt = computed(() => (content.value as { prompt?: string } | null)?.prompt ?? '')
+const prompt = computed(() => roundPrompt(content.value, dootText))
 // Show the prompt image on the phone too (not only the host screen), so players
 // who can't see the big screen still get the question. Hide it if it 404s.
 const image = computed(() => (content.value as { image?: string } | null)?.image ?? '')
@@ -254,7 +260,7 @@ watch(state, (s, prev) => {
   // collapsed 'reveal'. Skip solo/display blocks (they own their own submit / take
   // no input) and anyone already in or not eligible.
   if (prev !== 'open' || (s !== 'locked' && s !== 'reveal')) return
-  if (isSolo.value || block.value?.display) return
+  if (isSolo.value || block.value?.display || block.value?.requireConfirmation) return
   if (submitted.value || !eligible.value) return
   const pick = pendingPick.value
   const complete =
@@ -270,15 +276,15 @@ watch(state, (s, prev) => {
 // changes, so every stage transition is announced. Visually hidden: the sighted
 // player sees the same information in the swapped views.
 const stageStatus = computed(() => {
-  if (!room.ready.value) return 'Joining the room.'
-  if (room.phase.value === 'lobby') return "You're in. Waiting for the host to start."
-  if (room.phase.value === 'results') return 'Final results are up.'
-  const r = playableTotal.value > 1 ? `Round ${playableNumber.value} of ${playableTotal.value}: ` : ''
-  if (state.value === 'ready') return `${r}get ready.`
-  if (state.value === 'open') return submitted.value ? `${r}locked in, waiting for everyone else.` : `${r}answers open.`
-  if (state.value === 'locked') return `${r}answers are locked.`
-  if (state.value === 'reveal') return `${r}results are up.`
-  return `${r}in progress.`
+  if (!room.ready.value) return dootText('Joining the room.')
+  if (room.phase.value === 'lobby') return dootText("You're in. Waiting for the host to start.")
+  if (room.phase.value === 'results') return dootText('Final results are up.')
+  const r = playableTotal.value > 1 ? `${dootText('Round')} ${playableNumber.value} ${dootText('of')} ${playableTotal.value}: ` : ''
+  if (state.value === 'ready') return r + dootText('get ready.')
+  if (state.value === 'open') return submitted.value ? r + dootText('locked in, waiting for everyone else.') : r + dootText('answers open.')
+  if (state.value === 'locked') return r + dootText('answers are locked.')
+  if (state.value === 'reveal') return r + dootText('results are up.')
+  return r + dootText('in progress.')
 })
 
 // The config names this round's block, but this client doesn't have it. That
@@ -298,19 +304,19 @@ function reloadPage() {
     <p class="sr-status" role="status">{{ stageStatus }}</p>
     <!-- MC controls: the host delegated driving to this player. -->
     <div v-if="driverAction" class="drive-bar">
-      <span class="drive-tag"><Icon name="mc" :size="15" /> You're the MC · {{ playableNumber }}/{{ playableTotal }}</span>
+      <span class="drive-tag"><Icon name="mc" :size="15" /> {{ dootText('You\'re the MC ·') }} {{ playableNumber }}/{{ playableTotal }}</span>
       <button class="btn btn-primary drive-go" @click="room.sendControl(driverAction.type)">
-        {{ driverAction.label }} →
+        {{ dootText(driverAction.label) }} →
       </button>
     </div>
 
-    <div v-if="!room.ready.value" class="big">Joining…</div>
+    <div v-if="!room.ready.value" class="big">{{ dootText('Joining…') }}</div>
 
     <div v-else-if="room.phase.value === 'lobby'" class="big">
-      <h2>You are in!</h2>
+      <h2>{{ dootText('You are in!') }}</h2>
       <div v-if="teams.length" class="team-pick">
-        <p class="team-pick-label">{{ room.myTeam.value ? 'Your team' : 'Pick your team' }}</p>
-        <div class="team-opts" role="group" aria-label="Pick your team">
+        <p class="team-pick-label">{{ room.myTeam.value ? dootText('Your team') : dootText('Pick your team') }}</p>
+        <div class="team-opts" role="group" :aria-label="dootText('Pick your team')">
           <button
             v-for="(t, i) in teams"
             :key="t"
@@ -326,10 +332,10 @@ function reloadPage() {
         </div>
       </div>
       <template v-if="room.isDriver.value">
-        <p><Icon name="mc" :size="15" /> You're the MC. Kick it off when everyone's in.</p>
-        <button class="btn btn-primary btn-block" @click="room.sendControl('start')">Start game →</button>
+        <p><Icon name="mc" :size="15" /> {{ dootText('You\'re the MC. Kick it off when everyone\'s in.') }}</p>
+        <button class="btn btn-primary btn-block" @click="room.sendControl('start')">{{ dootText('Start game →') }}</button>
       </template>
-      <p v-else>Waiting for the host to start. Keep this page open.</p>
+      <p v-else>{{ dootText('Waiting for the host to start. Keep this page open.') }}</p>
     </div>
 
     <template v-else-if="room.phase.value === 'results' && room.results.value">
@@ -344,7 +350,7 @@ function reloadPage() {
         :order="config?.settings?.resultsOrder ?? []"
         compact
       />
-      <a class="btn btn-ghost btn-block" href="/">Back to start</a>
+      <a class="btn btn-ghost btn-block" href="/">{{ dootText('Back to start') }}</a>
       <ReportButton
         class="results-report"
         :room-code="room.code.value"
@@ -354,12 +360,12 @@ function reloadPage() {
     </template>
 
     <div v-else-if="unknownBlock" class="big">
-      <h2>Tap to catch up</h2>
-      <p>The host started a round this page hasn't loaded yet. Reload to jump in, your spot is saved.</p>
-      <button class="btn btn-primary btn-lg" @click="reloadPage">Reload</button>
+      <h2>{{ dootText('Tap to catch up') }}</h2>
+      <p>{{ dootText('The host started a round this page hasn\'t loaded yet. Reload to jump in, your spot is saved.') }}</p>
+      <button class="btn btn-primary btn-lg" @click="reloadPage">{{ dootText('Reload') }}</button>
     </div>
 
-    <div v-else-if="!instance || !block" class="big">Getting the next round…</div>
+    <div v-else-if="!instance || !block" class="big">{{ dootText('Getting the next round…') }}</div>
 
     <!-- A solo block (e.g. the item-by-item tier list) owns the whole active player
          view across its own internal phases; it injects the room and submits itself. -->
@@ -378,32 +384,32 @@ function reloadPage() {
          turned that off for this slide (then phones just point at the big screen). -->
     <div v-else-if="block.display && content && mirrorDisplay" class="slide-mirror">
       <component :is="block.PlayerInput" :content="content" />
-      <p class="slide-foot">Watch the big screen.</p>
+      <p class="slide-foot">{{ dootText('Watch the big screen.') }}</p>
     </div>
     <div v-else-if="block.display" class="big">
-      <h2>Watch the big screen</h2>
-      <p>Nothing to do here right now. Keep this page open.</p>
+      <h2>{{ dootText('Watch the big screen') }}</h2>
+      <p>{{ dootText('Nothing to do here right now. Keep this page open.') }}</p>
     </div>
 
     <div v-else-if="!eligible" class="big">
-      <h2>You joined mid-game</h2>
-      <p>You can play this round and the ones after it. Watch the big screen!</p>
+      <h2>{{ dootText('You joined mid-game') }}</h2>
+      <p>{{ dootText('You can play this round and the ones after it. Watch the big screen!') }}</p>
     </div>
 
     <div v-else-if="state === 'ready'" class="big">
-      <div v-if="playableTotal > 1" class="round-progress">Round {{ playableNumber }} of {{ playableTotal }}</div>
-      <h2>{{ prompt || block.name }}</h2>
-      <p>Get ready, this round opens in a moment.</p>
+      <div v-if="playableTotal > 1" class="round-progress">{{ dootText('Round') }} {{ playableNumber }} {{ dootText('of') }} {{ playableTotal }}</div>
+      <h2>{{ prompt || dootText(block.name) }}</h2>
+      <p>{{ dootText('Get ready, this round opens in a moment.') }}</p>
     </div>
 
     <template v-else-if="state === 'open' && !submitted && value != null">
       <div class="kicker-row">
-        <div class="kicker">{{ block.name }}<template v-if="playableTotal > 1"> · Round {{ playableNumber }} of {{ playableTotal }}</template></div>
+        <div class="kicker">{{ dootText(block.name) }}<template v-if="playableTotal > 1"> {{ dootText('· Round') }} {{ playableNumber }} {{ dootText('of') }} {{ playableTotal }}</template></div>
         <CountdownRing v-if="countdown" :remaining="countdown.remaining" :total="countdown.total" class="player-cd" />
       </div>
       <h2 class="prompt">{{ prompt }}</h2>
       <MediaFrame v-if="showImage" :src="image" class="player-img" max-h="38vh" @error="failedImage = true" />
-      <p v-if="hasAudio" class="audio-hint"><Icon name="mic" :size="16" /> Listen to the big screen</p>
+      <p v-if="hasAudio" class="audio-hint"><Icon name="mic" :size="16" /> {{ dootText('Listen to the big screen') }}</p>
       <component
         :is="block.PlayerInput"
         :key="index"
@@ -413,28 +419,28 @@ function reloadPage() {
         v-model="value"
       />
       <button class="btn btn-primary btn-block btn-lg" :disabled="!canSubmit" @click="submit">
-        Lock it in
+        {{ dootText('Lock it in') }}
       </button>
       <p v-if="hostAway" class="host-away" role="status">
-        The big screen isn't responding. Your answer is still saved.
+        {{ dootText('The big screen isn\'t responding. Your answer is still saved.') }}
       </p>
     </template>
 
     <div v-else-if="state === 'open' && submitted" class="big">
       <span class="lock-check" aria-hidden="true"></span>
-      <h2>Locked in</h2>
-      <p>Waiting for everyone else…</p>
+      <h2>{{ dootText('Locked in') }}</h2>
+      <p>{{ dootText('Waiting for everyone else…') }}</p>
     </div>
     <div v-else-if="state === 'locked'" class="big">
-      <h2>Time!</h2>
-      <p>That's locked in. Watch the big screen for what's next.</p>
+      <h2>{{ dootText('Time!') }}</h2>
+      <p>{{ dootText('That\'s locked in. Watch the big screen for what\'s next.') }}</p>
     </div>
     <!-- An answer-keyed reveal grades itself off the published summary. That
          summary can land a beat after the state flips (a big room's summary
          offloads), and until it does the view read "Not quite. The answer was ." -->
     <div v-else-if="content && awaitingReveal" class="big" role="status">
-      <h2>Revealing…</h2>
-      <p>Eyes on the big screen.</p>
+      <h2>{{ dootText('Revealing…') }}</h2>
+      <p>{{ dootText('Eyes on the big screen.') }}</p>
     </div>
     <component
       :is="block.PlayerReveal"
@@ -445,8 +451,8 @@ function reloadPage() {
       :reveal="room.roundRevealFor(index)"
     />
     <div v-else class="big">
-      <h2>Results are up!</h2>
-      <p>Check the big screen.</p>
+      <h2>{{ dootText('Results are up!') }}</h2>
+      <p>{{ dootText('Check the big screen.') }}</p>
     </div>
 
     <StandingsPeek

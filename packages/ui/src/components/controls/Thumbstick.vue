@@ -1,4 +1,9 @@
 <script setup lang="ts">
+import { useDootText } from '../../locale'
+
+/** Traducción de la interfaz. @author Sergio Vargas */
+const dootText = useDootText()
+
 /**
  * An analog thumbstick: drag the nub, get a normalized 2-axis sample on the
  * logical-input contract (`x` right-positive, `y` up-positive), with a dead-zone
@@ -110,7 +115,7 @@ function onKeyup(e: KeyboardEvent) {
     :class="{ disabled, primary: side === 'left' }"
     :style="sizeStyle"
     role="application"
-    :aria-label="`Analog stick, use the arrow keys`"
+    :aria-label="dootText('Analog stick, use the arrow keys')"
     :aria-valuetext="valueText"
     :tabindex="disabled ? -1 : 0"
     @pointerdown="onPointerdown"

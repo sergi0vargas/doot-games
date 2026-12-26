@@ -1,4 +1,9 @@
 <script setup lang="ts">
+import { useDootText } from '@doot-games/ui/locale'
+
+/** Traducción de la interfaz. @author Sergio Vargas */
+const dootText = useDootText()
+
 /**
  * Phone reveal for a Draw round: shows the player their OWN drawing back on their
  * phone ("here's what you made"), so the second-screen player gets a little payoff
@@ -21,16 +26,16 @@ const drew = computed(() => Array.isArray(props.myInput?.strokes) && props.myInp
 <template>
   <div class="draw-reveal big" aria-live="polite">
     <template v-if="drew">
-      <h2>Here's your drawing</h2>
+      <h2>{{ dootText('Here\'s your drawing') }}</h2>
       <div class="frame">
-        <DrawThumb :value="myInput as DrawValue" :aspect="content.aspect" label="Your drawing" />
+        <DrawThumb :value="myInput as DrawValue" :aspect="content.aspect" :label="dootText('Your drawing')" />
       </div>
-      <p>Check the big screen for the whole gallery.</p>
+      <p>{{ dootText('Check the big screen for the whole gallery.') }}</p>
     </template>
     <template v-else>
       <div class="badge" aria-hidden="true">&#9999;</div>
-      <h2>No drawing</h2>
-      <p>You didn't draw this round. Catch the gallery on the big screen.</p>
+      <h2>{{ dootText('No drawing') }}</h2>
+      <p>{{ dootText('You didn\'t draw this round. Catch the gallery on the big screen.') }}</p>
     </template>
   </div>
 </template>

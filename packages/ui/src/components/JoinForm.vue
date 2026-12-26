@@ -1,4 +1,9 @@
 <script setup lang="ts">
+import { useDootText } from '../locale'
+
+/** Traducción de la interfaz. @author Sergio Vargas */
+const dootText = useDootText()
+
 /** The player join form: room code + display name, with validation. */
 import { isValidRoomCode } from '@doot-games/engine'
 import { onMounted, ref } from 'vue'
@@ -133,7 +138,7 @@ function onNameInput() {
 <template>
   <form class="join-form" @submit.prevent="submit">
     <label class="fld">
-      <span>Room code</span>
+      <span>{{ dootText('Room code') }}</span>
       <input
         ref="codeInput"
         v-model="code"
@@ -143,44 +148,44 @@ function onNameInput() {
         autocorrect="off"
         spellcheck="false"
         autocomplete="off"
-        aria-label="Room code"
-        placeholder="ABCD"
+        :aria-label="dootText('Room code')"
+        :placeholder="dootText('ABCD')"
         @input="code = code.toUpperCase()"
       />
     </label>
     <label class="fld">
-      <span>Your name</span>
+      <span>{{ dootText('Your name') }}</span>
       <input
         ref="nameInput"
         v-model="name"
         class="input"
         maxlength="24"
         autocomplete="off"
-        aria-label="Your display name"
-        placeholder="e.g. Robin"
+        :aria-label="dootText('Your display name')"
+        :placeholder="dootText('e.g. Robin')"
         @input="onNameInput"
         @keyup.enter="submit"
       />
     </label>
     <template v-if="!nameTaken && !roomFull">
       <DButton variant="primary" type="submit" block :disabled="checking">
-        {{ checking ? 'Checking…' : 'Join game' }}
+        {{ checking ? dootText('Checking…') : dootText('Join game') }}
       </DButton>
-      <button type="button" class="link-btn watch-link" @click="watchOnly">Just watch instead</button>
+      <button type="button" class="link-btn watch-link" @click="watchOnly">{{ dootText('Just watch instead') }}</button>
     </template>
     <div v-if="roomFull" class="taken" role="alert">
-      <p class="taken-msg">This room is full for players. You can still watch along.</p>
-      <DButton variant="primary" type="button" block @click="watchOnly">Watch instead</DButton>
+      <p class="taken-msg">{{ dootText('This room is full for players. You can still watch along.') }}</p>
+      <DButton variant="primary" type="button" block @click="watchOnly">{{ dootText('Watch instead') }}</DButton>
       <button type="button" class="link-btn" :disabled="checking" @click="tryAgain">
-        {{ checking ? 'Checking…' : 'Try to join again' }}
+        {{ checking ? dootText('Checking…') : dootText('Try to join again') }}
       </button>
     </div>
     <div v-if="nameTaken" class="taken" role="alert">
-      <p class="taken-msg">That name is already in this room. Reconnect if it's you, or pick another.</p>
-      <DButton variant="primary" type="button" block @click="reconnect">It's me, reconnect</DButton>
-      <button type="button" class="link-btn" @click="pickAnother">Pick a different name</button>
+      <p class="taken-msg">{{ dootText('That name is already in this room. Reconnect if it\'s you, or pick another.') }}</p>
+      <DButton variant="primary" type="button" block @click="reconnect">{{ dootText('It\'s me, reconnect') }}</DButton>
+      <button type="button" class="link-btn" @click="pickAnother">{{ dootText('Pick a different name') }}</button>
     </div>
-    <p v-if="error" class="err" role="alert">{{ error }}</p>
+    <p v-if="error" class="err" role="alert">{{ dootText(error) }}</p>
   </form>
 </template>
 

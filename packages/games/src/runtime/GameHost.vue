@@ -1,4 +1,10 @@
 <script setup lang="ts">
+import { roundPrompt } from '../blocks/vote/prompt'
+import { formatMessage, useDootText } from '@doot-games/ui/locale'
+
+/** Traducción de la interfaz. @author Sergio Vargas */
+const dootText = useDootText()
+
 /**
  * Generic host surface for any block-composed game: the lobby, the active round
  * (a common frame around the current block's HostDisplay), the control bar, and
@@ -7,9 +13,10 @@
 import { type RelayValue, isEligible } from '@doot-games/engine'
 import { injectDootRoom } from '@doot-games/engine/vue'
 import type { GameComposition, GamePlugin, RoundInstance, ScorePlayer } from '@doot-games/sdk'
-import { AudioClip, ControlBar, CountdownRing, DButton, Icon, MediaFrame, RoomTicket, RosterChips, StandingsPeek, type StageSfx, createStageSfx } from '@doot-games/ui'
+import { AudioClip, ControlBar, CountdownRing, DButton, Icon, MediaFrame, RoomTicket, RosterChips, StandingsPeek } from '@doot-games/ui'
 import type { StandardResults } from '@doot-games/sdk'
-import { type Ref, computed, inject, onMounted, onUnmounted, provide, reactive, ref, shallowRef, watch } from 'vue'
+import { type Ref, computed, inject, onMounted, onUnmounted, provide, reactive, ref, watch } from 'vue'
+import { useStageClock } from './countdown'
 import GameResults from './GameResults.vue'
 import type { FilterTier } from './contentFilter'
 import { type ScoreGameContext, getBlock, roundsMissingAnswerKey, scoreGame } from './derive'
@@ -69,7 +76,7 @@ const contentFilter = inject<Ref<FilterTier>>('dootContentFilter', ref('off'))
 // True when the host page restored this context's lobby choices (a reload after the
 // game left the lobby): the authored settings must not overwrite what the host chose.
 const lobbyRestored = inject<boolean>('dootLobbyRestored', false)
-const hasFreeTextGallery = computed(() => props.plugin.blocks.some((b) => b.kind === 'quip' || b.kind === 'fill'))
+const hasFreeTextGallery = computed(() => props.plugin.blocks.some((b) => ['quip', 'fill', 'anecdote', 'truthwrite'].includes(b.kind)))
 function toggleCap(on: boolean) {
   playerCap.value = on ? 20 : null
 }
@@ -117,7 +124,7 @@ function toggleCrowd(on: boolean) {
 // Confirm first, since it pulls them from the game.
 function kick(pid: string) {
   const who = room.players.value.find((p) => p.id === pid)?.name ?? 'this player'
-  if (typeof window !== 'undefined' && !window.confirm(`Remove ${who} from the game?`)) return
+  if (typeof window !== 'undefined' && !window.confirm(formatMessage(dootText('Remove {name} from the game?'), { name: who }))) return
   room.host.kickPlayer(pid)
   // A kick is the one case where a shrinking roster is a fact rather than a
   // presence guess, so the round stops expecting them. DEFENSIVE today: the kick
@@ -132,26 +139,21 @@ function kick(pid: string) {
 }
 
 // ── Stage SFX (big screen only) ─────────────────────────────────────────────
-// Synthesized stage feedback for every composed game: join pop, lock-in click,
-// "everyone's in" chime, countdown ticks, reveal sting, results fanfare. The
-// context unlocks on a lobby tap or Start (browsers gate audio on a gesture);
-// the host can mute from the lobby. Phones never play these.
-const sfx = shallowRef<StageSfx | null>(null)
+// Comparte un solo reloj entre la ronda normal y las votaciones internas.
 const sfxOn = ref(true)
-function armSfx() {
-  if (sfxOn.value) sfx.value?.arm()
-}
-function toggleSfx(on: boolean) {
-  sfxOn.value = on
-  sfx.value?.setMuted(!on)
-  if (on) sfx.value?.arm()
-}
+const blockClock = ref<number | null>(null)
+provide('dootBlockClock', blockClock)
+const sfx = useStageClock(
+  () => room.phase.value === 'active' && room.round.value.state === 'open' && !timersOff.value
+    ? blockClock.value ?? room.round.value.deadline : null,
+  () => sfxOn.value,
+)
 // Starting can FAIL: a game too large for one relay frame throws a clear,
 // host-facing message before it half-publishes. Uncaught, that message went to the
 // console and the host saw a Start button that did nothing at all.
 const startError = ref('')
 function startGame() {
-  armSfx()
+  if (sfxOn.value) sfx.value?.arm()
   startError.value = ''
   try {
     room.host.start()
@@ -163,7 +165,6 @@ function startGame() {
 const now = ref(0)
 let ticker: ReturnType<typeof setInterval> | null = null
 onMounted(() => {
-  sfx.value = createStageSfx()
   now.value = Date.now()
   ticker = setInterval(() => {
     now.value = Date.now()
@@ -172,7 +173,6 @@ onMounted(() => {
 })
 onUnmounted(() => {
   if (ticker) clearInterval(ticker)
-  sfx.value?.dispose()
 })
 
 const config = computed<GameComposition | null>(
@@ -223,7 +223,7 @@ const content = computed<Record<string, unknown> | null>(
     >) ?? null,
 )
 const subject = computed(() => content.value?.subject as string | undefined)
-const prompt = computed(() => (content.value?.prompt as string | undefined) ?? '')
+const prompt = computed(() => roundPrompt(content.value, dootText))
 // Scale the prompt down as it gets longer so a paragraph-length question still
 // fits the big-screen stage rather than overflowing the answers and control bar.
 const promptStyle = computed<Record<string, string> | undefined>(() => {
@@ -261,7 +261,7 @@ const answer = computed(() =>
 // above the room, instead of its title.
 const lobbyTitle = computed(() => config.value?.title?.trim() || props.plugin.manifest.name)
 const lobbyDesc = computed(() =>
-  lobbyTitle.value === props.plugin.manifest.name ? props.plugin.manifest.description ?? '' : '',
+  lobbyTitle.value === dootText(props.plugin.manifest.name) ? dootText(props.plugin.manifest.description ?? '') : '',
 )
 
 const joinUrl = computed(() => {
@@ -437,13 +437,6 @@ watch(
     else sfx.value?.lockIn()
   },
 )
-// Countdown ticks over the last five seconds, and a "time's up" drop at zero.
-const cdSeconds = computed(() => (countdown.value ? Math.ceil(countdown.value.remaining / 1000) : null))
-watch(cdSeconds, (s, prev) => {
-  if (s == null || prev == null || s >= prev) return
-  if (s > 0 && s <= 5) sfx.value?.tick()
-  else if (s === 0) sfx.value?.timeUp()
-})
 // Results fanfare, once, when the game lands on the final board.
 watch(
   () => room.phase.value,
@@ -568,7 +561,6 @@ watch(
     if (s.autoAdvance !== undefined) autoAdvance.value = s.autoAdvance
     if (s.sfx !== undefined) {
       sfxOn.value = s.sfx
-      sfx.value?.setMuted(!s.sfx)
     }
     if (s.firstToJoinDrives !== undefined) firstToJoin.value = s.firstToJoinDrives
     if (s.playerCap != null) playerCap.value = s.playerCap
@@ -674,7 +666,7 @@ watch(
 
 <template>
   <!-- LOBBY -->
-  <div v-if="room.phase.value === 'lobby'" class="lobby" @pointerdown="armSfx">
+  <div v-if="room.phase.value === 'lobby'" class="lobby">
     <section class="panel ticket-card">
       <RoomTicket :code="room.code.value" :url="joinUrl" :qr-size="viewH >= 1000 ? 232 : 168" />
     </section>
@@ -685,30 +677,28 @@ watch(
         <p v-if="unscorable.length" class="lobby-warn" role="alert">
           <Icon name="flag" :size="16" />
           <span>
-            <b>{{ unscorable.length }} scored round{{ unscorable.length === 1 ? '' : 's' }} {{ unscorable.length === 1 ? 'has' : 'have' }} no answer key.</b>
-            Everyone will be marked wrong and the final board will read 0. This
-            usually means a round pulls its answer from a deck that didn't load
-            (deleted, or made private by its owner). Fix the round or its deck in
-            the editor, then host again.
+            <b>{{ unscorable.length }} {{ dootText(unscorable.length === 1 ? 'scored round' : 'scored rounds') }} {{ unscorable.length === 1 ? dootText('has') : dootText('have') }} {{ dootText('no answer key.') }}</b>
+            {{ dootText('Everyone will be marked wrong and the final board will read 0. This usually means a round pulls its answer from a deck that didn\'t load (deleted, or made private by its owner). Fix the round or its deck in the editor, then host again.') }}
           </span>
         </p>
         <details v-if="scoringLines.length" class="lobby-scoring">
-          <summary>How scoring works</summary>
+          <summary>{{ dootText('How scoring works') }}</summary>
           <ul>
-            <li v-for="(line, i) in scoringLines" :key="i">{{ line }}</li>
+            <li v-for="(line, i) in scoringLines" :key="i">{{ dootText(line) }}</li>
           </ul>
         </details>
       </div>
       <div class="roster-head">
-        <div class="kicker">In the room</div>
+        <div class="kicker">{{ dootText('In the room') }}</div>
         <span class="count mono">
-          {{ room.players.value.length }} joined<template v-if="room.audienceCount.value > 0"> · {{ room.audienceCount.value }} watching</template>
+          {{ room.players.value.length }} {{ dootText('joined') }}<template v-if="room.audienceCount.value > 0"> · {{ room.audienceCount.value }} {{ dootText('watching') }}</template>
         </span>
       </div>
       <RosterChips :players="room.players.value" :teams="teams" :max="rosterMax" kickable @kick="kick" />
+      <slot name="categoryPicker" />
       <div v-if="roundConfig" class="round-pick">
-        <span class="kicker">{{ roundConfig.label }}</span>
-        <div class="round-opts" role="group" :aria-label="roundConfig.label">
+        <span class="kicker">{{ dootText(roundConfig.label) }}</span>
+        <div class="round-opts" role="group" :aria-label="dootText(roundConfig.label)">
           <button
             v-for="n in roundChoices"
             :key="n"
@@ -723,7 +713,7 @@ watch(
         </div>
       </div>
       <details class="lobby-advanced">
-        <summary class="lobby-advanced-sum">Adjust for tonight</summary>
+        <summary class="lobby-advanced-sum">{{ dootText('Adjust for tonight') }}</summary>
       <div class="cap-pick">
         <label class="cap-row">
           <input
@@ -731,7 +721,7 @@ watch(
             :checked="playerCap != null"
             @change="toggleCap(($event.target as HTMLInputElement).checked)"
           />
-          <span class="kicker">Limit how many can join</span>
+          <span class="kicker">{{ dootText('Limit how many can join') }}</span>
         </label>
         <input
           v-if="playerCap != null"
@@ -740,7 +730,7 @@ watch(
           inputmode="numeric"
           class="cap-input"
           :value="playerCap ?? 20"
-          aria-label="Maximum players"
+          :aria-label="dootText('Maximum players')"
           @input="setCap(($event.target as HTMLInputElement).value)"
         />
       </div>
@@ -751,10 +741,10 @@ watch(
             :checked="teamsOn"
             @change="toggleTeams(($event.target as HTMLInputElement).checked)"
           />
-          <span class="kicker">Play in teams</span>
+          <span class="kicker">{{ dootText('Play in teams') }}</span>
         </label>
         <template v-if="teamsOn">
-          <div class="round-opts" role="group" aria-label="Number of teams">
+          <div class="round-opts" role="group" :aria-label="dootText('Number of teams')">
             <button
               v-for="n in [2, 3, 4]"
               :key="n"
@@ -768,9 +758,9 @@ watch(
             </button>
           </div>
           <button type="button" class="btn btn-ghost btn-block" @click="autoBalance">
-            Auto-balance players
+            {{ dootText('Auto-balance players') }}
           </button>
-          <p class="note">Players pick a team on their phones, or tap Auto-balance to split them evenly.</p>
+          <p class="note">{{ dootText('Players pick a team on their phones, or tap Auto-balance to split them evenly.') }}</p>
         </template>
       </div>
       <label v-if="hasJudgeVote" class="cap-row timers-row">
@@ -780,10 +770,10 @@ watch(
           :checked="crowdOn"
           @change="toggleCrowd(($event.target as HTMLInputElement).checked)"
         />
-        <span class="kicker">Let the crowd's votes count</span>
+        <span class="kicker">{{ dootText('Let the crowd\'s votes count') }}</span>
       </label>
       <p v-if="hasJudgeVote && crowdOn" class="note">
-        Spectators can vote too. The crowd counts as a capped bloc that can nudge a round, never decide it, and never joins the leaderboard.
+        {{ dootText('Spectators can vote too. The crowd counts as a capped bloc that can nudge a round, never decide it, and never joins the leaderboard.') }}
       </p>
       <label class="cap-row timers-row">
         <input
@@ -791,7 +781,7 @@ watch(
           :checked="timersOff"
           @change="timersOff = ($event.target as HTMLInputElement).checked"
         />
-        <span class="kicker">Turn off round timers</span>
+        <span class="kicker">{{ dootText('Turn off round timers') }}</span>
       </label>
       <label class="cap-row timers-row">
         <input
@@ -799,39 +789,39 @@ watch(
           :checked="autoAdvance"
           @change="autoAdvance = ($event.target as HTMLInputElement).checked"
         />
-        <span class="kicker">Advance as soon as everyone has answered</span>
+        <span class="kicker">{{ dootText('Advance as soon as everyone has answered') }}</span>
       </label>
       <label class="cap-row timers-row">
         <input
           type="checkbox"
           :checked="sfxOn"
-          @change="toggleSfx(($event.target as HTMLInputElement).checked)"
+          @change="sfxOn = ($event.target as HTMLInputElement).checked"
         />
-        <span class="kicker">Sound effects on this screen</span>
+        <span class="kicker">{{ dootText('Sound effects on this screen') }}</span>
       </label>
       <div v-if="hasFreeTextGallery" class="cohost-pick">
-        <span class="kicker">Filter answers on the big screen</span>
+        <span class="kicker">{{ dootText('Filter answers on the big screen') }}</span>
         <select
           class="cohost-select"
-          aria-label="Content filter"
+          :aria-label="dootText('Content filter')"
           :value="contentFilter"
           @change="contentFilter = ($event.target as HTMLSelectElement).value as FilterTier"
         >
-          <option value="off">Off (anything goes)</option>
-          <option value="moderate">Moderate (mask strong language)</option>
-          <option value="strict">Strict (family-friendly)</option>
+          <option value="off">{{ dootText('Off (anything goes)') }}</option>
+          <option value="moderate">{{ dootText('Moderate (mask strong language)') }}</option>
+          <option value="strict">{{ dootText('Strict (family-friendly)') }}</option>
         </select>
       </div>
       </details>
       <div class="cohost-pick">
-        <span class="kicker">Who drives the game</span>
+        <span class="kicker">{{ dootText('Who drives the game') }}</span>
         <select
           class="cohost-select"
-          aria-label="Who drives the game"
+          :aria-label="dootText('Who drives the game')"
           :value="driverPid ?? ''"
           @change="pickDriver(($event.target as HTMLSelectElement).value)"
         >
-          <option value="">Just me (host)</option>
+          <option value="">{{ dootText('Just me (host)') }}</option>
           <option v-for="p in room.players.value" :key="p.id" :value="p.id">{{ p.name }}</option>
         </select>
         <label class="cohost-first">
@@ -840,20 +830,20 @@ watch(
             :checked="firstToJoin"
             @change="firstToJoin = ($event.target as HTMLInputElement).checked"
           />
-          <span>Let the first to join drive</span>
+          <span>{{ dootText('Let the first to join drive') }}</span>
         </label>
       </div>
       <div class="lobby-actions">
         <DButton variant="primary" size="lg" :disabled="!config" @click="startGame">
-          Start game
+          {{ dootText('Start game') }}
         </DButton>
       </div>
       <p v-if="startError" class="lobby-warn" role="alert">
         <Icon name="flag" :size="16" />
-        <span><b>The game could not start.</b> {{ startError }}</span>
+        <span><b>{{ dootText('The game could not start.') }}</b> {{ startError }}</span>
       </p>
       <p class="note">
-        Players who join after you start can only play rounds from when they joined.
+        {{ dootText('Players who join after you start can only play rounds from when they joined.') }}
       </p>
     </section>
   </div>
@@ -870,12 +860,12 @@ watch(
     <!-- What next (host controls). Plain links/reload so the engine package stays
          router-free; "Play again" reloads to spin up a fresh room of this game. -->
     <div v-if="!sessionMode" class="results-next">
-      <button type="button" class="btn btn-primary btn-lg" @click="playAgain">Play again</button>
-      <button v-if="hostNewRoom" type="button" class="btn btn-ghost btn-lg" @click="hostNewRoom">New room</button>
-      <a class="btn btn-ghost btn-lg" href="/explore">Pick another game</a>
-      <a class="btn btn-ghost btn-lg" href="/">Home</a>
+      <button type="button" class="btn btn-primary btn-lg" @click="playAgain">{{ dootText('Play again') }}</button>
+      <button v-if="hostNewRoom" type="button" class="btn btn-ghost btn-lg" @click="hostNewRoom">{{ dootText('New room') }}</button>
+      <a class="btn btn-ghost btn-lg" href="/explore">{{ dootText('Pick another game') }}</a>
+      <a class="btn btn-ghost btn-lg" href="/">{{ dootText('Home') }}</a>
       <p v-if="hostNewRoom" class="results-hint">
-        <b>Play again</b> keeps this crowd and resets scores. <b>New room</b> starts a fresh group.
+        <b>{{ dootText('Play again') }}</b> {{ dootText('keeps this crowd and resets scores.') }} <b>{{ dootText('New room') }}</b> {{ dootText('starts a fresh group.') }}
       </p>
     </div>
   </div>
@@ -933,8 +923,8 @@ watch(
     </div>
 
     <div v-if="driverName" class="driving-note">
-      <span class="dn-label"><Icon name="mc" :size="16" /> {{ driverName }} is driving from their phone</span>
-      <button type="button" class="take-back" @click="room.host.setDriver(null)">Take back</button>
+      <span class="dn-label"><Icon name="mc" :size="16" /> {{ driverName }} {{ dootText('is driving from their phone') }}</span>
+      <button type="button" class="take-back" @click="room.host.setDriver(null)">{{ dootText('Take back') }}</button>
     </div>
     </div>
 
@@ -960,38 +950,38 @@ watch(
       class="stage-controlbar"
       :round-index="playableIndex"
       :round-count="playableTotal"
-      :state-label="stateLabel"
+      :state-label="dootText(stateLabel)"
       :locked-in="lockCount.locked"
       :total="answering && !isDisplay ? lockCount.total : 0"
     >
       <CountdownRing v-if="countdown" :remaining="countdown.remaining" :total="countdown.total" />
       <!-- Display blocks: one button advances past the slide. -->
       <DButton v-if="isDisplay" variant="primary" size="lg" @click="advanceDisplay()">
-        {{ isLast ? 'Final results' : 'Next →' }}
+        {{ isLast ? dootText('Final results') : dootText('Next →') }}
       </DButton>
       <DButton v-else-if="room.host.can('open')" variant="primary" size="lg" @click="room.host.openVoting()">
-        {{ isMakeRound ? 'Collect answers' : 'Open voting' }}
+        {{ isMakeRound ? dootText('Collect answers') : dootText('Open voting') }}
       </DButton>
       <DButton v-else-if="room.host.can('lock')" @click="room.host.lock()">
-        {{ isMakeRound ? 'Lock answers' : 'Lock voting' }}
+        {{ isMakeRound ? dootText('Lock answers') : dootText('Lock voting') }}
       </DButton>
       <!-- Make round: skip the empty reveal, go straight to the vote. -->
       <DButton v-else-if="room.host.can('reveal') && isMakeRound" variant="primary" size="lg" @click="startVote()">
-        Start the vote →
+        {{ dootText('Start the vote →') }}
       </DButton>
       <DButton v-else-if="room.host.can('reveal')" variant="primary" @click="room.host.reveal()">
-        Reveal
+        {{ dootText('Reveal') }}
       </DButton>
       <template v-else-if="state === 'reveal'">
         <DButton v-if="!isLast" variant="primary" size="lg" @click="room.host.next()">
-          Next round
+          {{ dootText('Next round') }}
         </DButton>
-        <DButton v-else variant="primary" size="lg" @click="finish()">Final results</DButton>
+        <DButton v-else variant="primary" size="lg" @click="finish()">{{ dootText('Final results') }}</DButton>
       </template>
     </ControlBar>
   </div>
 
-  <div v-else class="stage"><p>This game has no rounds yet.</p></div>
+  <div v-else class="stage"><p>{{ dootText('This game has no rounds yet.') }}</p></div>
 </template>
 
 <style scoped>

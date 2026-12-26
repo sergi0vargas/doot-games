@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import { useDootText } from '../locale'
+const dootText = useDootText()
 /**
  * A lightweight SVG rendering of a drawing, used for the host gallery, where
  * many drawings show at once. SVG (not Pixi) avoids spinning up a WebGL context
@@ -21,7 +23,7 @@ const lines = computed(() => props.value.strokes.filter((s) => s.points.length >
     :viewBox="`0 0 1 ${aspect}`"
     preserveAspectRatio="xMidYMid meet"
     role="img"
-    :aria-label="label"
+    :aria-label="dootText(label)"
   >
     <rect x="0" y="0" width="1" :height="aspect" fill="#ffffff" />
     <path

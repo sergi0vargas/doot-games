@@ -1,0 +1,23 @@
+# Autor Sergio Vargas. Un único dominio para la aplicación y los códigos QR.
+{$DOOT_DOMAIN} {
+	encode zstd gzip
+	header {
+		X-Content-Type-Options "nosniff"
+		Referrer-Policy "strict-origin-when-cross-origin"
+		-Server
+	}
+	@noframe path /login* /oauth/* /account* /admin* /editor* /forgot-password* /reset-password*
+	header @noframe {
+		Content-Security-Policy "frame-ancestors 'none'"
+		X-Frame-Options "DENY"
+	}
+	@large path /mcp /api/rooms/*/blobs*
+	@normal not path /mcp /api/rooms/*/blobs*
+	request_body @large {
+		max_size 8MB
+	}
+	request_body @normal {
+		max_size 3MB
+	}
+	reverse_proxy app:3000
+}

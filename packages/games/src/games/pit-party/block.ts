@@ -1,3 +1,4 @@
+import { useDootText } from '@doot-games/ui/locale'
 /**
  * The parked round for Pit Party. Like the arcade / bingo blocks, it gives the
  * engine one round to sit on while the custom Host/Player drive the entire race
@@ -17,7 +18,9 @@ export type RaceInput = Record<string, never>
 const RacePreview = defineComponent({
   name: 'PitPartyPreview',
   props: { content: { type: Object as PropType<RaceContent>, default: () => ({}) } },
+  /** Traduce la vista previa de la ronda en el editor. @author Sergio Vargas */
   setup() {
+    const dootText = useDootText()
     return () =>
       h(
         'div',
@@ -29,12 +32,12 @@ const RacePreview = defineComponent({
               style:
                 'font-weight:800;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--mute)',
             },
-            'Pit Party',
+            dootText('Pit Party'),
           ),
           h(
             'p',
             { style: 'margin:0;font-size:15px;line-height:1.5;color:var(--ink-soft);max-width:34ch' },
-            'A split-screen kart Grand Prix on the big screen. Everyone joins on their phone, picks a driver and a kart, and races over the relay.',
+            dootText('A split-screen kart Grand Prix on the big screen. Everyone joins on their phone, picks a driver and a kart, and races over the relay.'),
           ),
           h(
             'div',
@@ -42,7 +45,7 @@ const RacePreview = defineComponent({
               style:
                 'width:min(240px,80%);aspect-ratio:16/9;border-radius:10px;background:#15131a;border:var(--bd) solid var(--line-soft);display:flex;align-items:center;justify-content:center;color:#ffd23f;font-family:var(--font-mono);font-size:12px',
             },
-            'START YOUR ENGINES',
+            dootText('START YOUR ENGINES'),
           ),
         ],
       )

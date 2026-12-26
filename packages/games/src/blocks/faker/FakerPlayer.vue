@@ -1,4 +1,9 @@
 <script setup lang="ts">
+import { useDootText } from '@doot-games/ui/locale'
+
+/** Traducción de la interfaz. @author Sergio Vargas */
+const dootText = useDootText()
+
 /**
  * Phone view for a Faker make round. The `content` prop is this player's SECRET
  * per-player view (delivered to their own private address): a non-faker is shown
@@ -27,25 +32,25 @@ function onInput(e: Event) {
 <template>
   <div class="faker" :class="{ imposter: isFaker }">
     <div v-if="isFaker" class="role faker-role">
-      <span class="role-badge"><Icon name="mask" :size="20" /> You're the faker</span>
-      <p class="role-line">You don't know the word. Bluff a clue that fits the category and blend in.</p>
+      <span class="role-badge"><Icon name="mask" :size="20" /> {{ dootText('You\'re the faker') }}</span>
+      <p class="role-line">{{ dootText('You don\'t know the word. Bluff a clue that fits the category and blend in.') }}</p>
     </div>
     <div v-else class="role know-role">
-      <span class="role-badge"><Icon name="eye" :size="20" /> You know the word</span>
-      <p class="role-line">Give a clue that proves it, without making it too obvious.</p>
+      <span class="role-badge"><Icon name="eye" :size="20" /> {{ dootText('You know the word') }}</span>
+      <p class="role-line">{{ dootText('Give a clue that proves it, without making it too obvious.') }}</p>
     </div>
 
     <div class="card">
-      <div class="kicker">Category</div>
+      <div class="kicker">{{ dootText('Category') }}</div>
       <div class="category">{{ category }}</div>
       <template v-if="!isFaker">
-        <div class="kicker word-kicker">The secret word</div>
+        <div class="kicker word-kicker">{{ dootText('The secret word') }}</div>
         <div class="word">{{ word }}</div>
       </template>
-      <p v-else class="unknown">The word is hidden from you.</p>
+      <p v-else class="unknown">{{ dootText('The word is hidden from you.') }}</p>
     </div>
 
-    <label class="clue-label" for="faker-clue">Your one-word clue</label>
+    <label class="clue-label" for="faker-clue">{{ dootText('Your one-word clue') }}</label>
     <input
       id="faker-clue"
       class="clue-input"
@@ -55,7 +60,7 @@ function onInput(e: Event) {
       maxlength="24"
       autocomplete="off"
       autocapitalize="none"
-      placeholder="one word"
+      :placeholder="dootText('one word')"
       @input="onInput"
     />
   </div>

@@ -1,4 +1,9 @@
 <script setup lang="ts">
+import { useDootText } from '@doot-games/ui/locale'
+
+/** Traducción de la interfaz. @author Sergio Vargas */
+const dootText = useDootText()
+
 /**
  * Truth or Share phone surface. Role-aware per turn, reading the host's `/x/turn`:
  *  - PICKER, phase `pick`:   choose who is on the spot.
@@ -188,135 +193,135 @@ watch(
 
 <template>
   <div class="ts-player" aria-live="polite">
-    <div v-if="!room.ready.value" class="big">Joining…</div>
+    <div v-if="!room.ready.value" class="big">{{ dootText('Joining…') }}</div>
 
     <div v-else-if="room.phase.value === 'lobby'" class="big">
-      <h2>You're in</h2>
-      <p>When it's your turn you'll put someone on the spot, or get put on it yourself. Keep this open.</p>
+      <h2>{{ dootText('You\'re in') }}</h2>
+      <p>{{ dootText('When it\'s your turn you\'ll put someone on the spot, or get put on it yourself. Keep this open.') }}</p>
     </div>
 
     <template v-else-if="room.phase.value === 'results' && room.results.value">
       <GameResults :results="room.results.value as any" :me="room.me.value.id" compact />
-      <a class="btn btn-ghost btn-block" href="/">Back to start</a>
+      <a class="btn btn-ghost btn-block" href="/">{{ dootText('Back to start') }}</a>
     </template>
 
-    <div v-else-if="!turn" class="big"><h2>Getting ready…</h2></div>
+    <div v-else-if="!turn" class="big"><h2>{{ dootText('Getting ready…') }}</h2></div>
 
     <!-- PICKER: choose a target -->
     <template v-else-if="amPicker && phase === 'pick' && !pickSent">
-      <div class="kicker"><Icon name="eye" :size="15" /> Your call</div>
-      <h2 class="q">Who is on the spot?</h2>
+      <div class="kicker"><Icon name="eye" :size="15" /> {{ dootText('Your call') }}</div>
+      <h2 class="q">{{ dootText('Who is on the spot?') }}</h2>
       <div class="opts">
         <button v-for="p in roster" :key="p.id" type="button" class="opt" :class="{ on: chosenTarget === p.id }" :aria-pressed="chosenTarget === p.id" @click="chosenTarget = p.id">{{ p.name }}</button>
       </div>
-      <button class="btn btn-primary btn-block btn-lg" :disabled="!chosenTarget" @click="sendTarget">Put them on the spot</button>
+      <button class="btn btn-primary btn-block btn-lg" :disabled="!chosenTarget" @click="sendTarget">{{ dootText('Put them on the spot') }}</button>
     </template>
 
     <!-- TARGET: truth or share -->
     <template v-else-if="amTarget && phase === 'mode' && !modeSent">
-      <div class="kicker">{{ turn.pickerName }} put you on the spot</div>
-      <h2 class="q">Truth, or Share?</h2>
+      <div class="kicker">{{ turn.pickerName }} {{ dootText('put you on the spot') }}</div>
+      <h2 class="q">{{ dootText('Truth, or Share?') }}</h2>
       <div class="mode-pick">
         <button type="button" class="mode mode-truth" @click="chooseMode('truth')">
           <Icon name="eye" :size="26" />
-          <span class="mode-t">Truth</span>
-          <span class="mode-d">Answer a question out loud</span>
+          <span class="mode-t">{{ dootText('Truth') }}</span>
+          <span class="mode-d">{{ dootText('Answer a question out loud') }}</span>
         </button>
         <button type="button" class="mode mode-share" @click="chooseMode('share')">
           <Icon name="cpu" :size="26" />
-          <span class="mode-t">Share</span>
-          <span class="mode-d">Show a photo from your phone</span>
+          <span class="mode-t">{{ dootText('Photo challenge') }}</span>
+          <span class="mode-d">{{ dootText('Show a photo from your phone') }}</span>
         </button>
       </div>
-      <p class="hint">Not feeling it? You can pass on the next screen.</p>
+      <p class="hint">{{ dootText('Not feeling it? You can pass on the next screen.') }}</p>
     </template>
 
     <!-- PICKER: pick the prompt for the chosen mode -->
     <template v-else-if="amPicker && phase === 'prompt' && !promptSent">
-      <div class="kicker">{{ turn.target?.name }} chose {{ turn.mode === 'share' ? 'Share' : 'Truth' }}</div>
-      <h2 class="q">{{ turn.mode === 'share' ? 'What should they show?' : 'What should they answer?' }}</h2>
+      <div class="kicker">{{ turn.target?.name }} {{ dootText('chose') }} {{ turn.mode === 'share' ? dootText('Photo challenge') : dootText('Truth') }}</div>
+      <h2 class="q">{{ turn.mode === 'share' ? dootText('What should they show?') : dootText('What should they answer?') }}</h2>
       <div v-if="!writingOwn" class="opts col">
         <button v-for="(pr, i) in turn.choices ?? []" :key="i" type="button" class="opt prompt" :class="{ on: chosenPrompt === i }" :aria-pressed="chosenPrompt === i" @click="chosenPrompt = i">{{ pr }}</button>
-        <button type="button" class="opt write-own" @click="writingOwn = true; chosenPrompt = null">✎ Write your own</button>
+        <button type="button" class="opt write-own" @click="writingOwn = true; chosenPrompt = null">{{ dootText('✎ Write your own') }}</button>
       </div>
       <div v-else class="own-wrap">
-        <textarea v-model="customPrompt" class="answer-input" rows="3" maxlength="160" :placeholder="turn.mode === 'share' ? 'Show us...' : 'Ask them...'" aria-label="Your prompt" />
-        <button type="button" class="link-btn" @click="writingOwn = false; customPrompt = ''">Back to the suggestions</button>
+        <textarea v-model="customPrompt" class="answer-input" rows="3" maxlength="160" :placeholder="turn.mode === 'share' ? dootText('Show us...') : dootText('Ask them...')" :aria-label="dootText('Your prompt')" />
+        <button type="button" class="link-btn" @click="writingOwn = false; customPrompt = ''">{{ dootText('Back to the suggestions') }}</button>
       </div>
-      <button class="btn btn-primary btn-block btn-lg" :disabled="writingOwn ? !customPrompt.trim() : chosenPrompt == null" @click="sendPrompt">Send it to {{ turn.target?.name }}</button>
+      <button class="btn btn-primary btn-block btn-lg" :disabled="writingOwn ? !customPrompt.trim() : chosenPrompt == null" @click="sendPrompt">{{ dootText('Send it to') }} {{ turn.target?.name }}</button>
     </template>
 
     <!-- TARGET: respond (truth = text, share = photo) -->
     <template v-else-if="amTarget && phase === 'respond' && !responseSent">
-      <div class="kicker">{{ turn.pickerName }} asks you</div>
+      <div class="kicker">{{ turn.pickerName }} {{ dootText('asks you') }}</div>
       <h2 class="q">{{ turn.prompt }}</h2>
       <template v-if="turn.mode === 'share'">
         <div v-if="photo" class="photo-preview">
-          <img :src="photo" alt="Your photo" />
+          <img :src="photo" :alt="dootText('Your photo')" />
         </div>
         <!-- Two pickers, because one cannot do both: `capture` sends a phone straight to
              the camera with no way to reach the photo library, and without it some
              phones never offer the camera. Library first, since sharing a photo you
              already have is the usual case. -->
-        <p v-if="compressing" class="hint" role="status">Processing…</p>
+        <p v-if="compressing" class="hint" role="status">{{ dootText('Processing…') }}</p>
         <div class="photo-pick-row">
           <label class="btn btn-ghost photo-btn">
-            {{ photo ? 'Choose another' : 'Choose a photo' }}
+            {{ photo ? dootText('Choose another') : dootText('Choose a photo') }}
             <input type="file" accept="image/*" class="visually-hidden" :disabled="compressing" @change="onPhotoPick" />
           </label>
           <label class="btn btn-ghost photo-btn">
-            Take a photo
+            {{ dootText('Take a photo') }}
             <input type="file" accept="image/*" capture="environment" class="visually-hidden" :disabled="compressing" @change="onPhotoPick" />
           </label>
         </div>
-        <p class="hint">Only what you choose is shared, and it shows on the big screen, not saved anywhere.</p>
-        <button class="btn btn-primary btn-block btn-lg" :disabled="!photo || compressing" @click="sendPhoto">Show the room</button>
+        <p class="hint">{{ dootText('Only what you choose is shared, and it shows on the big screen, not saved anywhere.') }}</p>
+        <button class="btn btn-primary btn-block btn-lg" :disabled="!photo || compressing" @click="sendPhoto">{{ dootText('Show the room') }}</button>
       </template>
       <template v-else>
-        <textarea v-model="answer" class="answer-input" rows="4" maxlength="280" placeholder="Your answer..." aria-label="Your answer" />
-        <button class="btn btn-primary btn-block btn-lg" :disabled="!answer.trim()" @click="sendTruth">Answer</button>
+        <textarea v-model="answer" class="answer-input" rows="4" maxlength="280" :placeholder="dootText('Your answer...')" :aria-label="dootText('Your answer')" />
+        <button class="btn btn-primary btn-block btn-lg" :disabled="!answer.trim()" @click="sendTruth">{{ dootText('Answer') }}</button>
       </template>
-      <button class="btn btn-ghost btn-block" @click="pass">Pass (no penalty)</button>
+      <button class="btn btn-ghost btn-block" @click="pass">{{ dootText('Pass (no penalty)') }}</button>
     </template>
 
     <!-- REACT (everyone but the target) -->
     <template v-else-if="phase === 'react' && !amTarget">
-      <div class="kicker">{{ turn.target?.name }} {{ turn.hasPhoto ? 'shared a photo' : 'answered' }}</div>
+      <div class="kicker">{{ turn.target?.name }} {{ turn.hasPhoto ? dootText('shared a photo') : dootText('answered') }}</div>
       <blockquote v-if="!turn.hasPhoto" class="answer">{{ turn.response }}</blockquote>
-      <p v-else class="screen-hint">Look at the big screen!</p>
-      <h2 class="q">How'd they do?</h2>
+      <p v-else class="screen-hint">{{ dootText('Look at the big screen!') }}</p>
+      <h2 class="q">{{ dootText('How\'d they do?') }}</h2>
       <div class="reacts">
-        <button v-for="k in REACTION_KINDS" :key="k" type="button" class="react" :class="[k, { on: myReaction === k }]" :aria-pressed="myReaction === k" @click="react(k)">{{ REACTION_LABELS[k] }}</button>
+        <button v-for="k in REACTION_KINDS" :key="k" type="button" class="react" :class="[k, { on: myReaction === k }]" :aria-pressed="myReaction === k" @click="react(k)">{{ dootText(REACTION_LABELS[k]) }}</button>
       </div>
-      <p v-if="myReaction" class="hint">Reaction in. Tap another to change it.</p>
+      <p v-if="myReaction" class="hint">{{ dootText('Reaction in. Tap another to change it.') }}</p>
     </template>
 
     <!-- waiting / status states -->
     <div v-else-if="phase === 'result'" class="big">
-      <h2 v-if="turn.passed">Pass taken</h2>
-      <h2 v-else>Nice one!</h2>
-      <p v-if="!turn.passed">{{ turn.target?.name }} drew {{ turn.reactions?.total ?? 0 }} {{ (turn.reactions?.total ?? 0) === 1 ? 'reaction' : 'reactions' }}.</p>
-      <p>Watch the big screen for what's next.</p>
+      <h2 v-if="turn.passed">{{ dootText('Pass taken') }}</h2>
+      <h2 v-else>{{ dootText('Nice one!') }}</h2>
+      <p v-if="!turn.passed">{{ turn.target?.name }} {{ dootText('drew') }} {{ turn.reactions?.total ?? 0 }} {{ (turn.reactions?.total ?? 0) === 1 ? dootText('reaction') : dootText('reactions') }}.</p>
+      <p>{{ dootText('Watch the big screen for what\'s next.') }}</p>
     </div>
     <div v-else-if="amTarget && phase === 'react'" class="big">
-      <h2>You're up on the screen</h2>
-      <p>The room is reacting{{ turn.hasPhoto ? ' to your photo' : '' }}.</p>
+      <h2>{{ dootText('You\'re up on the screen') }}</h2>
+      <p>{{ turn.hasPhoto ? dootText('The room is reacting to your photo.') : dootText('The room is reacting') + '.' }}</p>
     </div>
     <div v-else-if="amTarget && responseSent" class="big">
-      <h2>Sent</h2>
-      <p>It's on the big screen now.</p>
+      <h2>{{ dootText('Sent') }}</h2>
+      <p>{{ dootText('It\'s on the big screen now.') }}</p>
     </div>
     <div v-else-if="amPicker && (pickSent || promptSent)" class="big">
-      <h2>Good call</h2>
-      <p>Watch the big screen.</p>
+      <h2>{{ dootText('Good call') }}</h2>
+      <p>{{ dootText('Watch the big screen.') }}</p>
     </div>
     <div v-else class="big">
-      <h2>Watch the big screen</h2>
-      <p v-if="phase === 'pick'">{{ turn.pickerName }} is choosing who's next.</p>
-      <p v-else-if="phase === 'mode'">{{ turn.target?.name }} is deciding: truth or share?</p>
-      <p v-else-if="phase === 'prompt'">{{ turn.pickerName }} is picking a {{ turn.mode === 'share' ? 'photo to ask for' : 'question' }}.</p>
-      <p v-else-if="phase === 'respond'">{{ turn.target?.name }} is {{ turn.mode === 'share' ? 'lining up a photo' : 'answering' }}.</p>
-      <p v-else>Hang tight.</p>
+      <h2>{{ dootText('Watch the big screen') }}</h2>
+      <p v-if="phase === 'pick'">{{ turn.pickerName }} {{ dootText('is choosing who\'s next.') }}</p>
+      <p v-else-if="phase === 'mode'">{{ turn.target?.name }} {{ dootText('is deciding: truth or share?') }}</p>
+      <p v-else-if="phase === 'prompt'">{{ turn.pickerName }} {{ dootText('is picking a') }} {{ turn.mode === 'share' ? dootText('photo to ask for') : dootText('question') }}.</p>
+      <p v-else-if="phase === 'respond'">{{ turn.target?.name }} {{ turn.mode === 'share' ? dootText('is lining up a photo...') : dootText('is answering on their phone...') }}</p>
+      <p v-else>{{ dootText('Hang tight.') }}</p>
     </div>
   </div>
 </template>

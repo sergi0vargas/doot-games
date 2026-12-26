@@ -1,4 +1,14 @@
 <script setup lang="ts">
+import { useDootLanguage, useDootText } from '@doot-games/ui/locale'
+
+/** Traducción de la interfaz. @author Sergio Vargas */
+const dootText = useDootText()
+const language = useDootLanguage()
+/** Muestra el puesto del piloto con la terminación propia del idioma. */
+function ord(place: number): string {
+  return language.value === 'es-CO' ? `${place}.º` : ordinalEnglish(place)
+}
+
 /**
  * Pit Party host: the big screen. Owns the authoritative race sim, mounts the
  * Three.js renderer, runs the fixed-step loop, drives the lobby -> select -> count
@@ -16,7 +26,7 @@ import { drawPortrait } from './characters/portraits'
 import { PitAudio } from './engine/audio'
 import { PitEngine, type PaneView } from './engine/scene'
 import { itemSvg } from './items-art'
-import { fmtTime, kph, ord } from './logic'
+import { fmtTime, kph, ord as ordinalEnglish } from './logic'
 import { MAPS, bakeMap, getMap } from './maps'
 import { CH, type InputMsg, type PickMsg, type Phase, pidOf } from './protocol'
 import { resolveKart } from './roster'
@@ -104,7 +114,7 @@ function cycleCup(): void {
 const kbDriver = computed(() => drivers.find((d) => d.id === 'kb') ?? null)
 function addKeyboardDriver(): void {
   if (drivers.some((d) => d.id === 'kb') || seated.value.length >= MAX_DRIVERS) return
-  drivers.push(makeDriver('kb', null, 'YOU (KEYS)', 'KEYS'))
+  drivers.push(makeDriver('kb', null, dootText('YOU (KEYS)'), 'KEYS'))
   reseat()
 }
 function cycleKbChar(dir: number): void {
@@ -448,7 +458,7 @@ function rebuildPanes(): void {
       w: r.w * 100,
       h: r.h * 100,
       place: k.rank,
-      lap: `LAP 1/${laps.value}`,
+      lap: `${dootText('LAP')} 1/${laps.value}`,
       speed: 0,
       item: '',
       drift: 0,
@@ -473,7 +483,7 @@ function updateHud(): void {
     if (!k) continue
     p.place = k.rank
     p.speed = kph(k.speed)
-    p.lap = k.finished ? 'DONE' : `LAP ${Math.min(k.lap, laps.value)}/${laps.value}`
+    p.lap = k.finished ? dootText('DONE') : `${dootText('LAP')} ${Math.min(k.lap, laps.value)}/${laps.value}`
     p.item = k.item ?? ''
     p.drift = k.drifting ? Math.min(1, k.driftCharge / 2.2) : 0
     p.driftMax = k.driftTier >= 2
@@ -616,7 +626,7 @@ const resultsRows = computed(() => {
     place: k.place,
     name: k.name,
     paint: `#${k.paint.toString(16).padStart(6, '0')}`,
-    time: k.finishTime ? fmtTime(k.finishTime) : 'DNF',
+    time: k.finishTime ? fmtTime(k.finishTime) : dootText('DNF'),
     points: pointsForPlace(k.place),
   }))
 })
@@ -739,11 +749,11 @@ function portraitRef(el: Element | null, charId: string): void {
 
     <!-- in-race chrome -->
     <div v-if="phase === 'race' || phase === 'count' || phase === 'finish'" class="topbar">
-      <span class="tt">JOIN</span><span class="rc">{{ code }}</span>
-      <span class="tt">{{ courseName }}</span>
-      <span class="tt">RACE {{ raceNum }}/{{ cupRaces }}</span>
+      <span class="tt">{{ dootText('JOIN') }}</span><span class="rc">{{ code }}</span>
+      <span class="tt">{{ dootText(courseName) }}</span>
+      <span class="tt">{{ dootText('RACE') }} {{ raceNum }}/{{ cupRaces }}</span>
       <span class="tt clock">{{ fmtTime(race?.raceTime ?? 0) }}</span>
-      <span v-if="viewerCount" class="tt">{{ viewerCount }} WATCHING</span>
+      <span v-if="viewerCount" class="tt">{{ viewerCount }} {{ dootText('WATCHING') }}</span>
     </div>
 
     <!-- split-screen HUD panes -->
@@ -755,13 +765,13 @@ function portraitRef(el: Element | null, charId: string): void {
         :style="{ left: p.left + '%', top: p.top + '%', width: p.w + '%', height: p.h + '%', borderColor: p.paint }"
       >
         <div class="strip" :style="{ background: p.paint }">
-          <span class="pnm">{{ p.name }}</span><span class="spd">{{ p.speed }} KPH</span>
+          <span class="pnm">{{ p.name }}</span><span class="spd">{{ p.speed }} {{ dootText('KPH') }}</span>
         </div>
         <div class="place">{{ p.place }}<small>{{ ord(p.place).replace(/^\d+/, '') }}</small></div>
         <div class="lap">{{ p.lap }}</div>
         <div class="itembox" :class="{ has: !!p.item }" v-html="itemSvg(p.item)" />
         <div class="driftbar"><i :class="{ max: p.driftMax }" :style="{ width: p.drift * 100 + '%' }" /></div>
-        <div v-if="p.wrong" class="wrong"><span>WRONG WAY</span></div>
+        <div v-if="p.wrong" class="wrong"><span>{{ dootText('WRONG WAY') }}</span></div>
       </div>
       <div v-if="showMini" class="mini"><canvas ref="miniRef" width="190" height="190" /></div>
       <!-- live standings ladder (full field, incl. the CPUs off-screen); hidden on
@@ -778,7 +788,7 @@ function portraitRef(el: Element | null, charId: string): void {
 
     <!-- countdown -->
     <div v-if="phase === 'count' || goFlash" class="count">
-      <div class="badge"><div class="num" :class="{ go: goFlash }">{{ goFlash ? 'GO' : countNum }}</div></div>
+      <div class="badge"><div class="num" :class="{ go: goFlash }">{{ goFlash ? dootText('GO') : countNum }}</div></div>
     </div>
 
     <!-- lobby -->
@@ -787,20 +797,20 @@ function portraitRef(el: Element | null, charId: string): void {
         <div class="stripeTop hazard" />
         <div class="idSide">
           <div>
-            <h1>PIT PARTY</h1>
-            <div class="tag">START YOUR ENGINES</div>
+            <h1>{{ dootText('PIT PARTY') }}</h1>
+            <div class="tag">{{ dootText('START YOUR ENGINES') }}</div>
           </div>
           <div class="joinRow">
             <div class="qr"><QrCode :value="joinUrl" :size="120" /></div>
             <div>
-              <div class="label">join code</div>
+              <div class="label">{{ dootText('join code') }}</div>
               <div class="bigcode">{{ code }}</div>
-              <div class="joinhint">Open <b>{{ joinUrl.replace(/^https?:\/\//, '') }}</b> on a phone, pick a driver + kart.</div>
-              <button class="copybtn" @click="copyLink">{{ copied ? 'COPIED' : 'COPY JOIN LINK' }}</button>
+              <div class="joinhint">{{ dootText('Open the link') }} <b>{{ joinUrl.replace(/^https?:\/\//, '') }}</b> {{ dootText('on a phone, pick a driver + kart.') }}</div>
+              <button class="copybtn" @click="copyLink">{{ copied ? dootText('COPIED') : dootText('COPY JOIN LINK') }}</button>
             </div>
           </div>
           <div>
-            <div class="label">course</div>
+            <div class="label">{{ dootText('course') }}</div>
             <div class="courseRow">
               <button
                 v-for="m in MAPS"
@@ -810,19 +820,19 @@ function portraitRef(el: Element | null, charId: string): void {
                 @click="selectCourse(m.id)"
               >
                 <span class="sw" :style="{ background: m.theme.swatch }" />
-                <span class="cn">{{ m.name }}</span>
-                <span class="cb">{{ m.blurb }}</span>
+                <span class="cn">{{ dootText(m.name) }}</span>
+                <span class="cb">{{ dootText(m.blurb) }}</span>
               </button>
             </div>
           </div>
           <div class="settings">
-            <button class="pillbtn" @click="cycleLaps">{{ laps }} LAPS</button>
-            <button class="pillbtn" @click="cycleCup">{{ cupRaces === 1 ? 'SINGLE RACE' : cupRaces + '-RACE CUP' }}</button>
-            <span class="pill">{{ viewerCount ? viewerCount + ' WATCHING' : 'WATCH AT /watch/' + code }}</span>
+            <button class="pillbtn" @click="cycleLaps">{{ laps }} {{ dootText('LAPS') }}</button>
+            <button class="pillbtn" @click="cycleCup">{{ cupRaces === 1 ? dootText('SINGLE RACE') : language === 'es-CO' ? 'COPA DE ' + cupRaces + ' CARRERAS' : cupRaces + '-RACE CUP' }}</button>
+            <span class="pill">{{ viewerCount ? viewerCount + ' ' + dootText('WATCHING') : dootText('WATCH AT /watch/') + code }}</span>
           </div>
         </div>
         <div class="gridSide">
-          <div class="label">grid :: {{ seated.length }} drivers + CPUs</div>
+          <div class="label">{{ dootText('grid ::') }} {{ seated.length }} {{ dootText('drivers + CPUs') }}</div>
           <div class="slotList">
             <div
               v-for="(d, i) in slots"
@@ -834,23 +844,23 @@ function portraitRef(el: Element | null, charId: string): void {
               <canvas v-if="d" :ref="(el) => portraitRef(el as Element, d.charId)" width="52" height="52" />
               <div v-else class="emptycv" />
               <div class="who">
-                <span class="nm">{{ d ? d.name : 'OPEN' }}</span>
-                <span class="ch">{{ d ? getCharacter(d.charId).name + ' · ' + getCart(d.cartId).name : 'cpu at the gun' }}</span>
+                <span class="nm">{{ d ? d.name : dootText('OPEN') }}</span>
+                <span class="ch">{{ d ? getCharacter(d.charId).name + ' · ' + dootText(getCart(d.cartId).name) : dootText('cpu at the gun') }}</span>
               </div>
               <span v-if="d" class="src">{{ d.source }}</span>
             </div>
           </div>
           <div class="ctaRow">
-            <button class="btn" :disabled="seated.length === 0" @click="toSelect">PICK & RACE</button>
-            <button class="btn ghostbtn" @click="addKeyboardDriver">{{ kbDriver ? 'PLAYING ON KEYS' : '+ PLAY ON KEYBOARD' }}</button>
+            <button class="btn" :disabled="seated.length === 0" @click="toSelect">{{ dootText('PICK \x26 RACE') }}</button>
+            <button class="btn ghostbtn" @click="addKeyboardDriver">{{ kbDriver ? dootText('PLAYING ON KEYS') : dootText('+ PLAY ON KEYBOARD') }}</button>
           </div>
           <div v-if="kbDriver" class="keysBar">
-            <span class="kbpick">YOUR RIDE: <b>{{ getCharacter(kbDriver.charId).name }}</b> in the <b>{{ getCart(kbDriver.cartId).name }}</b></span>
-            <span><b>&larr; &rarr;</b> driver</span>
-            <span><b>&uarr; &darr;</b> kart</span>
-            <span><b>WASD</b> drive</span>
-            <span><b>SHIFT</b> drift</span>
-            <span><b>E</b> item</span>
+            <span class="kbpick">{{ dootText('YOUR RIDE:') }} <b>{{ getCharacter(kbDriver.charId).name }}</b> {{ dootText('in the') }} <b>{{ dootText(getCart(kbDriver.cartId).name) }}</b></span>
+            <span><b>&larr; &rarr;</b> {{ dootText('driver') }}</span>
+            <span><b>&uarr; &darr;</b> {{ dootText('kart') }}</span>
+            <span><b>{{ dootText('WASD') }}</b> {{ dootText('drive') }}</span>
+            <span><b>{{ dootText('SHIFT') }}</b> {{ dootText('drift') }}</span>
+            <span><b>E</b> {{ dootText('item') }}</span>
           </div>
         </div>
       </div>
@@ -861,21 +871,21 @@ function portraitRef(el: Element | null, charId: string): void {
       <div class="frame selectFrame">
         <div class="stripeTop hazard" />
         <div class="selInner">
-          <h1>CHOOSE YOUR RIDE</h1>
-          <div class="tag">every phone picks a driver + a kart</div>
+          <h1>{{ dootText('CHOOSE YOUR RIDE') }}</h1>
+          <div class="tag">{{ dootText('every phone picks a driver + a kart') }}</div>
           <div class="selGrid">
             <div v-for="d in seated" :key="d.id" class="selCard" :class="{ ready: d.ready }">
               <canvas :ref="(el) => portraitRef(el as Element, d.charId)" width="64" height="64" />
               <div class="selWho">
                 <span class="nm">{{ d.name }}</span>
-                <span class="ch">{{ getCharacter(d.charId).name }} · {{ getCart(d.cartId).name }}</span>
+                <span class="ch">{{ getCharacter(d.charId).name }} · {{ dootText(getCart(d.cartId).name) }}</span>
               </div>
-              <span class="rdy">{{ d.ready ? 'READY' : 'PICKING...' }}</span>
+              <span class="rdy">{{ d.ready ? dootText('READY') : dootText('PICKING...') }}</span>
             </div>
           </div>
           <div class="ctaRow">
-            <button class="btn" @click="startRace">START RACE</button>
-            <button class="btn ghostbtn" @click="phase = 'lobby'">BACK</button>
+            <button class="btn" @click="startRace">{{ dootText('START RACE') }}</button>
+            <button class="btn ghostbtn" @click="phase = 'lobby'">{{ dootText('BACK') }}</button>
           </div>
         </div>
       </div>
@@ -886,10 +896,10 @@ function portraitRef(el: Element | null, charId: string): void {
       <div class="resFrame" :class="{ cup: cupRaces > 1 }">
         <div class="stripeTop hazard" />
         <div class="resInner">
-          <h2>{{ cupRaces > 1 ? 'RACE ' + raceNum + ' OF ' + cupRaces : 'RACE RESULT' }}</h2>
+          <h2>{{ cupRaces > 1 ? dootText('RACE') + ' ' + raceNum + ' ' + dootText('of') + ' ' + cupRaces : dootText('RACE RESULT') }}</h2>
           <div class="resCols">
             <div class="resCol">
-              <div class="colHd">finish</div>
+              <div class="colHd">{{ dootText('finish') }}</div>
               <div v-for="r in resultsRows" :key="r.name + r.place" class="resRow" :class="{ podium: r.place <= 3 }">
                 <span class="pl">{{ ord(r.place) }}</span>
                 <span class="chip" :style="{ background: r.paint }" />
@@ -899,7 +909,7 @@ function portraitRef(el: Element | null, charId: string): void {
               </div>
             </div>
             <div v-if="cupRaces > 1" class="resCol">
-              <div class="colHd">cup standings</div>
+              <div class="colHd">{{ dootText('cup standings') }}</div>
               <div v-for="(s, i) in cup" :key="s.id" class="cupRow" :class="{ lead: i === 0 }">
                 <span class="pl">{{ i + 1 }}</span>
                 <span class="chip" :style="{ background: '#' + s.paint.toString(16).padStart(6, '0') }" />
@@ -909,9 +919,9 @@ function portraitRef(el: Element | null, charId: string): void {
             </div>
           </div>
           <div class="ctaRow">
-            <button v-if="raceNum < cupRaces" class="btn" @click="nextRace">NEXT RACE: {{ nextCourseName }}</button>
-            <button v-else class="btn" @click="rematch">REMATCH</button>
-            <button class="btn ghostbtn" @click="backToLobby">LOBBY</button>
+            <button v-if="raceNum < cupRaces" class="btn" @click="nextRace">{{ dootText('NEXT RACE:') }} {{ dootText(nextCourseName) }}</button>
+            <button v-else class="btn" @click="rematch">{{ dootText('REMATCH') }}</button>
+            <button class="btn ghostbtn" @click="backToLobby">{{ dootText('LOBBY') }}</button>
           </div>
         </div>
       </div>

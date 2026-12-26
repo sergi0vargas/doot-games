@@ -1,4 +1,9 @@
 <script setup lang="ts">
+import { useDootText } from '@doot-games/ui/locale'
+
+/** Traducción de la interfaz. @author Sergio Vargas */
+const dootText = useDootText()
+
 /** Phone reveal for Split the Room: the most divisive scenario and its author. */
 import { computed } from 'vue'
 import type { SplitContent, SplitInput, SplitRevealSummary } from './block'
@@ -15,12 +20,12 @@ const top = computed(() => props.reveal?.results?.[0] ?? null)
 <template>
   <div class="split-reveal big">
     <div v-if="top" class="winner">
-      <div class="kicker">Most divisive</div>
+      <div class="kicker">{{ dootText('Most divisive') }}</div>
       <p class="wtext">&ldquo;{{ top.text }}&rdquo;</p>
-      <p class="wsplit">split the room {{ top.yes }}&ndash;{{ top.no }}</p>
-      <p class="wauthor">by {{ top.author }} &middot; {{ top.points }} pts</p>
+      <p class="wsplit">{{ dootText('split the room') }} {{ top.yes }}&ndash;{{ top.no }}</p>
+      <p class="wauthor">{{ dootText('by') }} {{ top.author }} &middot; {{ top.points }} {{ dootText('pts') }}</p>
     </div>
-    <p v-else class="muted">Results are up. Check the big screen!</p>
+    <p v-else class="muted">{{ dootText('Results are up. Check the big screen!') }}</p>
   </div>
 </template>
 

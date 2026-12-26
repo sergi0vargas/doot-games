@@ -1,4 +1,9 @@
 <script setup lang="ts">
+import { useDootText } from '@doot-games/ui/locale'
+
+/** Traducción de la interfaz. @author Sergio Vargas */
+const dootText = useDootText()
+
 /**
  * Phone reveal for a gameshow question. Tells the player whether they were right
  * (and how many points), and - the gameshow moment - if THEY were the fastest
@@ -37,23 +42,23 @@ onMounted(() => {
   <div class="buzzer-reveal big">
     <template v-if="iBuzzedFirst">
       <div class="bell"><Icon name="bell" :size="48" /></div>
-      <h2>You buzzed in first!</h2>
-      <p>Fastest correct answer in the room. Take a bow.</p>
+      <h2>{{ dootText('You buzzed in first!') }}</h2>
+      <p>{{ dootText('Fastest correct answer in the room. Take a bow.') }}</p>
     </template>
     <template v-else-if="correct">
       <div class="badge ok" aria-hidden="true">&#10003;</div>
-      <h2>Correct!</h2>
-      <p>Nice. Check the big screen for the standings.</p>
+      <h2>{{ dootText('Correct!') }}</h2>
+      <p>{{ dootText('Nice. Check the big screen for the standings.') }}</p>
     </template>
     <template v-else-if="answered">
       <div class="badge no" aria-hidden="true">&#10007;</div>
-      <h2>Not quite</h2>
-      <p>The answer was <b>{{ answerLabel }}</b><template v-if="answerSublabel"> ({{ answerSublabel }})</template>.</p>
+      <h2>{{ dootText('Not quite') }}</h2>
+      <p>{{ dootText('The answer was') }} <b>{{ answerLabel }}</b><template v-if="answerSublabel"> ({{ answerSublabel }})</template>.</p>
     </template>
     <template v-else>
       <div class="badge no" aria-hidden="true">&#8211;</div>
-      <h2>Time!</h2>
-      <p>The answer was <b>{{ answerLabel }}</b><template v-if="answerSublabel"> ({{ answerSublabel }})</template>.</p>
+      <h2>{{ dootText('Time!') }}</h2>
+      <p>{{ dootText('The answer was') }} <b>{{ answerLabel }}</b><template v-if="answerSublabel"> ({{ answerSublabel }})</template>.</p>
     </template>
   </div>
 </template>

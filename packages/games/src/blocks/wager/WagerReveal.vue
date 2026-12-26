@@ -1,4 +1,9 @@
 <script setup lang="ts">
+import { useDootText } from '@doot-games/ui/locale'
+
+/** Traducción de la interfaz. @author Sergio Vargas */
+const dootText = useDootText()
+
 /** Phone reveal for a Wager round: did your bet pay off? Shows the swing and the
  *  correct answer, computed from the player's own bet + choice. */
 import { computed } from 'vue'
@@ -22,17 +27,17 @@ const answerLabel = computed(() => props.reveal?.correctLabel ?? '')
     <template v-if="correct">
       <div class="badge ok" aria-hidden="true">&#10003;</div>
       <h2>+{{ bet }}</h2>
-      <p>Your bet paid off. Check the big screen for the standings.</p>
+      <p>{{ dootText('Your bet paid off. Check the big screen for the standings.') }}</p>
     </template>
     <template v-else-if="answered">
       <div class="badge no" aria-hidden="true">&#10007;</div>
       <h2>&#8722;{{ bet }}</h2>
-      <p>The answer was <b>{{ answerLabel }}</b>. Win it back next round.</p>
+      <p>{{ dootText('The answer was') }} <b>{{ answerLabel }}</b>. {{ dootText('Win it back next round.') }}</p>
     </template>
     <template v-else>
       <div class="badge no" aria-hidden="true">&#8211;</div>
-      <h2>No bet</h2>
-      <p>The answer was <b>{{ answerLabel }}</b>.</p>
+      <h2>{{ dootText('No bet') }}</h2>
+      <p>{{ dootText('The answer was') }} <b>{{ answerLabel }}</b>.</p>
     </template>
   </div>
 </template>

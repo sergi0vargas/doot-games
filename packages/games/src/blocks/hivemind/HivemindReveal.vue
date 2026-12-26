@@ -1,4 +1,9 @@
 <script setup lang="ts">
+import { useDootText } from '@doot-games/ui/locale'
+
+/** Traducción de la interfaz. @author Sergio Vargas */
+const dootText = useDootText()
+
 /**
  * Phone reveal for a Hivemind round: tells the player on THEIR screen how well
  * they read the room, instead of only pointing at the big screen.
@@ -32,19 +37,19 @@ const withHive = computed(() => answered.value && hiveKey(top.value) === myKey.v
   <div class="hive-reveal big" aria-live="polite">
     <template v-if="!answered">
       <div class="badge no" aria-hidden="true">&#8211;</div>
-      <h2>No answer</h2>
-      <p>The hive said <b>{{ top }}</b>.</p>
+      <h2>{{ dootText('No answer') }}</h2>
+      <p>{{ dootText('The hive said') }} <b>{{ top }}</b>.</p>
     </template>
     <template v-else-if="matchedOthers > 0">
       <div class="badge ok" aria-hidden="true">&#10003;</div>
-      <h2>{{ matchedOthers }} matched you</h2>
-      <p v-if="withHive">You <b>are</b> the hive mind.</p>
-      <p v-else>The hive said <b>{{ top }}</b>.</p>
+      <h2>{{ matchedOthers }} {{ dootText('matched you') }}</h2>
+      <p v-if="withHive">{{ dootText('You') }} <b>{{ dootText('are') }}</b> {{ dootText('the hive mind.') }}</p>
+      <p v-else>{{ dootText('The hive said') }} <b>{{ top }}</b>.</p>
     </template>
     <template v-else>
       <div class="badge no" aria-hidden="true"><Icon name="cpu" :size="32" /></div>
-      <h2>Lone wolf</h2>
-      <p>Nobody else said that. The hive said <b>{{ top }}</b>.</p>
+      <h2>{{ dootText('Lone wolf') }}</h2>
+      <p>{{ dootText('Nobody else said that. The hive said') }} <b>{{ top }}</b>.</p>
     </template>
   </div>
 </template>

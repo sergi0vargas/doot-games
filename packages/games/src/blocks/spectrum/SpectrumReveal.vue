@@ -1,4 +1,9 @@
 <script setup lang="ts">
+import { useDootText } from '@doot-games/ui/locale'
+
+/** Traducción de la interfaz. @author Sergio Vargas */
+const dootText = useDootText()
+
 /** Phone reveal for a Spectrum round: the dial with everyone's marks + the
  *  consensus line, the player's own mark highlighted, and their score (recomputed
  *  with the same consensus curve the host scored with). */
@@ -24,7 +29,7 @@ const score = computed(() => {
 
 <template>
   <div class="spectrum-reveal big" aria-live="polite">
-    <h2>You scored {{ score }}</h2>
+    <h2>{{ dootText('You scored') }} {{ score }}</h2>
     <div class="dial-wrap">
       <SpectrumDial
         :left-label="content.leftLabel"
@@ -35,7 +40,7 @@ const score = computed(() => {
         :mine="mine"
       />
     </div>
-    <p class="foot">The line is the room's consensus; your mark is highlighted.</p>
+    <p class="foot">{{ dootText('The line is the room\'s consensus; your mark is highlighted.') }}</p>
   </div>
 </template>
 

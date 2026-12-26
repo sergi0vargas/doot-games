@@ -1,4 +1,9 @@
 <script setup lang="ts">
+import { useDootText } from '@doot-games/ui/locale'
+
+/** Traducción de la interfaz. @author Sergio Vargas */
+const dootText = useDootText()
+
 /**
  * Detail page for a built-in game type (a "Game From Doot" flagship, or a building-
  * block type). Mirrors the saved-game page at /g/[id], but for catalog entries: a
@@ -13,18 +18,22 @@ import { computed } from 'vue'
 
 const route = useRoute()
 const id = computed(() => String(route.params.id))
-const game = computed(() => gameCatalog.find((g) => g.id === id.value) ?? null)
+const game = computed(() => {
+  const entry = gameCatalog.find((g) => g.id === id.value)
+  return entry ? { ...entry, name: dootText(entry.name), description: dootText(entry.description) } : null
+})
 if (!game.value) {
   throw createError({ statusCode: 404, statusMessage: 'Game not found' })
 }
 // Pool-driven games can be remixed with a creator's own content deck.
 const canRemix = computed(() => !!getPlugin(id.value)?.contentPool)
 
+const original = gameCatalog.find((g) => g.id === id.value)
 useDootSeo({
-  title: `${game.value?.name} on Doot`,
-  shareTitle: game.value?.name,
+  title: `${original?.name} on Doot`,
+  shareTitle: original?.name,
   description:
-    game.value?.description ||
+    original?.description ||
     `Play ${game.value?.name} on Doot. Host it on a big screen, everyone joins from their phone.`,
   image: gameOgImage(null, game.value?.id),
   type: 'article',
@@ -38,18 +47,17 @@ useDootSeo({
         <div class="detail-cover">
           <GameCover :title="game.name" :type="game.id" ratio="16 / 9" />
         </div>
-        <span class="kicker">{{ game.flagship ? 'Game From Doot' : 'Building block' }}</span>
+        <span class="kicker">{{ game.flagship ? dootText('Game From Doot') : dootText('Building block') }}</span>
         <h1 class="detail-title">{{ game.name }}</h1>
         <p v-if="game.description" class="detail-desc">{{ game.description }}</p>
         <p class="detail-note">
-          Host it on a big screen and players join from their phones with the room code that appears.
-          Open it in the editor to remix the rounds and save your own version.
+          {{ dootText('Host it on a big screen and players join from their phones with the room code that appears. Open it in the editor to remix the rounds and save your own version.') }}
         </p>
         <div class="detail-actions">
-          <NuxtLink :to="`/host/${game.id}`" class="btn btn-primary btn-lg">Host now</NuxtLink>
+          <NuxtLink :to="`/host/${game.id}`" class="btn btn-primary btn-lg">{{ dootText('Host now') }}</NuxtLink>
           <RemixWithDeck v-if="canRemix" :plugin-id="game.id" :game-name="game.name" />
-          <NuxtLink :to="`/editor/${game.id}`" class="btn btn-ghost btn-lg">Customize &amp; remix</NuxtLink>
-          <NuxtLink to="/explore" class="btn btn-ghost btn-lg">Back to games</NuxtLink>
+          <NuxtLink :to="`/editor/${game.id}`" class="btn btn-ghost btn-lg">{{ dootText('Customize \x26 remix') }}</NuxtLink>
+          <NuxtLink to="/explore" class="btn btn-ghost btn-lg">{{ dootText('Back to games') }}</NuxtLink>
         </div>
       </article>
     </div>

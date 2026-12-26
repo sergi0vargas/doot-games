@@ -1,4 +1,9 @@
 <script setup lang="ts">
+import { useDootText } from '../../locale'
+
+/** Traducción de la interfaz. @author Sergio Vargas */
+const dootText = useDootText()
+
 /**
  * Live relay connection status: a pulsing dot, a text state, and an optional
  * round-trip ping. Pure reflection of state the consumer passes (no emits). The
@@ -17,9 +22,9 @@ const props = withDefaults(
 
 const text = computed(() => {
   if (props.label) return props.label
-  if (props.status === 'connected') return 'Connected'
-  if (props.status === 'disconnected') return 'Reconnecting'
-  return 'Connecting'
+  if (props.status === 'connected') return dootText('Connected')
+  if (props.status === 'disconnected') return dootText('Reconnecting')
+  return dootText('Connecting')
 })
 </script>
 
@@ -29,7 +34,7 @@ const text = computed(() => {
     <!-- Only the status text is a live region; the ping changes constantly and
          would otherwise re-announce the whole chip every tick. -->
     <span role="status" aria-live="polite">{{ text }}</span>
-    <span v-if="pingMs != null" class="ping" aria-hidden="true">{{ pingMs }}ms</span>
+    <span v-if="pingMs != null" class="ping" aria-hidden="true">{{ pingMs }}{{ dootText('ms') }}</span>
   </div>
 </template>
 

@@ -1,4 +1,9 @@
 <script setup lang="ts">
+import { useDootText } from '@doot-games/ui/locale'
+
+/** Traducción de la interfaz. @author Sergio Vargas */
+const dootText = useDootText()
+
 /**
  * The "unspool" results for Story Chain: every thread laid out line by line, in the
  * order it travelled the room, attributed to who wrote each line. Reads the chain
@@ -19,17 +24,23 @@ const threads = computed(() => recap.value.threads.filter((t) => t.some((s) => s
 // `me` is the reader's player id. Fall back to the name so a recap published before
 // steps carried an id (a room still on the relay from an older build) still lights up.
 const isMe = (s: { id?: string; name: string }) => !!props.me && (s.id === props.me || s.name === props.me)
-const headline = computed(() => props.results?.headline ?? 'The stories are in')
+/** Traduce el resultado que recibe el celular y conserva el conteo de la sala. */
+const headline = computed(() => {
+  const text = props.results?.headline ?? 'The stories are in'
+  const count = /^(\d+) stor(?:y|ies) told$/.exec(text)?.[1]
+  if (!count) return dootText(text)
+  return count + ' ' + dootText(count === '1' ? 'story told' : 'stories told')
+})
 </script>
 
 <template>
   <div class="unspool" :class="{ compact }">
     <h2 class="headline">{{ headline }}</h2>
-    <p v-if="!threads.length" class="empty">No stories were finished this round.</p>
+    <p v-if="!threads.length" class="empty">{{ dootText('No stories were finished this round.') }}</p>
 
     <ol class="threads">
       <li v-for="(thread, ti) in threads" :key="ti" class="story">
-        <div class="story-head">Story {{ ti + 1 }}</div>
+        <div class="story-head">{{ dootText('Story') }} {{ ti + 1 }}</div>
         <ol class="lines">
           <li v-for="(s, si) in thread" :key="si" class="line" :class="{ self: isMe(s) }">
             <span class="who">{{ s.name }}</span>

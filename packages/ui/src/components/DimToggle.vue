@@ -3,13 +3,16 @@
  * Cycles the phone surface through brightness levels. Sits in the phone's top
  * bar; the dimming itself is an overlay owned by PhoneShell.
  */
+import { useDootText } from '../locale'
 import { computed } from 'vue'
 import { DIM_LEVELS, dimLabel, nextDim } from '../dim'
 
 const props = defineProps<{ modelValue: number }>()
 const emit = defineEmits<{ 'update:modelValue': [value: number] }>()
 
-const label = computed(() => dimLabel(props.modelValue))
+/** Etiqueta de brillo en el idioma del jugador. @author Sergio Vargas */
+const dootText = useDootText()
+const label = computed(() => dootText(dimLabel(props.modelValue)))
 const step = computed(() => DIM_LEVELS.indexOf(props.modelValue as never) + 1)
 </script>
 
@@ -17,8 +20,8 @@ const step = computed(() => DIM_LEVELS.indexOf(props.modelValue as never) + 1)
   <button
     type="button"
     class="dim-toggle"
-    :aria-label="`Screen brightness: ${label}. Tap to dim.`"
-    :title="`Brightness: ${label}`"
+    :aria-label="`${dootText('Brightness')}: ${label}. ${dootText('Tap to dim.')}`"
+    :title="`${dootText('Brightness')}: ${label}`"
     @click="emit('update:modelValue', nextDim(props.modelValue))"
   >
     <!-- Colour is never the only signal: the pip count says the level too. -->

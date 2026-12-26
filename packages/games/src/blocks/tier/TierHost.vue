@@ -1,4 +1,9 @@
 <script setup lang="ts">
+import { useDootText } from '@doot-games/ui/locale'
+
+/** Traducción de la interfaz. @author Sergio Vargas */
+const dootText = useDootText()
+
 /**
  * Big screen for the SOLO Tier List block. It owns the whole round: the host parks the
  * engine on this one round (held open), and this view drives an item-by-item vote — the
@@ -11,6 +16,7 @@
  * placements), so the normal aggregate scores it; `/x/tiershow` only syncs which item is
  * open. The board is per-ITEM, so the host is the same size for 8 players or 100.
  */
+import { useBlockClock } from '../../runtime/countdown'
 import type { RelayValue, RoundState } from '@doot-games/engine'
 import { injectDootRoom } from '@doot-games/engine/vue'
 import { Avatar, ConfettiBurst, DButton, Icon } from '@doot-games/ui'
@@ -37,6 +43,7 @@ const itemIndex = ref(0)
 const phase = ref<'voting' | 'reveal'>('voting')
 const revealedUpTo = ref(-1)
 const deadline = ref<number | null>(null)
+useBlockClock(() => deadline.value)
 const paused = ref(false)
 const pauseRemaining = ref(0)
 const nowMs = ref(Date.now())
@@ -251,10 +258,10 @@ onUnmounted(() => {
   <div class="tl-host">
     <ConfettiBurst v-if="confetti" class="tl-confetti" />
     <header class="tl-head">
-      <h1 class="tl-title">{{ content.prompt || 'Tier List' }}</h1>
+      <h1 class="tl-title">{{ content.prompt || dootText('Tier List') }}</h1>
       <div class="tl-meta">
-        <span class="tl-tag">ITEM {{ itemIndex + 1 }} / {{ itemCount }}</span>
-        <span class="tl-tag" :class="{ live: phase === 'voting' }">{{ phase === 'voting' ? 'VOTING' : 'REVEAL' }}</span>
+        <span class="tl-tag">{{ dootText('ITEM') }} {{ itemIndex + 1 }} / {{ itemCount }}</span>
+        <span class="tl-tag" :class="{ live: phase === 'voting' }">{{ phase === 'voting' ? dootText('VOTING') : dootText('REVEAL') }}</span>
       </div>
     </header>
 
@@ -282,32 +289,32 @@ onUnmounted(() => {
       <!-- NOW RANKING + leaderboard + controls -->
       <aside class="tl-side">
         <div class="tl-now panel">
-          <div class="kicker">{{ phase === 'voting' ? 'Where does it go?' : 'It landed' }}</div>
+          <div class="kicker">{{ phase === 'voting' ? dootText('Where does it go?') : dootText('It landed') }}</div>
           <template v-if="currentItem">
             <img v-if="currentItem.image" :src="currentItem.image" alt="" class="tl-now-img" />
             <h2 class="tl-now-name" :class="{ big: !currentItem.image }">{{ currentItem.label }}</h2>
             <div v-if="phase === 'reveal' && currentResult && currentResult.tier >= 0" class="tl-landed" :style="{ '--tc': colorOf(currentResult.tier), '--tt': inkOf(currentResult.tier) }">
-              {{ tiers[currentResult.tier]?.label }} <span class="tl-landed-agree">· {{ Math.round(currentResult.agreement * 100) }}% agree</span>
+              {{ tiers[currentResult.tier]?.label }} <span class="tl-landed-agree">· {{ Math.round(currentResult.agreement * 100) }}{{ dootText('% agree') }}</span>
             </div>
             <template v-else>
-              <p class="tl-locked mono"><b>{{ lockCount.locked }}</b> / {{ lockCount.total }} locked in</p>
+              <p class="tl-locked mono"><b>{{ lockCount.locked }}</b> / {{ lockCount.total }} {{ dootText('locked in') }}</p>
               <!-- Small rooms get playful dots; big rooms get a bar (no per-player blowout). -->
               <div v-if="lockCount.total <= 16" class="tl-dots" aria-hidden="true">
                 <span v-for="n in lockCount.total" :key="n" class="tl-dot" :class="{ on: n <= lockCount.locked }" />
               </div>
               <div v-else class="tl-bar" aria-hidden="true"><span class="tl-bar-fill" :style="{ width: `${lockCount.total ? (lockCount.locked / lockCount.total) * 100 : 0}%` }" /></div>
-              <p v-if="remaining != null" class="tl-timer mono" :class="{ paused }">{{ paused ? 'paused' : remaining + 's' }}</p>
+              <p v-if="remaining != null" class="tl-timer mono" :class="{ paused }">{{ paused ? dootText('paused') : remaining + 's' }}</p>
               <!-- "Show the board forming live": where the item is heading as votes land.
                    Off keeps the room's lean hidden until the reveal. -->
               <p v-if="content.liveConsensus !== false && lockCount.locked > 0 && currentResult && currentResult.tier >= 0" class="tl-leaning">
-                Leaning <span class="tl-leaning-chip" :style="{ '--tc': colorOf(currentResult.tier), '--tt': inkOf(currentResult.tier) }">{{ tiers[currentResult.tier]?.label }}</span>
+                {{ dootText('Leaning') }} <span class="tl-leaning-chip" :style="{ '--tc': colorOf(currentResult.tier), '--tt': inkOf(currentResult.tier) }">{{ tiers[currentResult.tier]?.label }}</span>
               </p>
             </template>
           </template>
         </div>
 
         <div class="tl-top panel">
-          <div class="kicker">Top of the room</div>
+          <div class="kicker">{{ dootText('Top of the room') }}</div>
           <ol class="tl-lb">
             <li v-for="(r, i) in leaderboard.slice(0, 5)" :key="r.id" class="tl-lb-row">
               <span class="tl-lb-rank mono">{{ i + 1 }}</span>
@@ -315,17 +322,17 @@ onUnmounted(() => {
               <span class="tl-lb-name">{{ r.name }}</span>
               <span class="tl-lb-score mono">{{ r.score }}</span>
             </li>
-            <li v-if="!leaderboard.some((r) => r.score > 0)" class="tl-lb-empty">No scores yet.</li>
+            <li v-if="!leaderboard.some((r) => r.score > 0)" class="tl-lb-empty">{{ dootText('No scores yet.') }}</li>
           </ol>
         </div>
 
         <!-- The block's controls drive the items; once the round is revealed (board
              done) the standard Next round / Final results control takes over. -->
         <div v-if="state !== 'reveal'" class="tl-controls">
-          <DButton v-if="phase === 'voting'" variant="primary" size="lg" @click="revealItem">Reveal</DButton>
-          <DButton v-else variant="primary" size="lg" @click="nextItem">{{ itemIndex + 1 >= itemCount ? 'Wrap up the board →' : 'Next item →' }}</DButton>
+          <DButton v-if="phase === 'voting'" variant="primary" size="lg" @click="revealItem">{{ dootText('Reveal') }}</DButton>
+          <DButton v-else variant="primary" size="lg" @click="nextItem">{{ itemIndex + 1 >= itemCount ? dootText('Wrap up the board →') : dootText('Next item →') }}</DButton>
           <button v-if="phase === 'voting' && isTimed" type="button" class="tl-pause" :aria-pressed="paused" @click="pauseToggle">
-            <Icon :name="paused ? 'mc' : 'mute'" :size="16" /> {{ paused ? 'Resume' : 'Pause' }}
+            <Icon :name="paused ? 'mc' : 'mute'" :size="16" /> {{ paused ? dootText('Resume') : dootText('Pause') }}
           </button>
         </div>
       </aside>

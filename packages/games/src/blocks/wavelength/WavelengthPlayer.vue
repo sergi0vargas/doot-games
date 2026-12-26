@@ -1,4 +1,9 @@
 <script setup lang="ts">
+import { useDootText } from '@doot-games/ui/locale'
+
+/** Traducción de la interfaz. @author Sergio Vargas */
+const dootText = useDootText()
+
 /**
  * Phone view for Wavelength. The `content` is this player's per-player view: on a clue
  * round everyone gets one (the clue-giver sees the secret target + writes a clue, the
@@ -32,11 +37,11 @@ function onGuess(value: number) {
     <!-- CLUE round, the clue-giver: see the secret target, write a clue. -->
     <template v-if="isClue && isGiver">
       <div class="card">
-        <span class="badge">You're the clue-giver</span>
-        <p class="lead">Only you can see the target. Write a clue that lands the room on it.</p>
+        <span class="badge">{{ dootText('You\'re the clue-giver') }}</span>
+        <p class="lead">{{ dootText('Only you can see the target. Write a clue that lands the room on it.') }}</p>
       </div>
       <SpectrumDial :left-label="left" :right-label="right" :mean="target" :marks="[]" readonly />
-      <label class="lbl" for="wl-clue">Your clue</label>
+      <label class="lbl" for="wl-clue">{{ dootText('Your clue') }}</label>
       <input
         id="wl-clue"
         class="clue-input"
@@ -45,22 +50,22 @@ function onGuess(value: number) {
         :disabled="disabled"
         maxlength="60"
         autocomplete="off"
-        placeholder="a word or phrase"
+        :placeholder="dootText('a word or phrase')"
         @input="onClue"
       />
     </template>
 
     <!-- CLUE round, everyone else: wait. -->
     <div v-else-if="isClue" class="card wait">
-      <span class="badge">Hang tight</span>
-      <p class="lead">The clue-giver is looking at a secret target and writing a clue. You'll guess next.</p>
+      <span class="badge">{{ dootText('Hang tight') }}</span>
+      <p class="lead">{{ dootText('The clue-giver is looking at a secret target and writing a clue. You\'ll guess next.') }}</p>
     </div>
 
     <!-- GUESS round, the clue-giver: watch. -->
     <template v-else-if="isGiver">
       <div class="card">
-        <span class="badge">Your clue is out</span>
-        <p class="lead">You said <strong>"{{ clue }}"</strong>. Watch where the room lands.</p>
+        <span class="badge">{{ dootText('Your clue is out') }}</span>
+        <p class="lead">{{ dootText('You said') }} <strong>"{{ clue }}"</strong>. {{ dootText('Watch where the room lands.') }}</p>
       </div>
       <SpectrumDial :left-label="left" :right-label="right" :mean="target" :marks="[]" readonly />
     </template>
@@ -68,8 +73,8 @@ function onGuess(value: number) {
     <!-- GUESS round, a guesser: read the clue, place the dial. -->
     <template v-else>
       <div class="card pass">
-        <span class="badge">The clue</span>
-        <p class="clue-text">{{ clue || '(no clue)' }}</p>
+        <span class="badge">{{ dootText('The clue') }}</span>
+        <p class="clue-text">{{ clue || dootText('(no clue)') }}</p>
       </div>
       <SpectrumDial
         :left-label="left"

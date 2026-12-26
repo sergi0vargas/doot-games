@@ -8,7 +8,7 @@ defineProps<{ kicker: string; title: string }>()
   <main>
     <div class="wrap auth-wrap">
       <div class="panel auth-card">
-        <span class="kicker">{{ kicker }}</span>
+        <span class="kicker">{{ $text(kicker) }}</span>
         <h1>{{ title }}</h1>
         <slot />
       </div>

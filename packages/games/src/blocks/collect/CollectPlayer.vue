@@ -1,4 +1,9 @@
 <script setup lang="ts">
+import { useDootText } from '@doot-games/ui/locale'
+
+/** Traducción de la interfaz. @author Sergio Vargas */
+const dootText = useDootText()
+
 /** Phone input for Collect: pick a photo (downscaled on-device before it rides the
  *  relay) or type a short line. Controlled via v-model. */
 import { compressPhoto } from '@doot-games/ui'
@@ -19,7 +24,7 @@ async function onPick(e: Event) {
   try {
     emit('update:modelValue', { media: await compressPhoto(file) })
   } catch {
-    error.value = 'Could not read that image. Try another.'
+    error.value = dootText('Could not read that image. Try another.')
   } finally {
     busy.value = false
   }
@@ -37,7 +42,7 @@ function onText(e: Event) {
       :value="modelValue.text ?? ''"
       :disabled="disabled"
       rows="3"
-      placeholder="Type your answer…"
+      :placeholder="dootText('Type your answer…')"
       @input="onText"
     />
     <template v-else>
@@ -45,15 +50,15 @@ function onText(e: Event) {
            already have). It used to carry `capture`, which on a phone goes straight to
            the camera with no way to reach saved photos; the camera is its own button. -->
       <label class="collect-pick" :class="{ done: !!modelValue.media }">
-        <img v-if="modelValue.media" :src="modelValue.media" alt="Your photo" class="collect-preview" />
-        <span v-else class="collect-cta">{{ busy ? 'Preparing…' : '+ Tap to choose a photo' }}</span>
+        <img v-if="modelValue.media" :src="modelValue.media" :alt="dootText('Your photo')" class="collect-preview" />
+        <span v-else class="collect-cta">{{ busy ? dootText('Preparing…') : dootText('+ Tap to choose a photo') }}</span>
         <input type="file" accept="image/*" class="visually-hidden" :disabled="disabled || busy" @change="onPick" />
       </label>
       <label class="collect-camera btn btn-ghost btn-block" :class="{ off: disabled || busy }">
-        Take a photo
+        {{ dootText('Take a photo') }}
         <input type="file" accept="image/*" capture="environment" class="visually-hidden" :disabled="disabled || busy" @change="onPick" />
       </label>
-      <p v-if="modelValue.media" class="collect-hint">Tap the photo to swap it.</p>
+      <p v-if="modelValue.media" class="collect-hint">{{ dootText('Tap the photo to swap it.') }}</p>
       <p v-if="error" class="collect-err">{{ error }}</p>
     </template>
   </div>

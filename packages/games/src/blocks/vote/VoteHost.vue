@@ -1,4 +1,9 @@
 <script setup lang="ts">
+import { useDootText } from '@doot-games/ui/locale'
+
+/** Traducción de la interfaz. @author Sergio Vargas */
+const dootText = useDootText()
+
 /**
  * Big-screen vote view: live tally bars while voting is open (authors withheld),
  * then the author reveal + a crowned winner at reveal. Author names come from the
@@ -127,11 +132,11 @@ onUnmounted(() => cancelSpeech())
   <div class="vote-host">
     <div v-if="canPerform" class="perform-bar">
       <button type="button" class="perform-btn" :class="{ on: performing }" @click="performing ? stopPerform() : perform()">
-        <span v-if="!performing">&#9654; Perform the bars</span>
-        <span v-else>&#9632; Stop</span>
+        <span v-if="!performing">{{ dootText('▶ Perform the bars') }}</span>
+        <span v-else>{{ dootText('■ Stop') }}</span>
       </button>
       <span v-if="performing" class="beat" aria-hidden="true"><i /><i /><i /><i /></span>
-      <span class="perform-hint"><Icon v-if="performing" name="mic" :size="15" />{{ performing ? ' On the mic now…' : 'Let the robots rap each verse, then vote.' }}</span>
+      <span class="perform-hint"><Icon v-if="performing" name="mic" :size="15" />{{ performing ? dootText('On the mic now…') : dootText('Let the robots rap each verse, then vote.') }}</span>
     </div>
     <!-- The animated robot performing the current verse. -->
     <div v-if="canPerform && performing" class="stage">
@@ -139,20 +144,20 @@ onUnmounted(() => cancelSpeech())
       <p class="verse" aria-live="polite">{{ currentText }}</p>
     </div>
     <p v-if="rows.length < 2" class="degenerate">
-      Not enough answers to vote on this round. Skip ahead.
+      {{ dootText('Not enough answers to vote on this round. Skip ahead.') }}
     </p>
     <template v-else>
       <div v-if="!revealed" class="peek-bar">
-        <span class="votes-in">{{ votesIn }} vote{{ votesIn === 1 ? '' : 's' }} in</span>
+        <span class="votes-in">{{ votesIn }} {{ dootText(votesIn === 1 ? 'vote in' : 'votes in') }}</span>
         <button type="button" class="peek" :aria-pressed="showLive" @click="showLive = !showLive">
-          {{ showLive ? 'Hide votes' : 'Peek at votes' }}
+          {{ showLive ? dootText('Hide votes') : dootText('Peek at votes') }}
         </button>
       </div>
       <ul class="rows" :class="{ dense }">
         <li v-for="r in rows" :key="r.id" class="row" :class="{ winner: r.winner, performing: r.id === currentId }">
           <span v-if="showDistribution" class="fill" :style="{ width: `${(r.votes / total) * 100}%` }" aria-hidden="true" />
           <span class="text">
-            <span v-if="r.winner" class="crown"><Icon name="crown" :size="18" /><span class="sr-only">{{ tied ? 'Tied for the win:' : 'Winner:' }}</span></span>{{ r.text }}
+            <span v-if="r.winner" class="crown"><Icon name="crown" :size="18" /><span class="sr-only">{{ tied ? dootText('Tied for the win:') : dootText('Winner:') }}</span></span>{{ r.text }}
           </span>
           <span class="meta">
             <span v-if="revealed && r.author" class="author">{{ r.author }}</span>

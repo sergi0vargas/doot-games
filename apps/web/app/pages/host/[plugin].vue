@@ -1,4 +1,9 @@
 <script setup lang="ts">
+import { useDootText } from '@doot-games/ui/locale'
+
+/** Traducción de la interfaz. @author Sergio Vargas */
+const dootText = useDootText()
+
 const route = useRoute()
 const pluginId = computed(() => String(route.params.plugin))
 </script>
@@ -8,7 +13,7 @@ const pluginId = computed(() => String(route.params.plugin))
   <ClientOnly>
     <HostRoom :plugin-id="pluginId" />
     <template #fallback>
-      <div class="boot">Setting up the room…</div>
+      <div class="boot">{{ dootText('Setting up the room…') }}</div>
     </template>
   </ClientOnly>
 </template>

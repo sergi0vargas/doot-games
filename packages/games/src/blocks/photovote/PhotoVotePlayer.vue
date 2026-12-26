@@ -1,4 +1,9 @@
 <script setup lang="ts">
+import { formatMessage, useDootText } from '@doot-games/ui/locale'
+
+/** Traducción de la interfaz. @author Sergio Vargas */
+const dootText = useDootText()
+
 /**
  * Phone photo vote: tap the best photo. The player's OWN photo is hidden (you can't
  * vote for yourself), found by matching their submission from the collect round (the
@@ -37,11 +42,11 @@ function pick(id: string) {
 
 <template>
   <div class="pv-player">
-    <p class="lead" aria-live="polite">Tap the best photo</p>
+    <p class="lead" aria-live="polite">{{ dootText('Tap the best photo') }}</p>
     <p v-if="!visible.length" class="empty">
-      {{ content.options.length ? 'No other photos to vote on.' : 'Waiting for photos...' }}
+      {{ content.options.length ? dootText('No other photos to vote on.') : dootText('Waiting for photos...') }}
     </p>
-    <div v-else class="grid" role="radiogroup" aria-label="Photos to vote on">
+    <div v-else class="grid" role="radiogroup" :aria-label="dootText('Photos to vote on')">
       <button
         v-for="(o, i) in visible"
         :key="o.id"
@@ -50,11 +55,11 @@ function pick(id: string) {
         :class="{ on: modelValue.choice === o.id }"
         role="radio"
         :aria-checked="modelValue.choice === o.id"
-        :aria-label="`Vote for photo ${i + 1}`"
+        :aria-label="formatMessage(dootText('Vote for photo {number}'), { number: i + 1 })"
         :disabled="disabled"
         @click="pick(o.id)"
       >
-        <img :src="o.media" :alt="`Photo ${i + 1}`" class="photo" />
+        <img :src="o.media" :alt="`${dootText('Photo')} ${i + 1}`" class="photo" />
       </button>
     </div>
   </div>

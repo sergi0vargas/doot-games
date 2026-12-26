@@ -1,4 +1,9 @@
 <script setup lang="ts">
+import { useDootText } from '@doot-games/ui/locale'
+
+/** Traducción de la interfaz. @author Sergio Vargas */
+const dootText = useDootText()
+
 /** The signed-in user's saved (bookmarked) games - C12. Mirrors the "Your games"
  *  list, but driven by /api/me/bookmarks. Bookmarks are added from a game's
  *  detail page (/g/[id]). */
@@ -26,7 +31,7 @@ const { data } = await useFetch<{ games: SavedGameSummary[] }>('/api/me/bookmark
   default: () => ({ games: [] }),
 })
 const games = computed(() => data.value?.games ?? [])
-const typeName = (id: string) => gameCatalog.find((c) => c.id === id)?.name ?? id
+const typeName = (id: string) => dootText(gameCatalog.find((c) => c.id === id)?.name ?? id)
 </script>
 
 <template>
@@ -34,14 +39,13 @@ const typeName = (id: string) => gameCatalog.find((c) => c.id === id)?.name ?? i
     <div class="wrap">
       <section class="section" style="padding-top: 34px">
         <div class="section-head" style="margin-bottom: 18px">
-          <div><span class="kicker">Your library</span><h2>Saved games</h2></div>
-          <NuxtLink to="/explore" class="btn btn-ghost btn-sm">Explore games</NuxtLink>
+          <div><span class="kicker">{{ dootText('Your library') }}</span><h2>{{ dootText('Saved games') }}</h2></div>
+          <NuxtLink to="/explore" class="btn btn-ghost btn-sm">{{ dootText('Explore games') }}</NuxtLink>
         </div>
 
         <div v-if="!loggedIn" class="empty">
           <p>
-            <NuxtLink to="/login" class="explore-link">Log in</NuxtLink> to save games and find them
-            here. Hosting and playing never need an account.
+            <NuxtLink to="/login" class="explore-link">{{ dootText('Log in') }}</NuxtLink> {{ dootText('to save games and find them here. Hosting and playing never need an account.') }}
           </p>
         </div>
 
@@ -54,16 +58,16 @@ const typeName = (id: string) => gameCatalog.find((c) => c.id === id)?.name ?? i
                 <div class="card-meta">
                   <span class="badge type">{{ typeName(g.pluginId) }}</span>
                   <span v-if="g.authorHandle" class="badge">@{{ g.authorHandle }}</span>
-                  <span v-else-if="g.authorName" class="badge">by {{ g.authorName }}</span>
+                  <span v-else-if="g.authorName" class="badge">{{ dootText('by') }} {{ g.authorName }}</span>
                 </div>
-                <span class="card-cta">View &amp; host &rarr;</span>
+                <span class="card-cta">{{ dootText('View \x26 host →') }}</span>
               </div>
             </NuxtLink>
           </div>
           <p v-else class="empty">
-            You have not saved any games yet. Open a game and tap
-            <strong>Save</strong>, or <NuxtLink to="/explore" class="explore-link">explore games</NuxtLink>
-            to find some.
+            {{ dootText('You have not saved any games yet. Open a game and tap') }}
+            <strong>{{ dootText('Save') }}</strong>{{ dootText(', or') }} <NuxtLink to="/explore" class="explore-link">{{ dootText('explore games') }}</NuxtLink>
+            {{ dootText('to find some.') }}
           </p>
         </template>
       </section>

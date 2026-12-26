@@ -1,4 +1,9 @@
 <script setup lang="ts">
+import { useDootText } from '@doot-games/ui/locale'
+
+/** Traducción de la interfaz. @author Sergio Vargas */
+const dootText = useDootText()
+
 /**
  * Big-screen Wavelength view. The clue round shows only that a clue is being written
  * (never the target). The guess round shows the clue while the room places their dials,
@@ -38,12 +43,12 @@ const summary = computed(
   <div class="wl-host">
     <template v-if="isClue">
       <div class="glyph" aria-hidden="true">?</div>
-      <h2 class="title">A clue is brewing</h2>
-      <p class="sub">One player can see a secret target on the spectrum and is writing a clue. Everyone else guesses next.</p>
+      <h2 class="title">{{ dootText('A clue is brewing') }}</h2>
+      <p class="sub">{{ dootText('One player can see a secret target on the spectrum and is writing a clue. Everyone else guesses next.') }}</p>
     </template>
 
     <template v-else-if="revealed && summary">
-      <div class="clue-banner">"{{ summary.clue }}" <span class="by">by {{ summary.clueGiver }}</span></div>
+      <div class="clue-banner">"{{ summary.clue }}" <span class="by">{{ dootText('by') }} {{ summary.clueGiver }}</span></div>
       <SpectrumDial
         :left-label="summary.leftLabel"
         :right-label="summary.rightLabel"
@@ -51,13 +56,13 @@ const summary = computed(
         :marks="summary.guesses.map((g) => g.value)"
         readonly
       />
-      <p class="result">The target was <strong>{{ summary.target }}</strong>. The clue earned <strong>{{ summary.clueGiverPoints }}</strong>.</p>
+      <p class="result">{{ dootText('The target was') }} <strong>{{ summary.target }}</strong>. {{ dootText('The clue earned') }} <strong>{{ summary.clueGiverPoints }}</strong>.</p>
     </template>
 
     <template v-else>
       <div class="clue-banner">"{{ clue || '...' }}"</div>
       <SpectrumDial :left-label="left" :right-label="right" :marks="[]" readonly />
-      <p class="sub">{{ placed }} placed. Where does the clue land?</p>
+      <p class="sub">{{ placed }} {{ dootText('placed. Where does the clue land?') }}</p>
     </template>
   </div>
 </template>

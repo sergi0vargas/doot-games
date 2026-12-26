@@ -1,4 +1,9 @@
 <script setup lang="ts">
+import { useDootText } from '@doot-games/ui/locale'
+
+/** Traducción de la interfaz. @author Sergio Vargas */
+const dootText = useDootText()
+
 /**
  * Big-screen view while players write. It deliberately shows only a COUNT, never
  * the answers, so a spectator on the big screen can't read submissions before the
@@ -27,10 +32,10 @@ const done = computed(() => props.state === 'locked' || props.state === 'reveal'
   <div class="quip-host">
     <div class="big-count">
       <span class="num mono">{{ count }}</span>
-      <span class="lbl">{{ done ? 'answers locked in' : 'answers so far' }}</span>
+      <span class="lbl">{{ done ? dootText('answers locked in') : dootText('answers so far') }}</span>
     </div>
     <div v-if="!done" class="dots" aria-hidden="true"><span /><span /><span /></div>
-    <p class="hint">{{ done ? 'On to the vote!' : 'Writing on their phones...' }}</p>
+    <p class="hint">{{ done ? dootText('On to the vote!') : dootText('Writing on their phones...') }}</p>
   </div>
 </template>
 

@@ -1,4 +1,9 @@
 <script setup lang="ts">
+import { formatMessage, useDootText } from '@doot-games/ui/locale'
+
+/** Traducción de la interfaz. @author Sergio Vargas */
+const dootText = useDootText()
+
 /**
  * Retro Arcade host, the big-screen emulator. A custom-flow Host that parks the
  * engine on the single `arcade` round and drives everything over the relay's
@@ -178,7 +183,7 @@ function swap() {
   publishMeta()
   reconcileSeats() // republish so phones rebuild their pad for the new console
   swapOpen.value = false
-  setToast(`Loaded ${romName.value}`)
+  setToast(`${dootText('Loaded')} ${romName.value}`)
 }
 
 function publishMeta() {
@@ -457,14 +462,14 @@ function endResize() {
     <section class="panel ticket-card">
       <RoomTicket :code="room.code.value" :url="joinUrl" />
       <p class="ticket-note">
-        Players join from their phone, or
-        <b>plug a USB / Bluetooth gamepad into this machine</b> and it takes a slot too.
+        {{ dootText('Players join from their phone, or') }}
+        <b>{{ dootText('plug a USB / Bluetooth gamepad into this machine') }}</b> {{ dootText('and it takes a slot too.') }}
       </p>
     </section>
 
     <section class="panel load-card">
-      <h2>Load a ROM</h2>
-      <p class="hint">It stays in your browser. Nothing uploads anywhere.</p>
+      <h2>{{ dootText('Load a ROM') }}</h2>
+      <p class="hint">{{ dootText('It stays in your browser. Nothing uploads anywhere.') }}</p>
       <label
         class="drop"
         :class="{ hot: dragHot, loaded: !!romSrc }"
@@ -475,33 +480,33 @@ function endResize() {
       >
         <input type="file" hidden @change="takeFile(($event.target as HTMLInputElement).files?.[0])" />
         <template v-if="romSrc">
-          <span class="drop-badge">{{ spec.label }} ready</span>
+          <span class="drop-badge">{{ spec.label }} {{ dootText('ready') }}</span>
           <strong class="rom-name">{{ romFileName ?? romName }}</strong>
-          <small>Drop another ROM or tap to replace</small>
+          <small>{{ dootText('Drop another ROM or tap to replace') }}</small>
         </template>
         <template v-else>
-          <strong>Drop a ROM</strong> or tap to pick a file
+          <strong>{{ dootText('Drop a ROM') }}</strong> {{ dootText('or tap to pick a file') }}
           <small>.nes .sfc .smc .n64 .z64 .gb .gbc .gba .md .pce .iso .cue ...</small>
         </template>
       </label>
 
       <div class="row">
         <label class="field">
-          <span class="flbl">or paste a ROM URL</span>
+          <span class="flbl">{{ dootText('or paste a ROM URL') }}</span>
           <input type="text" placeholder="https://example.com/game.nes" autocomplete="off" spellcheck="false" :value="romUrlField" @input="takeUrl(($event.target as HTMLInputElement).value)" />
         </label>
         <label class="field sysf">
-          <span class="flbl">Console</span>
+          <span class="flbl">{{ dootText('Console') }}</span>
           <select v-model="consoleKey">
             <option v-for="c in CONSOLE_LIST" :key="c.key" :value="c.key">{{ c.label }}</option>
           </select>
         </label>
       </div>
 
-      <p v-if="romSrc" class="detected">Ready to boot &middot; <b>{{ romName }}</b> &middot; {{ spec.label }}</p>
+      <p v-if="romSrc" class="detected">{{ dootText('Ready to boot ·') }} <b>{{ romName }}</b> &middot; {{ spec.label }}</p>
       <div class="lobby-actions">
-        <DButton variant="primary" size="lg" :disabled="!romSrc" @click="boot">Boot &amp; open room</DButton>
-        <DButton v-if="shareUrl" variant="ghost" @click="copyShare">Copy share link</DButton>
+        <DButton variant="primary" size="lg" :disabled="!romSrc" @click="boot">{{ dootText('Boot \x26 open room') }}</DButton>
+        <DButton v-if="shareUrl" variant="ghost" @click="copyShare">{{ dootText('Copy share link') }}</DButton>
       </div>
     </section>
   </div>
@@ -515,20 +520,20 @@ function endResize() {
           <div id="arcade-screen" class="screen" />
           <div
             class="resize-h"
-            title="Drag to resize the screen"
+            :title="dootText('Drag to resize the screen')"
             @pointerdown="startResize"
             @pointermove="onResize"
             @pointerup="endResize"
             @pointercancel="endResize"
           />
         </div>
-        <ul class="seatbar" :aria-label="`Controllers, ${filledSeats} of ${spec.max} taken`">
+        <ul class="seatbar" :aria-label="formatMessage(dootText('Controllers, {taken} of {total} taken'), { taken: filledSeats, total: spec.max })">
           <li v-for="(s, i) in seats" :key="i" class="chip" :class="{ on: !!s }">
             <span class="cp">P{{ i + 1 }}</span>
             <span class="cn">
-              <template v-if="s?.kind === 'gamepad'"><span class="pad-tag">PAD</span> {{ s.name }}</template>
+              <template v-if="s?.kind === 'gamepad'"><span class="pad-tag">{{ dootText('PAD') }}</span> {{ s.name }}</template>
               <template v-else-if="s?.kind === 'phone'">{{ s.name }}</template>
-              <template v-else>open</template>
+              <template v-else>{{ dootText('open') }}</template>
             </span>
           </li>
         </ul>
@@ -536,21 +541,21 @@ function endResize() {
 
       <aside class="join">
         <div class="join-head">
-          <span class="join-lbl">Scan to play</span>
+          <span class="join-lbl">{{ dootText('Scan to play') }}</span>
           <ConnChip :status="room.connected.value ? 'connected' : 'connecting'" />
         </div>
         <QrCode :value="joinUrl" :size="150" />
         <span class="big-code">{{ room.code.value }}</span>
         <p class="join-url mono">{{ joinUrl.replace(/^https?:\/\//, '') }}</p>
         <p class="join-count">
-          <b>{{ filledSeats }}</b> / {{ spec.max }} controllers
-          <span v-if="viewerCount" class="watching">&middot; {{ viewerCount }} watching</span>
+          <b>{{ filledSeats }}</b> / {{ spec.max }} {{ dootText('controllers') }}
+          <span v-if="viewerCount" class="watching">&middot; {{ viewerCount }} {{ dootText('watching') }}</span>
         </p>
         <div class="join-btns">
-          <DButton size="sm" block @click="copyJoin">Copy link</DButton>
-          <DButton variant="ghost" size="sm" block @click="swapOpen = true">Swap ROM</DButton>
+          <DButton size="sm" block @click="copyJoin">{{ dootText('Copy link') }}</DButton>
+          <DButton variant="ghost" size="sm" block @click="swapOpen = true">{{ dootText('Swap ROM') }}</DButton>
         </div>
-        <p class="watch-note mono">Watch live at /watch/{{ room.code.value }}</p>
+        <p class="watch-note mono">{{ dootText('Watch live at /watch/') }}{{ room.code.value }}</p>
       </aside>
     </div>
 
@@ -558,10 +563,10 @@ function endResize() {
     <div v-if="swapOpen" class="modal" @click.self="swapOpen = false">
       <div class="modal-card">
         <div class="modal-h">
-          <h3>Swap ROM</h3>
-          <button class="x" aria-label="Close" @click="swapOpen = false">&times;</button>
+          <h3>{{ dootText('Swap ROM') }}</h3>
+          <button class="x" :aria-label="dootText('Close')" @click="swapOpen = false">&times;</button>
         </div>
-        <p class="modal-now">Now playing <b>{{ romName }}</b> &middot; {{ spec.label }}</p>
+        <p class="modal-now">{{ dootText('Now playing') }} <b>{{ romName }}</b> &middot; {{ spec.label }}</p>
         <label
           class="drop"
           :class="{ hot: dragHot }"
@@ -571,30 +576,30 @@ function endResize() {
           @drop="onDrop"
         >
           <input type="file" hidden @change="takeFile(($event.target as HTMLInputElement).files?.[0])" />
-          <strong>Drop a ROM</strong> or tap to pick a file
+          <strong>{{ dootText('Drop a ROM') }}</strong> {{ dootText('or tap to pick a file') }}
           <small>.nes .sfc .smc .n64 .z64 .gb .gbc .gba .md .pce .iso .cue ...</small>
         </label>
         <div class="row">
           <label class="field">
-            <span class="flbl">or paste a ROM URL</span>
+            <span class="flbl">{{ dootText('or paste a ROM URL') }}</span>
             <input type="text" placeholder="https://example.com/game.nes" autocomplete="off" spellcheck="false" :value="romUrlField" @input="takeUrl(($event.target as HTMLInputElement).value)" />
           </label>
           <label class="field sysf">
-            <span class="flbl">Console</span>
+            <span class="flbl">{{ dootText('Console') }}</span>
             <select v-model="consoleKey" class="swap-sys"><option v-for="c in CONSOLE_LIST" :key="c.key" :value="c.key">{{ c.label }}</option></select>
           </label>
         </div>
-        <p v-if="romSrc" class="detected">Ready &middot; <b>{{ romName }}</b> &middot; {{ spec.label }}</p>
+        <p v-if="romSrc" class="detected">{{ dootText('Ready ·') }} <b>{{ romName }}</b> &middot; {{ spec.label }}</p>
         <div class="modal-actions">
-          <DButton variant="primary" :disabled="!romSrc" @click="swap">Swap ROM</DButton>
-          <DButton v-if="shareUrl" variant="ghost" @click="copyShare">Copy share link</DButton>
-          <DButton variant="ghost" @click="swapOpen = false">Cancel</DButton>
+          <DButton variant="primary" :disabled="!romSrc" @click="swap">{{ dootText('Swap ROM') }}</DButton>
+          <DButton v-if="shareUrl" variant="ghost" @click="copyShare">{{ dootText('Copy share link') }}</DButton>
+          <DButton variant="ghost" @click="swapOpen = false">{{ dootText('Cancel') }}</DButton>
         </div>
-        <p class="modal-note">Swapping reloads the game for everyone; phones re-skin to the new console's controller automatically.</p>
+        <p class="modal-note">{{ dootText('Swapping reloads the game for everyone; phones re-skin to the new console\'s controller automatically.') }}</p>
       </div>
     </div>
 
-    <div v-if="toast" class="toast" role="status">{{ toast }}</div>
+    <div v-if="toast" class="toast" role="status">{{ dootText(toast) }}</div>
   </div>
 </template>
 

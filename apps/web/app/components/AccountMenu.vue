@@ -1,4 +1,9 @@
 <script setup lang="ts">
+import { useDootText } from '@doot-games/ui/locale'
+
+/** Traducción de la interfaz. @author Sergio Vargas */
+const dootText = useDootText()
+
 /**
  * The account control in the top bar. Signed out: Log in / Sign up. Signed in: a
  * single avatar button that opens a dropdown with the account name/@handle, View
@@ -134,7 +139,7 @@ async function logout() {
           <div class="menu-head">
             <span class="menu-name">{{ displayName }}</span>
             <span v-if="handle" class="menu-handle">@{{ handle }}</span>
-            <span v-else class="menu-handle muted">No handle yet</span>
+            <span v-else class="menu-handle muted">{{ dootText('No handle yet') }}</span>
           </div>
           <NuxtLink
             v-if="handle"
@@ -143,23 +148,23 @@ async function logout() {
             role="menuitem"
             @click="close()"
           >
-            View profile
+            {{ dootText('View profile') }}
           </NuxtLink>
           <NuxtLink to="/account" class="menu-item" role="menuitem" @click="close()">
-            {{ needsSetup ? 'Finish your profile' : 'Edit profile' }}
+            {{ needsSetup ? dootText('Finish your profile') : dootText('Edit profile') }}
           </NuxtLink>
           <NuxtLink v-if="isAdmin" to="/admin" class="menu-item admin" role="menuitem" @click="close()">
-            Admin
+            {{ dootText('Admin') }}
           </NuxtLink>
           <div class="menu-sep" role="separator" />
-          <button type="button" class="menu-item logout" role="menuitem" @click="logout">Log out</button>
+          <button type="button" class="menu-item logout" role="menuitem" @click="logout">{{ dootText('Log out') }}</button>
         </div>
       </Transition>
     </template>
 
     <template v-else>
-      <NuxtLink to="/login" class="navlink">Log in</NuxtLink>
-      <NuxtLink to="/login?signup=1" class="signup-btn">Sign up</NuxtLink>
+      <NuxtLink to="/login" class="navlink">{{ dootText('Log in') }}</NuxtLink>
+      <NuxtLink to="/login?signup=1" class="signup-btn">{{ dootText('Sign up') }}</NuxtLink>
     </template>
   </div>
 </template>

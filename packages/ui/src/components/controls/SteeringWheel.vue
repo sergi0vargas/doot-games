@@ -1,4 +1,9 @@
 <script setup lang="ts">
+import { useDootText } from '../../locale'
+
+/** Traducción de la interfaz. @author Sergio Vargas */
+const dootText = useDootText()
+
 /**
  * A steering wheel: drag left/right (or tilt the device, wired by the consumer) to
  * steer. Reports a single normalized axis on the logical-input contract as an
@@ -96,7 +101,7 @@ function onKeyup(e: KeyboardEvent) {
     :class="{ disabled, dragging }"
     :style="sizeStyle"
     role="application"
-    aria-label="Steering wheel, drag left or right; arrow keys also steer"
+    :aria-label="dootText('Steering wheel, drag left or right; arrow keys also steer')"
     :aria-valuetext="`steer ${steer.toFixed(2)}`"
     :tabindex="disabled ? -1 : 0"
     @pointerdown="onPointerdown"

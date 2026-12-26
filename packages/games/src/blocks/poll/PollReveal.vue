@@ -1,4 +1,9 @@
 <script setup lang="ts">
+import { useDootText } from '@doot-games/ui/locale'
+
+/** Traducción de la interfaz. @author Sergio Vargas */
+const dootText = useDootText()
+
 /**
  * Phone reveal for a Poll: shows the player, on THEIR screen, what they picked and
  * where the room landed, so a player who can't see the big screen still gets the
@@ -22,8 +27,8 @@ const topLabel = computed(() => props.reveal?.topLabel ?? '')
 const leaders = computed(() => pollLeaders(props.reveal?.counts ?? []))
 const split = computed(() => leaders.value.length > 1)
 const splitLabel = computed(() => {
-  const names = leaders.value.map((i) => props.content.options[i]?.label || `Option ${i + 1}`)
-  return names.length <= 2 ? names.join(' and ') : `${names.slice(0, -1).join(', ')} and ${names[names.length - 1]}`
+  const names = leaders.value.map((i) => props.content.options[i]?.label || `${dootText('Option')} ${i + 1}`)
+  return names.length <= 2 ? names.join(' ' + dootText('and') + ' ') : `${names.slice(0, -1).join(', ')} ${dootText('and')} ${names[names.length - 1]}`
 })
 const withCrowd = computed(
   () => myChoice.value != null && !split.value && props.reveal?.topIndex === myChoice.value && !!topLabel.value,
@@ -34,23 +39,23 @@ const inTie = computed(() => myChoice.value != null && split.value && leaders.va
 <template>
   <div class="poll-reveal big" aria-live="polite">
     <template v-if="myChoice == null">
-      <h2>No vote</h2>
-      <p v-if="split">The room was split: <b>{{ splitLabel }}</b> tied.</p>
-      <p v-else-if="topLabel">The room went with <b>{{ topLabel }}</b>.</p>
-      <p v-else>No votes this round.</p>
+      <h2>{{ dootText('No vote') }}</h2>
+      <p v-if="split">{{ dootText('The room was split:') }} <b>{{ splitLabel }}</b> {{ dootText('tied.') }}</p>
+      <p v-else-if="topLabel">{{ dootText('The room went with') }} <b>{{ topLabel }}</b>.</p>
+      <p v-else>{{ dootText('No votes this round.') }}</p>
     </template>
     <template v-else-if="withCrowd">
-      <h2>With the crowd</h2>
-      <p>You and the room both went <b>{{ myLabel }}</b>.</p>
+      <h2>{{ dootText('With the crowd') }}</h2>
+      <p>{{ dootText('You and the room both went') }} <b>{{ myLabel }}</b>.</p>
     </template>
     <template v-else-if="inTie">
-      <h2>Dead heat</h2>
-      <p>You picked <b>{{ myLabel }}</b>, and the room was split: <b>{{ splitLabel }}</b> tied.</p>
+      <h2>{{ dootText('Dead heat') }}</h2>
+      <p>{{ dootText('You picked') }} <b>{{ myLabel }}</b>{{ dootText(', and the room was split:') }} <b>{{ splitLabel }}</b> {{ dootText('tied.') }}</p>
     </template>
     <template v-else>
-      <h2>You picked {{ myLabel }}</h2>
-      <p v-if="split">The room was split: <b>{{ splitLabel }}</b> tied.</p>
-      <p v-else-if="topLabel">The room leaned <b>{{ topLabel }}</b>.</p>
+      <h2>{{ dootText('You picked') }} {{ myLabel }}</h2>
+      <p v-if="split">{{ dootText('The room was split:') }} <b>{{ splitLabel }}</b> {{ dootText('tied.') }}</p>
+      <p v-else-if="topLabel">{{ dootText('The room leaned') }} <b>{{ topLabel }}</b>.</p>
     </template>
   </div>
 </template>

@@ -1,4 +1,9 @@
 <script setup lang="ts">
+import { useDootText } from '@doot-games/ui/locale'
+
+/** Traducción de la interfaz. @author Sergio Vargas */
+const dootText = useDootText()
+
 import { flagshipGames } from '@doot-games/games/catalog'
 import { GameCover, GameTypeIcon } from '@doot-games/ui'
 
@@ -39,24 +44,22 @@ useDootSeo({
   <main>
     <div class="wrap">
       <div class="create-head">
-        <span class="kicker">Build something</span>
-        <h1>Create a game</h1>
+        <span class="kicker">{{ dootText('Build something') }}</span>
+        <h1>{{ dootText('Create a game') }}</h1>
         <p class="lead">
-          Hosting is always free and needs no account. <NuxtLink to="/login" class="lead-link">Sign in</NuxtLink> to save
-          your game, share a link, and let Claude build for you.
+          {{ dootText('Hosting is always free and needs no account.') }} <NuxtLink to="/login" class="lead-link">{{ dootText('Sign in') }}</NuxtLink> {{ dootText('to save your game, share a link, and let Claude build for you.') }}
         </p>
       </div>
 
       <!-- Headline: the custom builder -->
       <NuxtLink to="/editor/custom" class="cbuilder">
         <div class="cb-text">
-          <span class="cb-eyebrow">The builder</span>
-          <h2>Build a custom game</h2>
+          <span class="cb-eyebrow">{{ dootText('The builder') }}</span>
+          <h2>{{ dootText('Build a custom game') }}</h2>
           <p>
-            Mix any round type into one game: trivia, polls, drawing, write-and-vote, and more. Around thirty round
-            types and two-phase recipes, or paste a spec and Doot builds the whole thing at once.
+            {{ dootText('Mix any round type into one game: trivia, polls, drawing, write-and-vote, and more. Around thirty round types and two-phase recipes, or paste a spec and Doot builds the whole thing at once.') }}
           </p>
-          <span class="cb-cta">Open the builder &rarr;</span>
+          <span class="cb-cta">{{ dootText('Open the builder →') }}</span>
         </div>
         <div class="cb-vis" aria-hidden="true">
           <GameTypeIcon v-for="k in ['guess', 'draw', 'poll', 'rank', 'buzzer', 'rate']" :key="k" :type="k" :size="40" />
@@ -66,11 +69,11 @@ useDootSeo({
       <!-- Quick starts: seed the builder with one round type. All types in one row
            that scrolls sideways, so the full range is browsable without wrapping. -->
       <div class="qstart">
-        <span class="qstart-label">Or start with one round type</span>
+        <span class="qstart-label">{{ dootText('Or start with one round type') }}</span>
         <div class="qrow">
           <NuxtLink v-for="t in ROUND_TYPES" :key="t.id" :to="`/editor/custom?seed=${t.id}`" class="qchip">
             <GameTypeIcon :type="t.id" :size="22" />
-            <span>{{ t.name }}</span>
+            <span>{{ dootText(t.name) }}</span>
           </NuxtLink>
         </div>
       </div>
@@ -78,33 +81,33 @@ useDootSeo({
       <!-- Two supporting on-ramps -->
       <div class="paths2">
         <a href="#ready" class="path path-ready">
-          <span class="path-t">Remix a Game From Doot</span>
-          <span class="path-d">Start from a finished game and change the questions, prompts, and theme.</span>
+          <span class="path-t">{{ dootText('Remix a Game From Doot') }}</span>
+          <span class="path-d">{{ dootText('Start from a finished game and change the questions, prompts, and theme.') }}</span>
         </a>
         <NuxtLink to="/connect" class="path">
-          <span class="path-t">Build it with Claude</span>
-          <span class="path-d">Connect your own Claude and it writes the game for you, free.</span>
+          <span class="path-t">{{ dootText('Build it with Claude') }}</span>
+          <span class="path-d">{{ dootText('Connect your own Claude and it writes the game for you, free.') }}</span>
         </NuxtLink>
       </div>
 
       <section id="ready" class="cg-section">
         <div class="cg-shead">
-          <h2>Games From Doot</h2>
-          <p>Finished games with rounds already in them. Open one, change what you want, and host it.</p>
+          <h2>{{ dootText('Games From Doot') }}</h2>
+          <p>{{ dootText('Finished games with rounds already in them. Open one, change what you want, and host it.') }}</p>
         </div>
         <div class="grid">
           <NuxtLink v-for="t in flagshipGames" :key="t.id" :to="`/editor/${t.id}`" class="card">
-            <GameCover :title="t.name" :type="t.id" />
+            <GameCover :title="dootText(t.name)" :type="t.id" />
             <div class="card-body">
-              <div class="card-title">{{ t.name }}</div>
-              <p class="card-desc">{{ t.description }}</p>
-              <span class="card-cta">Remix this &rarr;</span>
+              <div class="card-title">{{ dootText(t.name) }}</div>
+              <p class="card-desc">{{ dootText(t.description) }}</p>
+              <span class="card-cta">{{ dootText('Remix this →') }}</span>
             </div>
           </NuxtLink>
         </div>
       </section>
 
-      <p class="foot-note">No account needed to host. Sign in to save a shareable link.</p>
+      <p class="foot-note">{{ dootText('No account needed to host. Sign in to save a shareable link.') }}</p>
     </div>
   </main>
 </template>

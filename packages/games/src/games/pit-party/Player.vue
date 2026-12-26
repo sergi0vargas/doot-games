@@ -1,4 +1,14 @@
 <script setup lang="ts">
+import { useDootLanguage, useDootText } from '@doot-games/ui/locale'
+
+/** Traducción de la interfaz. @author Sergio Vargas */
+const dootText = useDootText()
+const language = useDootLanguage()
+/** Muestra el puesto del piloto con la terminación propia del idioma. */
+function ord(place: number): string {
+  return language.value === 'es-CO' ? `${place}.º` : ordinalEnglish(place)
+}
+
 /**
  * Pit Party phone controller. The player already joined the Doot room, so this is
  * just: pick a driver + kart (the selection screen), then drive. Input rides the
@@ -19,7 +29,7 @@ import { CHARACTERS } from './characters'
 import { drawCart } from './carts/preview'
 import { drawPortrait } from './characters/portraits'
 import { itemName, itemSvg } from './items-art'
-import { ord } from './logic'
+import { ord as ordinalEnglish } from './logic'
 import { CH, type Phase, type RosterMsg, type SeatMsg, type TeleMsg } from './protocol'
 import { resolveKart, statBars } from './roster'
 import { createViewer, webrtcSupported } from './stream'
@@ -175,7 +185,7 @@ watch(tele, (v) => {
     prevCount = v.c
   }
   if (v.p > 0 && prevPlace === 0) {
-    finishBanner.value = `FINISHED ${ord(v.p)}`
+    finishBanner.value = `${dootText('FINISHED')} ${ord(v.p)}`
     vibrate([90, 60, 90, 60, 180])
   }
   prevPlace = v.p
@@ -299,11 +309,11 @@ watch(charId, () => {
     <!-- SELECT -->
     <section v-if="screen === 'select'" class="select">
       <header class="selhead">
-        <h1>PIT PARTY</h1>
-        <span class="tag">pick a driver + a kart</span>
+        <h1>{{ dootText('PIT PARTY') }}</h1>
+        <span class="tag">{{ dootText('pick a driver + a kart') }}</span>
       </header>
       <div class="grp">
-        <div class="label">driver</div>
+        <div class="label">{{ dootText('driver') }}</div>
         <div class="cgrid">
           <button
             v-for="c in CHARACTERS"
@@ -314,27 +324,27 @@ watch(charId, () => {
           >
             <canvas :ref="(el) => portraitRef(el as Element, c.id)" width="56" height="56" />
             <span class="cn" :style="{ color: '#' + c.paint.toString(16).padStart(6, '0') }">{{ c.name }}</span>
-            <span v-if="takenByOther(c.id)" class="tk">TAKEN</span>
+            <span v-if="takenByOther(c.id)" class="tk">{{ dootText('TAKEN') }}</span>
           </button>
         </div>
       </div>
       <div class="grp">
-        <div class="label">kart</div>
+        <div class="label">{{ dootText('kart') }}</div>
         <div class="kgrid">
           <button v-for="c in CARTS" :key="c.id" class="ktile" :class="{ sel: cartId === c.id }" @click="pickCart(c.id)">
             <canvas :ref="(el) => cartRef(el as Element, c.id)" class="kcv" width="112" height="64" />
-            <span class="kn">{{ c.name }}</span>
-            <span class="kb">{{ c.blurb }}</span>
+            <span class="kn">{{ dootText(c.name) }}</span>
+            <span class="kb">{{ dootText(c.blurb) }}</span>
           </button>
         </div>
       </div>
       <div class="stats">
         <div v-for="b in bars" :key="b.label" class="statrow">
-          <span class="sl">{{ b.label }}</span>
+          <span class="sl">{{ dootText(b.label) }}</span>
           <span class="bar"><i :style="{ width: b.value * 100 + '%' }" /></span>
         </div>
       </div>
-      <button class="big" :class="{ on: ready }" @click="toggleReady">{{ ready ? "READY. WAITING FOR THE GUN" : "I'M READY" }}</button>
+      <button class="big" :class="{ on: ready }" @click="toggleReady">{{ ready ? dootText('READY. WAITING FOR THE GUN') : dootText('I\'M READY') }}</button>
     </section>
 
     <!-- DRIVE -->
@@ -343,34 +353,34 @@ watch(charId, () => {
       <header class="strip">
         <span class="rank">{{ tele?.r ? ord(tele.r) : '--' }}</span>
         <div class="meta">
-          <span class="lap">{{ tele?.p ? 'FINISHED ' + ord(tele.p) : 'LAP ' + (tele?.l ?? 1) + ' / ' + (tele?.L ?? 3) }}</span>
-          <span class="spd">{{ tele?.s ?? 0 }}<i>KPH</i></span>
+          <span class="lap">{{ tele?.p ? dootText('FINISHED') + ' ' + ord(tele.p) : dootText('LAP') + ' ' + (tele?.l ?? 1) + ' / ' + (tele?.L ?? 3) }}</span>
+          <span class="spd">{{ tele?.s ?? 0 }}<i>{{ dootText('KPH') }}</i></span>
         </div>
-        <span class="itm" :class="{ has: !!tele?.i }" :title="heldName" v-html="heldSvg" />
+        <span class="itm" :class="{ has: !!tele?.i }" :title="dootText(heldName)" v-html="heldSvg" />
         <div class="seg">
-          <button :class="{ on: scheme === 'joystick' }" @click="scheme = 'joystick'">STICK</button>
-          <button :class="{ on: scheme === 'wheel' }" @click="scheme = 'wheel'">WHEEL</button>
-          <button :class="{ on: scheme === 'auto' }" @click="scheme = 'auto'">AUTO</button>
+          <button :class="{ on: scheme === 'joystick' }" @click="scheme = 'joystick'">{{ dootText('STICK') }}</button>
+          <button :class="{ on: scheme === 'wheel' }" @click="scheme = 'wheel'">{{ dootText('WHEEL') }}</button>
+          <button :class="{ on: scheme === 'auto' }" @click="scheme = 'auto'">{{ dootText('AUTO') }}</button>
         </div>
-        <button v-if="canWatch" class="watch" :class="{ on: watching }" @click="toggleWatch">{{ watching ? 'LIVE' : 'WATCH' }}</button>
+        <button v-if="canWatch" class="watch" :class="{ on: watching }" @click="toggleWatch">{{ watching ? dootText('LIVE') : dootText('WATCH') }}</button>
       </header>
 
       <div class="deck">
         <div class="ctrlZone">
           <Thumbstick v-if="scheme === 'joystick'" side="left" :deadzone="0.08" @axis="onStick" />
           <SteeringWheel v-else @steer="onSteer" />
-          <span class="hint">{{ scheme === 'joystick' ? 'PUSH UP TO GO' : scheme === 'auto' ? 'DRAG TO STEER' : 'STEER' }}</span>
+          <span class="hint">{{ scheme === 'joystick' ? dootText('PUSH UP TO GO') : scheme === 'auto' ? dootText('DRAG TO STEER') : dootText('STEER') }}</span>
         </div>
         <div class="actions" :class="scheme">
-          <div class="cell item"><PadButton id="item" label="ITEM" hue="primary" shape="square" @input="(e) => e.pressed && fireItem()" /></div>
-          <div class="cell drift"><PadButton id="drift" label="DRIFT" hue="c1" shape="square" @input="holdDrift" /></div>
-          <div v-if="scheme !== 'joystick'" class="cell brake"><PadButton id="brake" label="BRAKE" hue="c2" shape="square" @input="holdBrake" /></div>
-          <div v-if="scheme === 'wheel'" class="cell gas"><PadButton id="gas" label="GAS" hue="c3" shape="square" @input="holdGas" /></div>
+          <div class="cell item"><PadButton id="item" :label="dootText('ITEM')" hue="primary" shape="square" @input="(e) => e.pressed && fireItem()" /></div>
+          <div class="cell drift"><PadButton id="drift" :label="dootText('DRIFT')" hue="c1" shape="square" @input="holdDrift" /></div>
+          <div v-if="scheme !== 'joystick'" class="cell brake"><PadButton id="brake" :label="dootText('BRAKE')" hue="c2" shape="square" @input="holdBrake" /></div>
+          <div v-if="scheme === 'wheel'" class="cell gas"><PadButton id="gas" :label="dootText('GAS')" hue="c3" shape="square" @input="holdGas" /></div>
         </div>
       </div>
 
       <div v-if="countNum >= 1" class="cdo"><span class="num">{{ countNum }}</span></div>
-      <div v-else-if="countNum === 0" class="cdo"><span class="num go">GO</span></div>
+      <div v-else-if="countNum === 0" class="cdo"><span class="num go">{{ dootText('GO') }}</span></div>
       <div v-if="finishBanner" class="banner">{{ finishBanner }}</div>
     </section>
 
@@ -378,17 +388,17 @@ watch(charId, () => {
     <section v-else-if="screen === 'spectate'" class="spectate">
       <video v-if="watching" ref="videoEl" class="streamFull" autoplay playsinline muted />
       <div v-else class="spectatemsg">
-        <div class="big-t">{{ gotSeat ? 'GRID IS FULL' : 'RACE IN PROGRESS' }}</div>
-        <p>{{ gotSeat ? "Four drivers are racing this round. You're up next race." : "You're in. You'll get a seat when this race wraps up." }}</p>
-        <button v-if="canWatch" class="big" @click="toggleWatch">WATCH THE RACE</button>
+        <div class="big-t">{{ gotSeat ? dootText('GRID IS FULL') : dootText('RACE IN PROGRESS') }}</div>
+        <p>{{ gotSeat ? dootText('Four drivers are racing this round. You\'re up next race.') : dootText('You\'re in. You\'ll get a seat when this race wraps up.') }}</p>
+        <button v-if="canWatch" class="big" @click="toggleWatch">{{ dootText('WATCH THE RACE') }}</button>
       </div>
     </section>
 
     <!-- RESULT -->
     <section v-else class="result">
-      <div class="big-t">{{ tele?.p ? 'YOU FINISHED ' + ord(tele.p) : 'RACE OVER' }}</div>
-      <p>Check the big screen for the standings. Re-pick for the next race.</p>
-      <button class="big" @click="phase = 'select'">CHANGE RIDE</button>
+      <div class="big-t">{{ tele?.p ? dootText('YOU FINISHED') + ' ' + ord(tele.p) : dootText('RACE OVER') }}</div>
+      <p>{{ dootText('Check the big screen for the standings. Re-pick for the next race.') }}</p>
+      <button class="big" @click="phase = 'select'">{{ dootText('CHANGE RIDE') }}</button>
     </section>
   </div>
 </template>

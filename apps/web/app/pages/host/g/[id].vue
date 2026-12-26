@@ -1,4 +1,9 @@
 <script setup lang="ts">
+import { useDootText } from '@doot-games/ui/locale'
+
+/** Traducción de la interfaz. @author Sergio Vargas */
+const dootText = useDootText()
+
 /** Host a saved game by id: fetch its composition, then run the host room. */
 import type { GameComposition } from '@doot-games/sdk'
 
@@ -29,7 +34,7 @@ if (error.value || !game.value) {
       :game-id="game.id"
     />
     <template #fallback>
-      <div class="boot">Setting up the room…</div>
+      <div class="boot">{{ dootText('Setting up the room…') }}</div>
     </template>
   </ClientOnly>
 </template>

@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import { formatMessage, useDootText } from '../locale'
+const dootText = useDootText()
 /** A countdown ring driven by remaining/total milliseconds (computed by the host). */
 import { computed } from 'vue'
 
@@ -13,7 +15,7 @@ const ringStyle = computed(() => ({
 </script>
 
 <template>
-  <div class="cd" :class="{ warn }" role="timer" :aria-label="`${seconds} seconds left`">
+  <div class="cd" :class="{ warn }" role="timer" :aria-label="seconds === 1 ? dootText('1 second left') : formatMessage(dootText('{count} seconds left'), { count: seconds })">
     <div class="ring" :style="ringStyle">
       <div class="inner mono">{{ seconds }}</div>
     </div>

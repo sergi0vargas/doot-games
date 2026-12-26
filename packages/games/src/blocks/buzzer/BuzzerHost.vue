@@ -1,4 +1,9 @@
 <script setup lang="ts">
+import { useDootText } from '@doot-games/ui/locale'
+
+/** Traducción de la interfaz. @author Sergio Vargas */
+const dootText = useDootText()
+
 /**
  * Big-screen gameshow stage for a buzzer question: a glowing point-value tag, the
  * answer board (lettered, illuminated panels), a live "locked in" count while
@@ -48,7 +53,7 @@ const firstName = computed(() => {
 <template>
   <div class="stage">
     <div class="valuetag" :class="{ dim: revealed }">
-      <span class="v">{{ content.points }}</span><span class="pts">PTS</span>
+      <span class="v">{{ content.points }}</span><span class="pts">{{ dootText('PTS') }}</span>
     </div>
 
     <ul class="board" :class="{ revealed }">
@@ -69,11 +74,11 @@ const firstName = computed(() => {
     </ul>
 
     <div v-if="!revealed" class="status">
-      <span class="dot" aria-hidden="true" /> {{ lockedCount }} locked in
+      <span class="dot" aria-hidden="true" /> {{ lockedCount }} {{ dootText('locked in') }}
     </div>
     <div v-else class="spotlight">
-      <template v-if="firstName"><Icon name="bell" :size="18" /> First buzz: <b>{{ firstName }}</b>!</template>
-      <template v-else>Nobody buzzed in with the right answer.</template>
+      <template v-if="firstName"><Icon name="bell" :size="18" /> {{ dootText('First buzz:') }} <b>{{ firstName }}</b>!</template>
+      <template v-else>{{ dootText('Nobody buzzed in with the right answer.') }}</template>
     </div>
   </div>
 </template>

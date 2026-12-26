@@ -1,4 +1,9 @@
 <script setup lang="ts">
+import { formatMessage, useDootText } from '@doot-games/ui/locale'
+
+/** Traducción de la interfaz. @author Sergio Vargas */
+const dootText = useDootText()
+
 /**
  * Big-screen view of a Rate round.
  *
@@ -58,13 +63,13 @@ const bars = computed(() =>
     max: max.value,
     // Show the tier/grade label (e.g. "B") rather than the raw average.
     display: c.n ? formatScore(c.avg, props.content.scale) : '-',
-    note: c.n ? `${c.n} rating${c.n === 1 ? '' : 's'}` : 'waiting for ratings',
+    note: c.n ? `${c.n} ${dootText(c.n === 1 ? 'rating' : 'ratings')}` : dootText('waiting for ratings'),
   })),
 )
 
 const scoreText = computed(() => (solo.value?.n ? formatScore(solo.value.avg, props.content.scale) : '-'))
 const outOf = computed(() =>
-  props.content.scale.kind === 'numeric' ? `out of ${props.content.scale.max}` : '',
+  props.content.scale.kind === 'numeric' ? `${dootText('out of')} ${props.content.scale.max}` : '',
 )
 const fillPct = computed(() => {
   const c = solo.value
@@ -92,8 +97,8 @@ const spread = computed(() => {
   <!-- Open (score held back): only the count, so the reveal is still a reveal. -->
   <div v-if="hidden" class="rate-wait panel" aria-live="polite">
     <span class="rw-label">{{ cats.map((c) => c.label).join(' · ') }}</span>
-    <span class="rw-count"><b>{{ ratedCount }}</b> rating{{ ratedCount === 1 ? '' : 's' }} in</span>
-    <span class="rw-note">{{ state === 'open' ? 'The score shows when you reveal.' : 'Ratings are locked. Reveal when ready.' }}</span>
+    <span class="rw-count"><b>{{ ratedCount }}</b> {{ dootText(ratedCount === 1 ? 'rating in' : 'ratings in') }}</span>
+    <span class="rw-note">{{ state === 'open' ? dootText('The score shows when you reveal.') : dootText('Ratings are locked. Reveal when ready.') }}</span>
   </div>
 
   <!-- Reveal, one category: the judge's card. -->
@@ -104,13 +109,13 @@ const spread = computed(() => {
       <span v-if="outOf" class="rc-of">{{ outOf }}</span>
     </div>
     <div class="rc-track" aria-hidden="true"><span class="rc-fill" :style="{ width: `${fillPct}%` }" /></div>
-    <span class="rc-n mono">{{ solo.n ? `${solo.n} rating${solo.n === 1 ? '' : 's'}` : 'No ratings this round' }}</span>
-    <ol v-if="spread" class="rc-spread" :aria-label="`How the room voted on ${solo.label}`">
+    <span class="rc-n mono">{{ solo.n ? `${solo.n} ${dootText(solo.n === 1 ? 'rating' : 'ratings')}` : dootText('No ratings this round') }}</span>
+    <ol v-if="spread" class="rc-spread" :aria-label="formatMessage(dootText('How the room voted on {label}'), { label: solo.label })">
       <li v-for="s in spread" :key="s.label" :class="{ peak: s.peak }">
         <span class="sp-n">{{ s.count || '' }}</span>
         <span class="sp-bar"><i :style="{ height: `${s.h}%` }" /></span>
         <span class="sp-l">{{ s.label }}</span>
-        <span class="sr-only">{{ s.count }} rated it {{ s.label }}</span>
+        <span class="sr-only">{{ s.count }} {{ dootText('rated it') }} {{ s.label }}</span>
       </li>
     </ol>
   </div>

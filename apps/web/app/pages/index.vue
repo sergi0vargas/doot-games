@@ -1,5 +1,11 @@
 <script setup lang="ts">
-import { flagshipGames, gameCatalog } from '@doot-games/games/catalog'
+import { useDootText } from '@doot-games/ui/locale'
+
+/** Traducción de la interfaz. @author Sergio Vargas */
+const dootText = useDootText()
+const { $language: language } = useNuxtApp()
+
+import { familyGames, flagshipGames, gameCatalog } from '@doot-games/games/catalog'
 import { GameCover } from '@doot-games/ui'
 import { computed, ref } from 'vue'
 
@@ -7,6 +13,11 @@ const code = ref('')
 function join() {
   const c = code.value.trim().toUpperCase()
   if (c.length === 4) navigateTo(`/play/${c}`)
+}
+
+/** Traduce la ficha original sin modificar los juegos de la comunidad. */
+function localGame(game: (typeof flagshipGames)[number]) {
+  return { ...game, name: dootText(game.name), description: dootText(game.description) }
 }
 
 interface SavedGameSummary {
@@ -34,17 +45,18 @@ const fresh = computed(() =>
     .sort((a, b) => Number(b.featured) - Number(a.featured) || b.createdAt - a.createdAt)
     .slice(0, 8),
 )
-const typeName = (id: string) => gameCatalog.find((c) => c.id === id)?.name ?? id
+const typeName = (id: string) => dootText(gameCatalog.find((c) => c.id === id)?.name ?? id)
 
 // Games From Doot: lead with the marquee flagships in a hand-picked order, then the
 // rest alphabetically for a predictable, scannable rail.
 const FLAGSHIP_LEAD = ['retro-arcade', 'circuit-cypher', 'quiz-or-die', 'quip-clash', 'open-mic']
-const flagshipsSorted = [...flagshipGames].sort((a, b) => {
+const family = computed(() => familyGames.map(localGame))
+const flagshipsSorted = computed(() => flagshipGames.filter(game => !familyGames.includes(game)).map(localGame).sort((a, b) => {
   const ai = FLAGSHIP_LEAD.indexOf(a.id)
   const bi = FLAGSHIP_LEAD.indexOf(b.id)
   if (ai !== -1 || bi !== -1) return (ai === -1 ? Infinity : ai) - (bi === -1 ? Infinity : bi)
   return a.name.localeCompare(b.name)
-})
+}))
 
 useDootSeo({
   description:
@@ -57,55 +69,53 @@ useDootSeo({
     <div class="wrap">
       <section class="hero">
         <div class="hero-text">
-          <span class="tag"><i /> Host on a screen, play on your phone</span>
-          <h1>Put a game on the <span class="hl">big screen.</span> Everyone joins from their phone.</h1>
+          <span class="tag"><i /> {{ dootText('Host on a screen, play on your phone') }}</span>
+          <h1>{{ dootText('Put a game on the') }} <span class="hl">{{ dootText('big screen.') }}</span> {{ dootText('Everyone joins from their phone.') }}</h1>
           <p class="lead">
-            Doot runs party games for any room. Host trivia at the bar, guess characters at a con
-            panel, run a live poll in class, or start something silly on the TV. No app to install,
-            no account to play.
+            {{ dootText('Doot runs party games for any room. Host trivia at the bar, guess characters at a con panel, run a live poll in class, or start something silly on the TV. No app to install, no account to play.') }}
           </p>
           <div class="hero-cta">
             <div class="joinbig">
-              <input v-model="code" placeholder="ENTER CODE" maxlength="4" aria-label="Room code" @keyup.enter="join" @input="code = code.toUpperCase()" />
-              <button @click="join">Join</button>
+              <input v-model="code" :placeholder="dootText('ENTER CODE')" maxlength="4" :aria-label="dootText('Room code')" @keyup.enter="join" @input="code = code.toUpperCase()" />
+              <button @click="join">{{ dootText('Join') }}</button>
             </div>
-            <NuxtLink to="/explore" class="btn btn-primary btn-lg">Browse games</NuxtLink>
+            <NuxtLink to="/explore" class="btn btn-primary btn-lg">{{ dootText('Browse games') }}</NuxtLink>
           </div>
           <div class="hero-foot">
             <div class="facepile">
               <span style="background: #ff5a33">K</span><span style="background: #16c8b5">D</span>
               <span style="background: #5b79ff">S</span><span style="background: #ff73b3">M</span>
             </div>
-            <span>Hosted by panelists, bartenders, teachers, and friends</span>
+            <span>{{ dootText('Hosted by panelists, bartenders, teachers, and friends') }}</span>
           </div>
         </div>
         <div class="hero-vis" aria-hidden="true">
           <div class="float-badge fb-1">
-            <svg class="ic" viewBox="0 0 24 24" fill="none"><path d="M5 12l5 5L20 6" /></svg> Correct! +1
+            <svg class="ic" viewBox="0 0 24 24" fill="none"><path d="M5 12l5 5L20 6" /></svg> {{ dootText('Correct! +1') }}
           </div>
           <div class="screen">
             <div class="scr-top"><i /><i /><i /></div>
             <div class="scr-body">
-              <div class="scr-q">Who is this character?</div>
+              <div class="scr-q">{{ dootText('Who is this character?') }}</div>
               <div class="scr-img" />
               <div class="scr-opts">
-                <div class="scr-opt"><span class="fill" style="width: 64%" /><b>A</b><span>Sailor</span></div>
-                <div class="scr-opt"><b>B</b><span>Knight</span></div>
-                <div class="scr-opt"><b>C</b><span>Witch</span></div>
-                <div class="scr-opt"><b>D</b><span>Pilot</span></div>
+                <div class="scr-opt"><span class="fill" style="width: 64%" /><b>A</b><span>{{ dootText('Sailor') }}</span></div>
+                <div class="scr-opt"><b>B</b><span>{{ dootText('Knight') }}</span></div>
+                <div class="scr-opt"><b>C</b><span>{{ dootText('Witch') }}</span></div>
+                <div class="scr-opt"><b>D</b><span>{{ dootText('Pilot') }}</span></div>
               </div>
             </div>
           </div>
           <div class="phone">
             <div class="pscr">
-              <div class="ttl">Tap your answer</div>
-              <div class="opt sel">A. Sailor</div>
-              <div class="opt">B. Knight</div>
-              <div class="opt">C. Witch</div>
+              <div class="ttl">{{ dootText('Tap your answer') }}</div>
+              <div class="opt sel">{{ dootText('A. Sailor') }}</div>
+              <div class="opt">{{ dootText('B. Knight') }}</div>
+              <div class="opt">{{ dootText('C. Witch') }}</div>
             </div>
           </div>
           <div class="float-badge fb-2">
-            <svg class="ic" viewBox="0 0 24 24" fill="currentColor" stroke="none"><path d="M12 2l2.4 7.4H22l-6 4.5 2.3 7.1L12 16.6 5.7 21l2.3-7.1-6-4.5h7.6z" /></svg> 28 voted
+            <svg class="ic" viewBox="0 0 24 24" fill="currentColor" stroke="none"><path d="M12 2l2.4 7.4H22l-6 4.5 2.3 7.1L12 16.6 5.7 21l2.3-7.1-6-4.5h7.6z" /></svg> {{ dootText('28 voted') }}
           </div>
         </div>
       </section>
@@ -113,8 +123,8 @@ useDootSeo({
       <!-- Games From Doot: ready to play -->
       <section class="section">
         <div class="section-head">
-          <div><span class="kicker">Ready to play</span><h2>Games From Doot</h2></div>
-          <NuxtLink class="more" to="/explore">See all &rarr;</NuxtLink>
+          <div><span class="kicker">{{ dootText('Ready to play') }}</span><h2>{{ dootText('Games From Doot') }}</h2></div>
+          <NuxtLink class="more" to="/explore">{{ dootText('See all →') }}</NuxtLink>
         </div>
         <div class="rail">
           <NuxtLink v-for="g in flagshipsSorted" :key="g.id" :to="`/game/${g.id}`" class="card rail-card">
@@ -122,7 +132,25 @@ useDootSeo({
             <div class="card-body">
               <div class="card-title">{{ g.name }}</div>
               <p class="rail-desc">{{ g.description }}</p>
-              <span class="card-cta">Host now &rarr;</span>
+              <span class="card-cta">{{ dootText('Host now →') }}</span>
+            </div>
+          </NuxtLink>
+        </div>
+      </section>
+
+      <!-- Colección familiar con acceso a los seis juegos. Autor Sergio Vargas. -->
+      <section id="family" class="section">
+        <div class="section-head">
+          <div><span class="kicker">{{ dootText('Category') }}</span><h2>{{ dootText('Family Game Night') }}</h2></div>
+          <NuxtLink class="more" to="/explore?category=family">{{ dootText('See all →') }}</NuxtLink>
+        </div>
+        <div class="grid">
+          <NuxtLink v-for="g in family" :key="g.id" :to="`/game/${g.id}`" class="card">
+            <GameCover :title="g.name" :type="g.id" />
+            <div class="card-body">
+              <div class="card-title">{{ g.name }}</div>
+              <p class="rail-desc">{{ g.description }}</p>
+              <span class="card-cta">{{ dootText('Host now →') }}</span>
             </div>
           </NuxtLink>
         </div>
@@ -131,20 +159,20 @@ useDootSeo({
       <!-- Fresh from creators (right after the flagships; only once there's a real shelf) -->
       <section v-if="enoughCommunity" class="section">
         <div class="section-head">
-          <div><span class="kicker">New this week</span><h2>Fresh from creators</h2></div>
-          <NuxtLink class="more" to="/explore">See all &rarr;</NuxtLink>
+          <div><span class="kicker">{{ dootText('New this week') }}</span><h2>{{ dootText('Fresh from creators') }}</h2></div>
+          <NuxtLink class="more" to="/explore">{{ dootText('See all →') }}</NuxtLink>
         </div>
         <div class="rail">
           <div v-for="g in fresh" :key="g.id" class="card rail-card card-link">
             <NuxtLink :to="`/g/${g.id}`" class="card-stretch" :aria-label="`${g.title}, view and host`" />
             <GameCover :title="g.title" :type="g.pluginId" :image="g.coverImage" />
-            <span v-if="g.featured" class="feat-badge">Featured</span>
+            <span v-if="g.featured" class="feat-badge">{{ dootText('Featured') }}</span>
             <div class="card-body">
               <div class="card-title">{{ g.title }}</div>
               <p v-if="g.description" class="rail-desc">{{ g.description }}</p>
               <div v-else class="card-meta"><span class="badge type">{{ typeName(g.pluginId) }}</span></div>
-              <NuxtLink v-if="g.authorHandle" :to="`/u/@${g.authorHandle}`" class="card-by card-by-link">by @{{ g.authorHandle }}</NuxtLink>
-              <p v-else-if="g.authorName" class="card-by">by {{ g.authorName }}</p>
+              <NuxtLink v-if="g.authorHandle" :to="`/u/@${g.authorHandle}`" class="card-by card-by-link">{{ dootText('by @') }}{{ g.authorHandle }}</NuxtLink>
+              <p v-else-if="g.authorName" class="card-by">{{ dootText('by') }} {{ g.authorName }}</p>
             </div>
           </div>
         </div>
@@ -152,7 +180,7 @@ useDootSeo({
 
       <!-- How Doot works: the three-step flow -->
       <section class="section how">
-        <div class="section-head"><div><span class="kicker">Three steps</span><h2>How Doot works</h2></div></div>
+        <div class="section-head"><div><span class="kicker">{{ dootText('Three steps') }}</span><h2>{{ dootText('How Doot works') }}</h2></div></div>
         <div class="how-steps">
           <div class="how-step" style="--accent: var(--c4)">
             <div class="how-top">
@@ -161,8 +189,8 @@ useDootSeo({
               </div>
               <span class="how-num">1</span>
             </div>
-            <h4>Pick or make a game</h4>
-            <p>Grab a Game From Doot or build your own. Choose a theme that styles the lobby and the whole game.</p>
+            <h4>{{ dootText('Pick or make a game') }}</h4>
+            <p>{{ dootText('Grab a Game From Doot or build your own. Choose a theme that styles the lobby and the whole game.') }}</p>
           </div>
           <div class="how-step" style="--accent: var(--c2)">
             <div class="how-top">
@@ -171,8 +199,8 @@ useDootSeo({
               </div>
               <span class="how-num">2</span>
             </div>
-            <h4>Put it on the big screen</h4>
-            <p>Open it on a TV, a projector, or a shared laptop. A join code and QR appear for the room.</p>
+            <h4>{{ dootText('Put it on the big screen') }}</h4>
+            <p>{{ dootText('Open it on a TV, a projector, or a shared laptop. A join code and QR appear for the room.') }}</p>
           </div>
           <div class="how-step" style="--accent: var(--primary)">
             <div class="how-top">
@@ -181,8 +209,8 @@ useDootSeo({
               </div>
               <span class="how-num">3</span>
             </div>
-            <h4>Everyone plays along</h4>
-            <p>The crowd joins from their phones, answers each round, and the results pop on screen.</p>
+            <h4>{{ dootText('Everyone plays along') }}</h4>
+            <p>{{ dootText('The crowd joins from their phones, answers each round, and the results pop on screen.') }}</p>
           </div>
         </div>
       </section>
@@ -190,29 +218,27 @@ useDootSeo({
       <!-- Build a custom game: the differentiator, with a peek at the editor's rounds -->
       <section class="section">
         <div class="section-head">
-          <div><span class="kicker">Make your own</span><h2>Build a custom game</h2></div>
-          <NuxtLink class="more" to="/create">More ways to create &rarr;</NuxtLink>
+          <div><span class="kicker">{{ dootText('Make your own') }}</span><h2>{{ dootText('Build a custom game') }}</h2></div>
+          <NuxtLink class="more" to="/create">{{ dootText('More ways to create →') }}</NuxtLink>
         </div>
         <div class="cbuild card-link">
-          <NuxtLink to="/editor/custom" class="card-stretch" aria-label="Open the custom game builder" />
+          <NuxtLink to="/editor/custom" class="card-stretch" :aria-label="dootText('Open the custom game builder')" />
           <div class="cbuild-text">
             <p class="cbuild-lead">
-              A game is a stack of rounds, and you pick the mix. Trivia, polls, drawing, write-and-vote,
-              hot takes, and more, all in one game. Choose a theme, drop in your content, and host it.
-              No account needed to host.
+              {{ dootText('A game is a stack of rounds, and you pick the mix. Trivia, polls, drawing, write-and-vote, hot takes, and more, all in one game. Choose a theme, drop in your content, and host it. No account needed to host.') }}
             </p>
             <div class="cbuild-actions">
-              <span class="btn btn-primary btn-lg">Open the builder &rarr;</span>
-              <NuxtLink to="/create" class="cbuild-sub">or start from a single round type &rarr;</NuxtLink>
+              <span class="btn btn-primary btn-lg">{{ dootText('Open the builder →') }}</span>
+              <NuxtLink to="/create" class="cbuild-sub">{{ dootText('or start from a single round type →') }}</NuxtLink>
             </div>
           </div>
           <div class="cbuild-shot">
             <img
-              src="/home-editor.jpg"
+              :src="language === 'es-CO' ? '/home-editor-co.jpg' : '/home-editor.jpg'"
               width="1600"
               height="1295"
               loading="lazy"
-              alt="The Doot builder editing a custom game: a rounds rail with poll, guess, hivemind, and survey rounds, the survey round open for editing, and a live phone preview beside it."
+              :alt="dootText('Doot game editor with rounds and a live preview on a phone.')"
             />
           </div>
         </div>
@@ -461,6 +487,11 @@ useDootSeo({
   color: var(--primary);
   font-weight: 700;
   font-size: 14px;
+}
+@media (min-width: 960px) {
+  #family .grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
 }
 .rail {
   display: flex;

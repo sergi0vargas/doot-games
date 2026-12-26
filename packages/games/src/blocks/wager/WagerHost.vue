@@ -1,4 +1,9 @@
 <script setup lang="ts">
+import { useDootText } from '@doot-games/ui/locale'
+
+/** Traducción de la interfaz. @author Sergio Vargas */
+const dootText = useDootText()
+
 /** Big-screen Wager view: a locked-in count while players bet, then the correct
  *  answer (and a quick tally of how the room bet) at reveal. */
 import type { RoundState } from '@doot-games/engine'
@@ -37,12 +42,12 @@ const counts = computed(() => {
            slashed zero that reads like a crossed-out mark, not "none yet". -->
       <div v-if="locked > 0" class="big-count">
         <span class="num mono">{{ locked }}</span>
-        <span class="lbl">bets placed</span>
+        <span class="lbl">{{ dootText('bets placed') }}</span>
       </div>
-      <p class="hint">{{ locked > 0 ? 'Bet big on the ones you know…' : 'Waiting for the first bet…' }}</p>
+      <p class="hint">{{ locked > 0 ? dootText('Bet big on the ones you know…') : dootText('Waiting for the first bet…') }}</p>
     </template>
     <template v-else>
-      <p class="kicker">The answer</p>
+      <p class="kicker">{{ dootText('The answer') }}</p>
       <OptionGrid :options="content.options" :counts="counts" :correct="correctIndex" revealed />
     </template>
   </div>

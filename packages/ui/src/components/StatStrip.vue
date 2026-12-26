@@ -1,4 +1,7 @@
 <script setup lang="ts">
+import { useDootText } from '../locale'
+/** Localiza las etiquetas del resumen sin cambiar los valores. @author Sergio Vargas */
+const dootText = useDootText()
 /** A row of headline stat cards. Reads the SDK's StatItem shape. */
 interface Stat {
   label: string
@@ -20,7 +23,7 @@ withDefaults(
   <div class="statrow" :class="{ compact }">
     <div v-for="(s, i) in stats" :key="i" class="stat panel">
       <div class="sv">{{ s.value }}</div>
-      <div class="sl">{{ s.label }}</div>
+      <div class="sl">{{ dootText(s.label) }}</div>
     </div>
   </div>
 </template>

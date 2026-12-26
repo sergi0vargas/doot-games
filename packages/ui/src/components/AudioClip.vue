@@ -1,4 +1,9 @@
 <script setup lang="ts">
+import { formatMessage, useDootText } from '../locale'
+
+/** Traducción de la interfaz. @author Sergio Vargas */
+const dootText = useDootText()
+
 /**
  * A themed audio-clip player for trivia prompts ("Name That Tune"). It wraps a
  * native <audio> element with a play/pause button + a seek bar, so it is:
@@ -75,7 +80,7 @@ function fmt(s: number): string {
       <button
         type="button"
         class="clip-btn"
-        :aria-label="playing ? 'Pause' : 'Play'"
+        :aria-label="playing ? dootText('Pause') : dootText('Play')"
         :aria-pressed="playing"
         @click="toggle"
       >
@@ -91,13 +96,13 @@ function fmt(s: number): string {
           max="100"
           step="0.5"
           :value="pct"
-          :aria-label="`Seek ${label}`"
+          :aria-label="formatMessage(dootText('Seek {label}'), { label: label })"
           @input="onSeek"
         />
         <span class="clip-time mono">{{ fmt(cur) }} / {{ fmt(dur) }}</span>
       </div>
     </template>
-    <p v-else class="clip-dead">Couldn't load the audio clip.</p>
+    <p v-else class="clip-dead">{{ dootText('Couldn\'t load the audio clip.') }}</p>
   </div>
 </template>
 

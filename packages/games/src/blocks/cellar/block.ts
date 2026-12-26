@@ -1,3 +1,4 @@
+import { useDootText } from '@doot-games/ui/locale'
 /**
  * Cellar block, the parked round for QUIZ OR DIE (the Trivia-Murder-Party-style
  * horror show). Like Truth or Share's `spotlight` and Circuit Cypher's `bars`, it
@@ -54,16 +55,18 @@ const pill =
 const CellarPlayer = defineComponent({
   name: 'CellarPlayerPreview',
   props: { content: { type: Object as PropType<CellarContent>, default: () => ({}) } },
+  /** Traduce la vista previa de la ronda en el editor. @author Sergio Vargas */
   setup() {
+    const dootText = useDootText()
     return () =>
       h('div', { style: 'display:flex;flex-direction:column;gap:14px;text-align:center' }, [
-        h('div', { style: 'font-weight:800;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--mute)' }, 'Quiz or Die'),
-        h('p', { style: 'margin:0;font-size:15px;line-height:1.5;color:var(--ink-soft)' }, 'Your phone is your buzzer. Tap the answer before the clock runs out. Get it wrong and the host drags you to the Cellar for a little game of chance.'),
+        h('div', { style: 'font-weight:800;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--mute)' }, dootText('Quiz or Die')),
+        h('p', { style: 'margin:0;font-size:15px;line-height:1.5;color:var(--ink-soft)' }, dootText('Your phone is your buzzer. Tap the answer before the clock runs out. Get it wrong and the host drags you to the Cellar for a little game of chance.')),
         h('div', { style: 'display:grid;grid-template-columns:1fr 1fr;gap:8px' }, [
-          h('span', { style: 'padding:14px;border-radius:12px;font-weight:800;background:var(--surface-2);border:var(--bd) solid var(--line-soft)' }, '1  Red Sea'),
-          h('span', { style: 'padding:14px;border-radius:12px;font-weight:800;background:var(--surface-2);border:var(--bd) solid var(--line-soft)' }, '2  Black Sea'),
-          h('span', { style: 'padding:14px;border-radius:12px;font-weight:800;background:var(--surface-2);border:var(--bd) solid var(--line-soft)' }, '3  Bering Sea'),
-          h('span', { style: 'padding:14px;border-radius:12px;font-weight:800;background:var(--surface-2);border:var(--bd) solid var(--line-soft)' }, '4  Caspian Sea'),
+          h('span', { style: 'padding:14px;border-radius:12px;font-weight:800;background:var(--surface-2);border:var(--bd) solid var(--line-soft)' }, dootText('1  Red Sea')),
+          h('span', { style: 'padding:14px;border-radius:12px;font-weight:800;background:var(--surface-2);border:var(--bd) solid var(--line-soft)' }, dootText('2  Black Sea')),
+          h('span', { style: 'padding:14px;border-radius:12px;font-weight:800;background:var(--surface-2);border:var(--bd) solid var(--line-soft)' }, dootText('3  Bering Sea')),
+          h('span', { style: 'padding:14px;border-radius:12px;font-weight:800;background:var(--surface-2);border:var(--bd) solid var(--line-soft)' }, dootText('4  Caspian Sea')),
         ]),
       ])
   },
@@ -71,18 +74,20 @@ const CellarPlayer = defineComponent({
 const CellarHost = defineComponent({
   name: 'CellarHostPreview',
   props: { content: { type: Object as PropType<CellarContent>, default: () => ({}) } },
+  /** Traduce la vista previa de la ronda en el editor. @author Sergio Vargas */
   setup(props) {
+    const dootText = useDootText()
     return () => {
       const q = props.content?.qPerGame ?? 7
       const t = props.content?.answerTime ?? 12
       return h('div', { style: 'text-align:center;display:flex;flex-direction:column;gap:14px;align-items:center' }, [
-        h('div', { style: 'font-family:var(--font-horror-disp, var(--font-display, inherit));font-size:30px;font-weight:800;letter-spacing:1px' }, 'QUIZ OR DIE'),
-        h('p', { style: 'margin:0;font-size:15px;color:var(--ink-soft);max-width:40ch;line-height:1.5' }, 'A deadly little quiz show. Answer correctly and you walk free. Answer wrong and you meet the host in the Cellar, where a game of chance decides if you live. The last one out the door wins.'),
+        h('div', { style: 'font-family:var(--font-horror-disp, var(--font-display, inherit));font-size:30px;font-weight:800;letter-spacing:1px' }, dootText('QUIZ OR DIE')),
+        h('p', { style: 'margin:0;font-size:15px;color:var(--ink-soft);max-width:40ch;line-height:1.5' }, dootText('A deadly little quiz show. Answer correctly and you walk free. Answer wrong and you meet the host in the Cellar, where a game of chance decides if you live. The last one out the door wins.')),
         h('div', { style: 'display:flex;gap:10px' }, [
-          h('span', { style: pill }, `${q} questions`),
-          h('span', { style: pill }, `${t}s clock`),
+          h('span', { style: pill }, `${q} ${dootText('questions')}`),
+          h('span', { style: pill }, `${t} ${dootText('s clock')}`),
         ]),
-        h('p', { style: 'margin:0;font-size:13px;color:var(--mute)' }, 'Host this game to run the live show.'),
+        h('p', { style: 'margin:0;font-size:13px;color:var(--mute)' }, dootText('Host this game to run the live show.')),
       ])
     }
   },

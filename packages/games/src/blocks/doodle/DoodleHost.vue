@@ -1,4 +1,9 @@
 <script setup lang="ts">
+import { useDootText } from '@doot-games/ui/locale'
+
+/** Traducción de la interfaz. @author Sergio Vargas */
+const dootText = useDootText()
+
 /**
  * Big-screen view for a doodle round. Shows ONLY the round prompt and progress, never
  * any player's drawing or text (each is secret to the player who holds it). The
@@ -32,16 +37,16 @@ const sub = computed(() => {
 
 <template>
   <div class="doodle-host">
-    <div class="step">Round {{ step }} of {{ total }}</div>
+    <div class="step">{{ dootText('Round') }} {{ step }} {{ dootText('of') }} {{ total }}</div>
     <template v-if="passing">
       <div class="glyph" aria-hidden="true">~</div>
-      <h2 class="title">Passing your doodles along...</h2>
-      <p class="sub">Each chain moves one seat. The next player builds on what just got made.</p>
+      <h2 class="title">{{ dootText('Passing your doodles along...') }}</h2>
+      <p class="sub">{{ dootText('Each chain moves one seat. The next player builds on what just got made.') }}</p>
     </template>
     <template v-else>
       <div class="glyph" aria-hidden="true">~</div>
-      <h2 class="title">{{ title }}</h2>
-      <p class="sub">{{ sub }}</p>
+      <h2 class="title">{{ dootText(title) }}</h2>
+      <p class="sub">{{ dootText(sub) }}</p>
     </template>
   </div>
 </template>

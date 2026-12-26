@@ -1,4 +1,9 @@
 <script setup lang="ts">
+import { useDootText } from '@doot-games/ui/locale'
+
+/** Traducción de la interfaz. @author Sergio Vargas */
+const dootText = useDootText()
+
 /**
  * QUIZ OR DIE phone surface. It reads the host's retained `/x/show` and renders the
  * controller for the current phase and the player's own fate:
@@ -118,33 +123,33 @@ const amGhost = computed(() => me.value?.alive === false)
 
 <template>
   <div class="qod-player" aria-live="polite">
-    <div v-if="!room.ready.value" class="big">Joining…</div>
+    <div v-if="!room.ready.value" class="big">{{ dootText('Joining…') }}</div>
 
     <div v-else-if="room.phase.value === 'lobby'" class="big">
-      <h2>You're in the house</h2>
+      <h2>{{ dootText('You\'re in the house') }}</h2>
       <template v-if="room.isDriver.value">
-        <p>You're the MC. Send everyone in when they've checked in.</p>
+        <p>{{ dootText('You\'re the MC. Send everyone in when they\'ve checked in.') }}</p>
         <button
           type="button"
           class="btn btn-primary btn-block btn-lg"
           :disabled="room.players.value.length < 2"
           @click="room.sendControl('start')"
         >
-          Enter the house →
+          {{ dootText('Enter the house →') }}
         </button>
-        <p v-if="room.players.value.length < 2" class="hint">Need at least two players.</p>
+        <p v-if="room.players.value.length < 2" class="hint">{{ dootText('Need at least two players.') }}</p>
       </template>
-      <p v-else>Keep this open. You'll answer trivia here. Get it wrong and the host comes for you.</p>
+      <p v-else>{{ dootText('Keep this open. You\'ll answer trivia here. Get it wrong and the host comes for you.') }}</p>
     </div>
 
     <template v-else-if="room.phase.value === 'results' && room.results.value">
       <GameResults :results="room.results.value as any" :me="room.me.value.id" compact />
-      <a class="btn btn-ghost btn-block" href="/">Back to start</a>
+      <a class="btn btn-ghost btn-block" href="/">{{ dootText('Back to start') }}</a>
     </template>
 
     <div v-else-if="!show || !joined" class="big">
-      <h2>Spectating</h2>
-      <p>This show already started. Watch the big screen, you're in on the next one.</p>
+      <h2>{{ dootText('Spectating') }}</h2>
+      <p>{{ dootText('This show already started. Watch the big screen, you\'re in on the next one.') }}</p>
     </div>
 
     <!-- your doll badge -->
@@ -153,7 +158,7 @@ const amGhost = computed(() => me.value?.alive === false)
         <div class="me-doll" v-html="amAlive ? doll(me!.shape, me!.color) : ghostDoll(me!.color)" />
         <div class="me-info">
           <span class="me-name">{{ me!.name }}</span>
-          <span class="me-state">{{ !amAlive ? 'Ghost' : amAtRisk ? 'In the Cellar' : 'Alive' }} · ${{ me!.money }}</span>
+          <span class="me-state">{{ !amAlive ? dootText('Ghost') : amAtRisk ? dootText('In the Cellar') : dootText('Alive') }} · ${{ me!.money }}</span>
         </div>
       </div>
 
@@ -167,97 +172,97 @@ const amGhost = computed(() => me.value?.alive === false)
               <span class="n">{{ i + 1 }}</span>{{ o }}
             </button>
           </div>
-          <p v-if="sent" class="hint">Locked in. Pray.</p>
+          <p v-if="sent" class="hint">{{ dootText('Locked in. Pray.') }}</p>
         </template>
-        <div v-else class="big"><h2>You're a ghost</h2><p>Watch the living squirm on the big screen.</p></div>
+        <div v-else class="big"><h2>{{ dootText('You\'re a ghost') }}</h2><p>{{ dootText('Watch the living squirm on the big screen.') }}</p></div>
       </template>
 
       <!-- REVEAL -->
       <div v-else-if="phase === 'reveal'" class="big">
         <template v-if="amAlive && show.reveal && myAnswer === show.reveal.correct">
-          <h2 class="good">Correct</h2><p>+$1000. You live. For now.</p>
+          <h2 class="good">{{ dootText('Correct') }}</h2><p>{{ dootText('+$1000. You live. For now.') }}</p>
         </template>
         <template v-else-if="amAlive && amAtRisk">
-          <h2 class="bad">Wrong</h2><p>Down to the Cellar with you.</p>
+          <h2 class="bad">{{ dootText('Wrong') }}</h2><p>{{ dootText('Down to the Cellar with you.') }}</p>
         </template>
-        <template v-else><h2>Watch the screen</h2></template>
-        <p v-if="revealedAnswer" class="hint">The answer was <b>{{ revealedAnswer }}</b>.</p>
+        <template v-else><h2>{{ dootText('Watch the screen') }}</h2></template>
+        <p v-if="revealedAnswer" class="hint">{{ dootText('The answer was') }} <b>{{ revealedAnswer }}</b>.</p>
       </div>
 
       <!-- CELLAR -->
       <template v-else-if="phase === 'cellar' && cellar">
         <template v-if="!amAtRisk">
-          <div class="big"><h2>The Cellar</h2><p>You're safe up here. Watch them sweat.</p></div>
+          <div class="big"><h2>{{ dootText('The Cellar') }}</h2><p>{{ dootText('You\'re safe up here. Watch them sweat.') }}</p></div>
         </template>
         <!-- entering the cellar (no minigame chosen yet) -->
         <template v-else-if="cellar.step === 'intro'">
-          <div class="big"><h2 class="bad">Down to the Cellar</h2><p>A little game decides if you live. Watch the big screen.</p></div>
+          <div class="big"><h2 class="bad">{{ dootText('Down to the Cellar') }}</h2><p>{{ dootText('A little game decides if you live. Watch the big screen.') }}</p></div>
         </template>
         <!-- chalice -->
         <template v-else-if="cellar.game === 'chalice'">
-          <h2 class="q">Pick a cup. One of them bites back.</h2>
+          <h2 class="q">{{ dootText('Pick a cup. One of them bites back.') }}</h2>
           <div class="cup-grid">
             <button v-for="i in cellar.cups ?? 0" :key="i" type="button" class="cup-btn" :class="{ on: myAnswer === i - 1, locked: sent }" :disabled="sent || cellar.step !== 'choose'" @click="pickCup(i - 1)">{{ i }}</button>
           </div>
-          <p v-if="sent" class="hint">Bottoms up.</p>
+          <p v-if="sent" class="hint">{{ dootText('Bottoms up.') }}</p>
         </template>
         <!-- wheel -->
         <template v-else-if="cellar.game === 'wheel'">
           <template v-if="amActive">
-            <h2 class="q">The Reaper's Wheel</h2>
-            <button type="button" class="btn btn-primary btn-block btn-lg" :disabled="sent" @click="spin">{{ sent ? 'Spinning…' : 'SPIN' }}</button>
+            <h2 class="q">{{ dootText('The Reaper\'s Wheel') }}</h2>
+            <button type="button" class="btn btn-primary btn-block btn-lg" :disabled="sent" @click="spin">{{ sent ? dootText('Spinning…') : dootText('SPIN') }}</button>
           </template>
-          <div v-else class="big"><h2>Wait your turn</h2><p>The wheel is spinning for someone else.</p></div>
+          <div v-else class="big"><h2>{{ dootText('Wait your turn') }}</h2><p>{{ dootText('The wheel is spinning for someone else.') }}</p></div>
         </template>
         <!-- dice -->
         <template v-else-if="cellar.game === 'dice'">
           <template v-if="amActive">
-            <h2 class="q">Roll {{ cellar.higher ? 'higher' : 'lower' }} than {{ cellar.target }}</h2>
-            <button type="button" class="btn btn-primary btn-block btn-lg" :disabled="sent" @click="roll">{{ sent ? 'Rolling…' : 'ROLL' }}</button>
+            <h2 class="q">{{ dootText('Roll') }} {{ cellar.higher ? dootText('higher') : dootText('lower') }} {{ dootText('than') }} {{ cellar.target }}</h2>
+            <button type="button" class="btn btn-primary btn-block btn-lg" :disabled="sent" @click="roll">{{ sent ? dootText('Rolling…') : dootText('ROLL') }}</button>
           </template>
-          <div v-else class="big"><h2>Wait your turn</h2><p>The bones are rolling for someone else.</p></div>
+          <div v-else class="big"><h2>{{ dootText('Wait your turn') }}</h2><p>{{ dootText('The bones are rolling for someone else.') }}</p></div>
         </template>
         <!-- money -->
         <template v-else-if="cellar.game === 'money'">
-          <h2 class="q">Take the money?</h2>
+          <h2 class="q">{{ dootText('Take the money?') }}</h2>
           <div class="two">
-            <button type="button" class="btn btn-primary btn-lg" :class="{ on: myAnswer === 1 }" :disabled="sent" @click="money(true)">Take it</button>
-            <button type="button" class="btn btn-ghost btn-lg" :class="{ on: myAnswer === 0 }" :disabled="sent" @click="money(false)">Walk away</button>
+            <button type="button" class="btn btn-primary btn-lg" :class="{ on: myAnswer === 1 }" :disabled="sent" @click="money(true)">{{ dootText('Take it') }}</button>
+            <button type="button" class="btn btn-ghost btn-lg" :class="{ on: myAnswer === 0 }" :disabled="sent" @click="money(false)">{{ dootText('Walk away') }}</button>
           </div>
-          <p v-if="sent" class="hint">Choice made.</p>
+          <p v-if="sent" class="hint">{{ dootText('Choice made.') }}</p>
         </template>
       </template>
 
       <!-- DEATH -->
       <div v-else-if="phase === 'death'" class="big">
-        <h2 v-if="show.death?.pid === myId" class="bad">You died</h2>
-        <h2 v-else>The Cellar claims another</h2>
-        <p>Watch the big screen.</p>
+        <h2 v-if="show.death?.pid === myId" class="bad">{{ dootText('You died') }}</h2>
+        <h2 v-else>{{ dootText('The Cellar claims another') }}</h2>
+        <p>{{ dootText('Watch the big screen.') }}</p>
       </div>
 
       <!-- FINALE -->
       <template v-else-if="phase === 'finale' && finale">
         <template v-if="amRacing && finale.cat">
-          <div class="kicker">{{ amGhost ? 'Chase them down' : 'Run for the door' }} · {{ finale.cat }}</div>
-          <h2 class="q">Tap every answer that belongs</h2>
+          <div class="kicker">{{ amGhost ? dootText('Chase them down') : dootText('Run for the door') }} · {{ finale.cat }}</div>
+          <h2 class="q">{{ dootText('Tap every answer that belongs') }}</h2>
           <div class="opts">
             <button v-for="(o, i) in finale.opts" :key="i" type="button" class="opt" :class="{ on: finPicks.includes(i), locked: sent || finale.reveal, good: finale.reveal && finale.ok?.[i] }" :disabled="sent || finale.reveal" @click="toggleFin(i)">{{ o.t }}</button>
           </div>
-          <button v-if="!sent && !finale.reveal" type="button" class="btn btn-primary btn-block btn-lg" @click="sendFin">Lock in</button>
-          <p v-else-if="sent" class="hint">Locked in. {{ amGhost ? 'Gain on them.' : 'Run!' }}</p>
+          <button v-if="!sent && !finale.reveal" type="button" class="btn btn-primary btn-block btn-lg" @click="sendFin">{{ dootText('Lock in') }}</button>
+          <p v-else-if="sent" class="hint">{{ dootText('Locked in.') }} {{ amGhost ? dootText('Gain on them.') : dootText('Run!') }}</p>
         </template>
         <div v-else class="big">
-          <h2>{{ amRacing ? 'Watch the screen' : 'You are out' }}</h2>
-          <p>{{ amRacing ? 'The next category is coming.' : 'The dark took you. Watch the finish.' }}</p>
+          <h2>{{ amRacing ? dootText('Watch the screen') : dootText('You are out') }}</h2>
+          <p>{{ amRacing ? dootText('The next category is coming.') : dootText('The dark took you. Watch the finish.') }}</p>
         </div>
       </template>
 
       <!-- ENDING -->
       <div v-else class="big">
         <template v-if="phase === 'ending' && show.ending?.survivors?.includes(myId)">
-          <h2 class="good">You escaped</h2><p>Out the door. Alive. The host hates a loose end.</p>
+          <h2 class="good">{{ dootText('You escaped') }}</h2><p>{{ dootText('Out the door. Alive. The host hates a loose end.') }}</p>
         </template>
-        <template v-else><h2>Watch the big screen</h2></template>
+        <template v-else><h2>{{ dootText('Watch the big screen') }}</h2></template>
       </div>
     </template>
   </div>

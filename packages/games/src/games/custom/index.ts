@@ -18,6 +18,7 @@ import { fibBlock } from '../../blocks/fibvote/block'
 import { fillBlock } from '../../blocks/fill/block'
 import { guessBlock } from '../../blocks/guess/block'
 import { hivemindBlock } from '../../blocks/hivemind/block'
+import { knowMeBlock } from '../../blocks/knowme/block'
 import { mostLikelyBlock } from '../../blocks/mostlikely/block'
 import { photoVoteBlock } from '../../blocks/photovote/block'
 import { pollBlock } from '../../blocks/poll/block'
@@ -66,6 +67,7 @@ export const custom = defineGame({
     drawVoteBlock,
     hivemindBlock,
     mostLikelyBlock,
+    knowMeBlock,
     ballparkBlock,
     buzzerBlock,
     collectBlock,

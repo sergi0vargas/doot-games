@@ -15,7 +15,7 @@ import { chromium } from 'playwright'
 const here = dirname(fileURLToPath(import.meta.url))
 const out = resolve(here, '../apps/web/public/og.png')
 
-const html = `<!doctype html>
+export const html = `<!doctype html>
 <html><head><meta charset="utf-8">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -90,15 +90,18 @@ const html = `<!doctype html>
   <div class="badges"><span class="chip c2">poll</span><span class="chip c3">draw</span><span class="chip c4">trivia</span></div>
 </body></html>`
 
-const browser = await chromium.launch()
-const page = await browser.newPage({ viewport: { width: 1200, height: 630 }, deviceScaleFactor: 1 })
-await page.setContent(html, { waitUntil: 'networkidle' })
-try {
-  await page.evaluate(() => document.fonts.ready)
-} catch {
-  /* fonts API may be unavailable; system fallback is fine */
+/** Permite reutilizar la plantilla sin sobrescribir las imágenes en inglés. @author Sergio Vargas */
+if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+  const browser = await chromium.launch()
+  const page = await browser.newPage({ viewport: { width: 1200, height: 630 }, deviceScaleFactor: 1 })
+  await page.setContent(html, { waitUntil: 'networkidle' })
+  try {
+    await page.evaluate(() => document.fonts.ready)
+  } catch {
+    /* fonts API may be unavailable; system fallback is fine */
+  }
+  await page.waitForTimeout(400)
+  await page.screenshot({ path: out, type: 'png' })
+  await browser.close()
+  console.log('wrote', out)
 }
-await page.waitForTimeout(400)
-await page.screenshot({ path: out, type: 'png' })
-await browser.close()
-console.log('wrote', out)

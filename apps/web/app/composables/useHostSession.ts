@@ -1,3 +1,5 @@
+import type { ColombiaLevel } from '../utils/trivia-colombia'
+import type { CategorySelection } from '@doot-games/sdk'
 import { makeRoomCode } from '@doot-games/engine'
 
 /**
@@ -37,7 +39,13 @@ const MAX_IDLE_MS = 6 * 60 * 60 * 1000
  *  (a pooled game re-samples deterministically off the room code + round count) and
  *  can therefore resume mid-game instead of resetting. See HostRoom + tryResumeMidGame. */
 export interface HostLobby {
+  /** Dificultad elegida antes de abrir las preguntas. @author Sergio Vargas */
+  colombiaLevel?: ColombiaLevel | 'off'
   roundCount?: number
+  /** Posición del mazo integrado al repetir en la misma sala. @author Sergio Vargas */
+  roundOffset?: number
+  /** Selección independiente por juego, también en las sesiones. @author Sergio Vargas */
+  categoryRounds?: Record<string, CategorySelection>
   timersOff?: boolean
   contentFilter?: string
   /** A fingerprint of the game config that was running, so a reload that builds a

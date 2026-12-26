@@ -1,4 +1,9 @@
 <script setup lang="ts">
+import { useDootText } from '@doot-games/ui/locale'
+
+/** Traducción de la interfaz. @author Sergio Vargas */
+const dootText = useDootText()
+
 // Browse + manage your saved session lineups (playlists). A lineup is created from
 // the session builder (/host/session -> "Save lineup"); here you host or delete them.
 useDootSeo({ title: 'Session lineups', description: 'Save a night of Doot games and host it any time.' })
@@ -24,28 +29,28 @@ async function remove(id: string) {
   <main class="wrap pls">
     <header class="pls-head">
       <div>
-        <h1>Session lineups</h1>
-        <p class="lead">Save a night of games and host it back to back in one room.</p>
+        <h1>{{ dootText('Session lineups') }}</h1>
+        <p class="lead">{{ dootText('Save a night of games and host it back to back in one room.') }}</p>
       </div>
-      <NuxtLink to="/host/session" class="btn btn-primary">Build a session</NuxtLink>
+      <NuxtLink to="/host/session" class="btn btn-primary">{{ dootText('Build a session') }}</NuxtLink>
     </header>
 
     <ul v-if="mine.length" class="pls-list">
       <li v-for="p in mine" :key="p.id" class="pls-card panel">
         <div class="pls-info">
           <h3>{{ p.name }}</h3>
-          <p class="pls-meta">{{ p.gameCount }} {{ p.gameCount === 1 ? 'game' : 'games' }} · {{ p.visibility }}</p>
+          <p class="pls-meta">{{ p.gameCount }} {{ p.gameCount === 1 ? dootText('game') : dootText('games') }} · {{ p.visibility }}</p>
           <p class="pls-games">{{ p.games.join(' · ') }}</p>
         </div>
         <div class="pls-actions">
-          <a :href="`/host/playlist/${p.id}`" class="btn btn-primary">Host</a>
-          <button type="button" class="btn btn-ghost" @click="remove(p.id)">Delete</button>
+          <a :href="`/host/playlist/${p.id}`" class="btn btn-primary">{{ dootText('Host') }}</a>
+          <button type="button" class="btn btn-ghost" @click="remove(p.id)">{{ dootText('Delete') }}</button>
         </div>
       </li>
     </ul>
     <div v-else class="pls-empty panel">
-      <p>You haven't saved any lineups yet.</p>
-      <NuxtLink to="/host/session" class="btn btn-primary">Build your first session</NuxtLink>
+      <p>{{ dootText('You haven\'t saved any lineups yet.') }}</p>
+      <NuxtLink to="/host/session" class="btn btn-primary">{{ dootText('Build your first session') }}</NuxtLink>
     </div>
   </main>
 </template>

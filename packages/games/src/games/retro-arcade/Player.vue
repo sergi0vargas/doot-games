@@ -1,4 +1,9 @@
 <script setup lang="ts">
+import { formatMessage, useDootText } from '@doot-games/ui/locale'
+
+/** Traducción de la interfaz. @author Sergio Vargas */
+const dootText = useDootText()
+
 /**
  * Retro Arcade phone controller. A full-screen gamepad built the way the Doot
  * emulator prototype does it: a `100dvh` flex column with a thin status strip on
@@ -282,18 +287,18 @@ function popoutStream() {
 <template>
   <div ref="rootEl" class="arcade-player" :style="{ '--control-scale': appliedScale }">
     <!-- Waiting / status states -->
-    <div v-if="!room.ready.value" class="msg"><h2>Joining...</h2></div>
+    <div v-if="!room.ready.value" class="msg"><h2>{{ dootText('Joining...') }}</h2></div>
     <div v-else-if="!meta" class="msg">
-      <h2>You're in</h2>
-      <p>Waiting for the host to load a game. Your controller appears here the moment it boots.</p>
+      <h2>{{ dootText('You\'re in') }}</h2>
+      <p>{{ dootText('Waiting for the host to load a game. Your controller appears here the moment it boots.') }}</p>
     </div>
     <div v-else-if="awaitingSeat" class="msg">
-      <h2>Getting your controller...</h2>
-      <p>You're in. The host is handing you a player slot.</p>
+      <h2>{{ dootText('Getting your controller...') }}</h2>
+      <p>{{ dootText('You\'re in. The host is handing you a player slot.') }}</p>
     </div>
     <div v-else-if="!hasSeat" class="msg">
-      <h2>Room full</h2>
-      <p>All {{ spec.max }} controller slots are taken. You'll get one if a slot opens up.</p>
+      <h2>{{ dootText('Room full') }}</h2>
+      <p>{{ formatMessage(dootText('All {total} controller slots are taken. You will get one if a slot opens up.'), { total: spec.max }) }}</p>
     </div>
 
     <!-- The controller -->
@@ -315,10 +320,10 @@ function popoutStream() {
             <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <rect x="2.5" y="4.5" width="19" height="13" rx="2" /><path d="M8 21h8M12 17.5V21" />
             </svg>
-            <span class="wt-label">{{ watching ? 'Watching' : 'Watch' }}</span>
+            <span class="wt-label">{{ watching ? dootText('Watching') : dootText('Watch') }}</span>
           </button>
-          <span class="live mono" :class="{ on: room.connected.value }">{{ room.connected.value ? 'live' : '...' }}</span>
-          <button class="cog" aria-label="Controller settings" @click="showSettings = !showSettings">
+          <span class="live mono" :class="{ on: room.connected.value }">{{ room.connected.value ? dootText('live') : '...' }}</span>
+          <button class="cog" :aria-label="dootText('Controller settings')" @click="showSettings = !showSettings">
             <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
               <line x1="4" y1="8" x2="20" y2="8" /><circle cx="15" cy="8" r="2.6" fill="var(--bg)" />
               <line x1="4" y1="16" x2="20" y2="16" /><circle cx="9" cy="16" r="2.6" fill="var(--bg)" />
@@ -332,11 +337,11 @@ function popoutStream() {
       <div v-if="watching && isPortrait" class="pstream">
         <video ref="portraitVideo" class="pstream-vid" playsinline autoplay muted />
         <div class="watch-bar">
-          <span class="watch-state mono">{{ watchState === 'connected' ? 'live' : watchState === 'failed' ? 'no signal' : 'connecting' }}</span>
+          <span class="watch-state mono">{{ watchState === 'connected' ? dootText('live') : watchState === 'failed' ? dootText('no signal') : dootText('connecting') }}</span>
           <span class="watch-acts">
-            <button class="link-btn" :class="{ snd: watchSound }" @click="toggleWatchSound">{{ watchSound ? 'Sound on' : 'Sound' }}</button>
-            <button class="link-btn" @click="popoutStream">Pop out</button>
-            <button class="link-btn" @click="fullscreenStream">Fullscreen</button>
+            <button class="link-btn" :class="{ snd: watchSound }" @click="toggleWatchSound">{{ watchSound ? dootText('Sound on') : dootText('Sound') }}</button>
+            <button class="link-btn" @click="popoutStream">{{ dootText('Pop out') }}</button>
+            <button class="link-btn" @click="fullscreenStream">{{ dootText('Fullscreen') }}</button>
           </span>
         </div>
       </div>
@@ -348,11 +353,11 @@ function popoutStream() {
           <div class="watch">
             <video ref="landscapeVideo" class="watch-vid" playsinline autoplay muted />
             <div class="watch-bar">
-              <span class="watch-state mono">{{ watchState === 'connected' ? 'live' : watchState === 'failed' ? 'no signal' : 'connecting' }}</span>
+              <span class="watch-state mono">{{ watchState === 'connected' ? dootText('live') : watchState === 'failed' ? dootText('no signal') : dootText('connecting') }}</span>
               <span class="watch-acts">
-                <button class="link-btn" :class="{ snd: watchSound }" @click="toggleWatchSound">{{ watchSound ? 'Sound on' : 'Sound' }}</button>
-                <button class="link-btn" @click="popoutStream">Pop out</button>
-                <button class="link-btn" @click="fullscreenStream">Fullscreen</button>
+                <button class="link-btn" :class="{ snd: watchSound }" @click="toggleWatchSound">{{ watchSound ? dootText('Sound on') : dootText('Sound') }}</button>
+                <button class="link-btn" @click="popoutStream">{{ dootText('Pop out') }}</button>
+                <button class="link-btn" @click="fullscreenStream">{{ dootText('Fullscreen') }}</button>
               </span>
             </div>
           </div>
@@ -361,26 +366,26 @@ function popoutStream() {
 
       <!-- Quiet gamepad hint -->
       <button v-if="gamepadName && !showSettings" class="gp-hint" @click="showSettings = true">
-        Controller detected, tap to use {{ gamepadName }}
+        {{ dootText('Controller detected, tap to use') }} {{ gamepadName }}
       </button>
 
       <!-- Settings sheet -->
       <div v-if="showSettings" class="sheet" @click.self="showSettings = false">
         <div class="sheet-card">
           <div class="srow">
-            <span class="slbl">Button size</span>
+            <span class="slbl">{{ dootText('Button size') }}</span>
             <Segmented v-model="sizeKey" :options="[{ value: 'S', label: 'S' }, { value: 'M', label: 'M' }, { value: 'L', label: 'L' }, { value: 'XL', label: 'XL' }]" />
           </div>
           <div v-if="gamepadName" class="srow">
             <span class="slbl">{{ gamepadName }}</span>
             <div class="gp-ctrls">
-              <ToggleSwitch v-model="useGamepad" label="Use it" />
-              <button class="link-btn" @click="remapOpen = true">Remap</button>
+              <ToggleSwitch v-model="useGamepad" :label="dootText('Use it')" />
+              <button class="link-btn" @click="remapOpen = true">{{ dootText('Remap') }}</button>
             </div>
           </div>
           <div class="srow end">
             <ConnChip :status="room.connected.value ? 'connected' : 'connecting'" />
-            <button class="link-btn" @click="showSettings = false">Done</button>
+            <button class="link-btn" @click="showSettings = false">{{ dootText('Done') }}</button>
           </div>
         </div>
       </div>

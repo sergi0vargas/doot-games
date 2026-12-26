@@ -1,4 +1,7 @@
 <script setup lang="ts">
+import { scoreText, useDootLanguage } from '../locale'
+/** Idioma del puntaje recibido desde la sala. @author Sergio Vargas */
+const language = useDootLanguage()
 /** Animated value bars for rating averages and poll/choice distributions. */
 import { ref } from 'vue'
 interface Bar {
@@ -51,13 +54,13 @@ const shown = (b: Bar) => b.display ?? fmt(b.value)
       <div class="btop">
         <img v-if="thumb(b)" class="bthumb" :src="thumb(b)" alt="" @error="markBroken(b.image ?? '')" />
         <span class="blabel">{{ b.label }}</span>
-        <span v-if="dense && b.note" class="bnote inline mono">{{ b.note }}</span>
-        <span class="bval">{{ shown(b) }}<small v-if="unit"> {{ unit }}</small></span>
+        <span v-if="dense && b.note" class="bnote inline mono">{{ scoreText(b.note, language) }}</span>
+        <span class="bval">{{ scoreText(shown(b), language) }}<small v-if="unit"> {{ unit }}</small></span>
       </div>
       <div class="track">
         <span class="fill" :style="{ width: `${pct(b)}%` }" />
       </div>
-      <span v-if="!dense && b.note" class="bnote mono">{{ b.note }}</span>
+      <span v-if="!dense && b.note" class="bnote mono">{{ scoreText(b.note, language) }}</span>
     </div>
   </div>
 </template>

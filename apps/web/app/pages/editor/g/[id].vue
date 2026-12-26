@@ -1,4 +1,9 @@
 <script setup lang="ts">
+import { useDootText } from '@doot-games/ui/locale'
+
+/** Traducción de la interfaz. @author Sergio Vargas */
+const dootText = useDootText()
+
 /** Open a saved game in the editor: edit in place (owner) or fork it (others,
  *  when the owner allowed forking). */
 import type { GameComposition } from '@doot-games/sdk'
@@ -34,7 +39,7 @@ if (!game.value.isOwner) {
   <ClientOnly>
     <GameEditor v-if="game" :initial-game="game" :can-edit="game.isOwner" />
     <template #fallback>
-      <div class="boot">Opening the editor…</div>
+      <div class="boot">{{ dootText('Opening the editor…') }}</div>
     </template>
   </ClientOnly>
 </template>

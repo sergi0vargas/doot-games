@@ -1,4 +1,9 @@
 <script setup lang="ts">
+import { useDootText } from '@doot-games/ui/locale'
+
+/** Traducción de la interfaz. @author Sergio Vargas */
+const dootText = useDootText()
+
 /** Phone input for a Survey round: a few text fields. Name the most popular answers
  *  to the prompt; each board answer you find scores its points. */
 import { computed } from 'vue'
@@ -18,7 +23,7 @@ function set(i: number, e: Event) {
 
 <template>
   <div class="survey">
-    <p class="survey-hint">Name the most popular answers ({{ slots.length }} guesses).</p>
+    <p class="survey-hint">{{ dootText('Name the most popular answers (') }}{{ slots.length }} {{ dootText('guesses).') }}</p>
     <input
       v-for="i in slots"
       :key="i"
@@ -27,10 +32,10 @@ function set(i: number, e: Event) {
       :value="modelValue.guesses?.[i] ?? ''"
       :disabled="disabled"
       maxlength="40"
-      :placeholder="`Guess ${i + 1}`"
+      :placeholder="`${dootText('Guess')} ${i + 1}`"
       autocomplete="off"
       autocapitalize="words"
-      :aria-label="`Guess ${i + 1}`"
+      :aria-label="`${dootText('Guess')} ${i + 1}`"
       @input="set(i, $event)"
     />
   </div>

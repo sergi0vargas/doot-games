@@ -11,3 +11,5 @@ Crowd cheer/applause (Circuit Cypher open/close): "Applause i.ogg" by thore,
 via Wikimedia Commons. Public domain.
   - cc-cheer.mp3
   Source: https://commons.wikimedia.org/wiki/File:Applause_i.ogg
+
+Timer (timer.wav) · Original single countdown effect generated with Sound for Doot. Trimmed and converted to mono. Autor Sergio Vargas.

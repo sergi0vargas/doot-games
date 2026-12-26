@@ -1,4 +1,9 @@
 <script setup lang="ts">
+import { useDootText } from '@doot-games/ui/locale'
+
+/** Traducción de la interfaz. @author Sergio Vargas */
+const dootText = useDootText()
+
 /**
  * Phone reveal: which drawing won (shown on your screen, not just the big one),
  * and whether you voted for it. A tie shows every winner.
@@ -29,18 +34,18 @@ const votedWinner = computed(() => winners.value.some((w) => w.id === props.myIn
 <template>
   <div class="dv-reveal big" role="status" aria-live="polite">
     <div v-if="winners.length" class="winner">
-      <div class="kicker">{{ winners.length > 1 ? 'Tied for the win' : 'Winning drawing' }}</div>
+      <div class="kicker">{{ winners.length > 1 ? dootText('Tied for the win') : dootText('Winning drawing') }}</div>
       <div class="wins" :class="{ many: winners.length > 1 }">
         <figure v-for="w in shown" :key="w.id" class="win">
           <div class="thumb"><DrawThumb :value="w.drawing" :aspect="content.aspect" /></div>
-          <figcaption class="wauthor">by {{ w.author }} &middot; {{ w.votes }} vote{{ w.votes === 1 ? '' : 's' }}</figcaption>
+          <figcaption class="wauthor">{{ dootText('by') }} {{ w.author }} &middot; {{ w.votes }} {{ dootText('vote') }}{{ w.votes === 1 ? '' : 's' }}</figcaption>
         </figure>
       </div>
-      <p v-if="moreTied" class="wauthor">and {{ moreTied }} more tied</p>
+      <p v-if="moreTied" class="wauthor">{{ dootText('and') }} {{ moreTied }} {{ dootText('more tied') }}</p>
     </div>
-    <p v-if="votedWinner" class="myvote good">You picked {{ winners.length > 1 ? 'a' : 'the' }} winner!</p>
-    <p v-else-if="myInput?.choice" class="myvote">Your pick didn't take it this time.</p>
-    <p v-else class="myvote muted">Results are up. Check the big screen!</p>
+    <p v-if="votedWinner" class="myvote good">{{ dootText('You picked') }} {{ winners.length > 1 ? 'a' : dootText('the') }} {{ dootText('winner!') }}</p>
+    <p v-else-if="myInput?.choice" class="myvote">{{ dootText('Your pick didn\'t take it this time.') }}</p>
+    <p v-else class="myvote muted">{{ dootText('Results are up. Check the big screen!') }}</p>
   </div>
 </template>
 

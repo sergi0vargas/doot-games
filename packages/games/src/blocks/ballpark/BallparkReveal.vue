@@ -1,4 +1,9 @@
 <script setup lang="ts">
+import { useDootText } from '@doot-games/ui/locale'
+
+/** Traducción de la interfaz. @author Sergio Vargas */
+const dootText = useDootText()
+
 /** Phone reveal for Ballpark: the answer, your guess, and how close you were. */
 import { Icon } from '@doot-games/ui'
 import { computed } from 'vue'
@@ -32,11 +37,11 @@ const fmt = (n: number) => (Number.isInteger(n) ? String(n) : n.toFixed(2))
   <div class="bp-reveal big" aria-live="polite">
     <div v-if="wasClosest" class="badge ok" aria-hidden="true"><Icon name="crown" :size="34" /></div>
     <h2 v-if="answer != null">{{ fmt(answer) }}<small v-if="unit"> {{ unit }}</small></h2>
-    <h2 v-else>Answer in</h2>
-    <p v-if="!guessed">You didn't lock in a number.</p>
-    <p v-else-if="wasClosest"><b>Closest guess!</b> You said {{ fmt(myValue as number) }}.</p>
+    <h2 v-else>{{ dootText('Answer in') }}</h2>
+    <p v-if="!guessed">{{ dootText('You didn\'t lock in a number.') }}</p>
+    <p v-else-if="wasClosest"><b>{{ dootText('Closest guess!') }}</b> {{ dootText('You said') }} {{ fmt(myValue as number) }}.</p>
     <p v-else>
-      You said {{ fmt(myValue as number) }} - off by <b>{{ myError != null ? fmt(myError) : '?' }}</b>.
+      {{ dootText('You said') }} {{ fmt(myValue as number) }} {{ dootText('- off by') }} <b>{{ myError != null ? fmt(myError) : '?' }}</b>.
     </p>
   </div>
 </template>

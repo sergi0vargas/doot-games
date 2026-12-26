@@ -23,12 +23,14 @@ RUN pnpm install --frozen-lockfile
 RUN pnpm --filter @doot-games/web build
 
 # Stage libSQL's prebuilt native addon. Nitro bundles its JS wrapper but not the
-# platform binary; copy it into the server output in the run stage below.
+# platform binary. Match the Node architecture on both x64 and Oracle Ampere ARM64.
+# Adaptación para ARM64 de Sergio Vargas.
 RUN set -eux; \
-    NATIVE="$(find /app/node_modules/.pnpm -type d -path '*@libsql+linux-x64-musl*/node_modules/@libsql/linux-x64-musl' | head -1)"; \
+    TARGET="linux-$(node -p 'process.arch')-musl"; \
+    NATIVE="$(find /app/node_modules/.pnpm -type d -path "*/node_modules/@libsql/$TARGET" | head -1)"; \
     test -n "$NATIVE"; \
-    mkdir -p /tmp/libsql-native; \
-    cp -a "$NATIVE/." /tmp/libsql-native/
+    mkdir -p "/tmp/libsql-native/$TARGET"; \
+    cp -a "$NATIVE/." "/tmp/libsql-native/$TARGET/"
 
 FROM ${NODE_IMAGE} AS run
 WORKDIR /app
@@ -39,7 +41,8 @@ ENV HOST=0.0.0.0
 RUN apk add --no-cache su-exec
 COPY --from=build /app/apps/web/.output ./.output
 # Drop in libSQL's native addon where the bundled server resolves it.
-COPY --from=build /tmp/libsql-native ./.output/server/node_modules/@libsql/linux-x64-musl
+COPY --from=build /tmp/libsql-native/ ./.output/server/node_modules/@libsql/
+RUN cd .output/server && node -e 'require("@libsql/linux-" + process.arch + "-musl")'
 COPY docker/entrypoint.sh /entrypoint.sh
 RUN chmod +x /entrypoint.sh
 EXPOSE 3000

@@ -1,4 +1,9 @@
 <script setup lang="ts">
+import { useDootText } from '@doot-games/ui/locale'
+
+/** Traducción de la interfaz. @author Sergio Vargas */
+const dootText = useDootText()
+
 /**
  * Custom round editor for a Tier round. The auto-generated schema form can't make
  * "add a dozen items" pleasant, and tier lists live or die on that, so this is a
@@ -102,7 +107,7 @@ const PRESETS: Record<string, ETier[]> = {
   ],
 }
 function applyPreset(key: string) {
-  patch({ tiers: (PRESETS[key] ?? DEFAULT_TIERS).map((t) => ({ ...t })) })
+  patch({ tiers: (PRESETS[key] ?? DEFAULT_TIERS).map((t) => ({ ...t, label: dootText(t.label), sublabel: t.sublabel ? dootText(t.sublabel) : undefined })) })
 }
 function setTier(i: number, p: Partial<ETier>) {
   patch({ tiers: c.value.tiers.map((t, j) => (j === i ? { ...t, ...p } : t)) })
@@ -134,13 +139,13 @@ const timerOn = computed(() => c.value.timer != null)
   <div class="tier-editor">
     <!-- Prompt -->
     <label class="te-field">
-      <span class="te-label">Prompt</span>
+      <span class="te-label">{{ dootText('Prompt') }}</span>
       <input
         class="sf-input"
         type="text"
         maxlength="400"
         :value="c.prompt"
-        placeholder="Tier these…"
+        :placeholder="dootText('Tier these…')"
         @input="patch({ prompt: ($event.target as HTMLInputElement).value })"
       />
     </label>
@@ -148,7 +153,7 @@ const timerOn = computed(() => c.value.timer != null)
     <!-- Items -->
     <section class="te-section">
       <div class="te-section-head">
-        <span class="te-label">Items to tier</span>
+        <span class="te-label">{{ dootText('Items to tier') }}</span>
         <span class="te-count mono">{{ c.items.length }}/{{ MAX_ITEMS }}</span>
       </div>
       <ol class="te-items">
@@ -159,13 +164,13 @@ const timerOn = computed(() => c.value.timer != null)
               type="text"
               maxlength="60"
               :value="item.label"
-              placeholder="Item name"
+              :placeholder="dootText('Item name')"
               @input="setItem(i, { label: ($event.target as HTMLInputElement).value })"
             />
-            <button type="button" class="te-mini" :class="{ on: openImage.has(item.id) }" :aria-pressed="openImage.has(item.id)" title="Add a picture" @click="toggleImage(item.id)">{{ item.image ? 'Image ✓' : 'Image' }}</button>
-            <button type="button" class="te-mini" :disabled="i === 0" aria-label="Move up" @click="moveItem(i, -1)">↑</button>
-            <button type="button" class="te-mini" :disabled="i === c.items.length - 1" aria-label="Move down" @click="moveItem(i, 1)">↓</button>
-            <button type="button" class="te-mini danger" :disabled="c.items.length <= 2" aria-label="Remove item" @click="removeItem(i)">✕</button>
+            <button type="button" class="te-mini" :class="{ on: openImage.has(item.id) }" :aria-pressed="openImage.has(item.id)" :title="dootText('Add a picture')" @click="toggleImage(item.id)">{{ item.image ? dootText('Image ✓') : dootText('Image') }}</button>
+            <button type="button" class="te-mini" :disabled="i === 0" :aria-label="dootText('Move up')" @click="moveItem(i, -1)">↑</button>
+            <button type="button" class="te-mini" :disabled="i === c.items.length - 1" :aria-label="dootText('Move down')" @click="moveItem(i, 1)">↓</button>
+            <button type="button" class="te-mini danger" :disabled="c.items.length <= 2" :aria-label="dootText('Remove item')" @click="removeItem(i)">✕</button>
           </div>
           <div v-if="openImage.has(item.id) || item.image" class="te-item-img">
             <ImageField :model-value="item.image ?? ''" label="" @update:model-value="setItem(i, { image: $event })" />
@@ -177,12 +182,12 @@ const timerOn = computed(() => c.value.timer != null)
           v-model="bulk"
           class="sf-input te-bulk-input"
           rows="2"
-          :placeholder="`Paste items, one per line (${MAX_ITEMS - c.items.length} slots left)`"
+          :placeholder="`${dootText('Paste items, one per line')} (${MAX_ITEMS - c.items.length} ${dootText('slots left')})`"
           @keydown.ctrl.enter.prevent="addBulk"
           @keydown.meta.enter.prevent="addBulk"
         />
         <button type="button" class="btn btn-primary te-add" :disabled="!bulk.trim() || c.items.length >= MAX_ITEMS" @click="addBulk">
-          Add
+          {{ dootText('Add') }}
         </button>
       </div>
     </section>
@@ -190,9 +195,9 @@ const timerOn = computed(() => c.value.timer != null)
     <!-- Tiers -->
     <section class="te-section">
       <div class="te-section-head">
-        <span class="te-label">Tiers</span>
+        <span class="te-label">{{ dootText('Tiers') }}</span>
         <span class="te-presets">
-          <button v-for="key in Object.keys(PRESETS)" :key="key" type="button" class="te-preset" @click="applyPreset(key)">{{ key }}</button>
+          <button v-for="key in Object.keys(PRESETS)" :key="key" type="button" class="te-preset" @click="applyPreset(key)">{{ dootText(key) }}</button>
         </span>
       </div>
       <ol class="te-tiers">
@@ -201,7 +206,7 @@ const timerOn = computed(() => c.value.timer != null)
             type="color"
             class="te-swatch"
             :value="colorOf(tier, i)"
-            aria-label="Tier colour"
+            :aria-label="dootText('Tier colour')"
             @input="setTier(i, { color: ($event.target as HTMLInputElement).value })"
           />
           <input
@@ -209,22 +214,22 @@ const timerOn = computed(() => c.value.timer != null)
             type="text"
             maxlength="18"
             :value="tier.label"
-            placeholder="Tier"
+            :placeholder="dootText('Tier')"
             @input="setTier(i, { label: ($event.target as HTMLInputElement).value })"
           />
-          <button type="button" class="te-mini" :disabled="i === 0" aria-label="Move up" @click="moveTier(i, -1)">↑</button>
-          <button type="button" class="te-mini" :disabled="i === c.tiers.length - 1" aria-label="Move down" @click="moveTier(i, 1)">↓</button>
-          <button type="button" class="te-mini danger" :disabled="c.tiers.length <= 2" aria-label="Remove tier" @click="removeTier(i)">✕</button>
+          <button type="button" class="te-mini" :disabled="i === 0" :aria-label="dootText('Move up')" @click="moveTier(i, -1)">↑</button>
+          <button type="button" class="te-mini" :disabled="i === c.tiers.length - 1" :aria-label="dootText('Move down')" @click="moveTier(i, 1)">↓</button>
+          <button type="button" class="te-mini danger" :disabled="c.tiers.length <= 2" :aria-label="dootText('Remove tier')" @click="removeTier(i)">✕</button>
         </li>
       </ol>
-      <button type="button" class="btn btn-ghost te-add-tier" :disabled="c.tiers.length >= MAX_TIERS" @click="addTier">+ Add tier</button>
+      <button type="button" class="btn btn-ghost te-add-tier" :disabled="c.tiers.length >= MAX_TIERS" @click="addTier">{{ dootText('+ Add tier') }}</button>
     </section>
 
     <!-- Options -->
     <section class="te-options">
       <label class="te-opt">
         <input type="checkbox" :checked="timerOn" @change="patch({ timer: ($event.target as HTMLInputElement).checked ? 20 : null })" />
-        <span>Timed, per item</span>
+        <span>{{ dootText('Timed, per item') }}</span>
         <input
           v-if="timerOn"
           class="sf-input te-timer"
@@ -232,18 +237,18 @@ const timerOn = computed(() => c.value.timer != null)
           min="5"
           max="600"
           :value="c.timer ?? 20"
-          aria-label="Seconds per item"
+          :aria-label="dootText('Seconds per item')"
           @input="patch({ timer: Math.max(5, Number(($event.target as HTMLInputElement).value) || 20) })"
         />
-        <span v-if="timerOn" class="te-opt-unit">sec</span>
+        <span v-if="timerOn" class="te-opt-unit">{{ dootText('sec') }}</span>
       </label>
       <label class="te-opt">
         <input type="checkbox" :checked="c.liveConsensus" @change="patch({ liveConsensus: ($event.target as HTMLInputElement).checked })" />
-        <span>Show the board forming live</span>
+        <span>{{ dootText('Show the board forming live') }}</span>
       </label>
       <label class="te-opt">
         <input type="checkbox" :checked="c.scored" @change="patch({ scored: ($event.target as HTMLInputElement).checked })" />
-        <span>Score "match the room"</span>
+        <span>{{ dootText('Score \x22match the room\x22') }}</span>
       </label>
     </section>
   </div>

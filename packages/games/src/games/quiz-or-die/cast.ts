@@ -159,8 +159,9 @@ export function dieFace(n: number): string {
     .join('')
 }
 
-/** The reaper's wheel as a pie of DIE / LIVE sectors. */
-export function wheelSVG(sectors: Array<'D' | 'L'>): string {
+/** Rotula los sectores sin insertar texto externo en el SVG. @author Sergio Vargas */
+export function wheelSVG(sectors: Array<'D' | 'L'>, language = 'en'): string {
+  const labels = language === 'es-CO' ? { D: 'MUERE', L: 'VIVE' } : { D: 'DIE', L: 'LIVE' }
   const n = sectors.length
   const step = 360 / n
   const cx = 100
@@ -178,7 +179,7 @@ export function wheelSVG(sectors: Array<'D' | 'L'>): string {
     const am = (((i + 0.5) * step - 90) * Math.PI) / 180
     const tx = cx + r * 0.6 * Math.cos(am)
     const ty = cy + r * 0.6 * Math.sin(am)
-    p += `<text x="${tx.toFixed(1)}" y="${ty.toFixed(1)}" fill="${s === 'D' ? '#ffe' : '#04201d'}" font-family="var(--font-horror-gore, cursive)" font-size="8" text-anchor="middle" dominant-baseline="middle" transform="rotate(${((i + 0.5) * step).toFixed(1)} ${tx.toFixed(1)} ${ty.toFixed(1)})">${s === 'D' ? 'DIE' : 'LIVE'}</text>`
+    p += `<text x="${tx.toFixed(1)}" y="${ty.toFixed(1)}" fill="${s === 'D' ? '#ffe' : '#04201d'}" font-family="var(--font-horror-gore, cursive)" font-size="8" text-anchor="middle" dominant-baseline="middle" transform="rotate(${((i + 0.5) * step).toFixed(1)} ${tx.toFixed(1)} ${ty.toFixed(1)})">${labels[s]}</text>`
   })
   return `<svg viewBox="0 0 200 200" style="width:100%;height:100%">${p}</svg>`
 }

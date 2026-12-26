@@ -1,4 +1,9 @@
 <script setup lang="ts">
+import { useDootText } from '@doot-games/ui/locale'
+
+/** Traducción de la interfaz. @author Sergio Vargas */
+const dootText = useDootText()
+
 /** Shareable detail page for a saved game: what it is, who can do what with it. */
 import { gameCatalog } from '@doot-games/games/catalog'
 import { themeList } from '@doot-games/themes'
@@ -31,7 +36,7 @@ if (error.value || !game.value) {
 }
 
 const typeName = computed(
-  () => gameCatalog.find((c) => c.id === game.value?.pluginId)?.name ?? game.value?.pluginId ?? '',
+  () => dootText(gameCatalog.find((c) => c.id === game.value?.pluginId)?.name ?? game.value?.pluginId ?? ''),
 )
 const themeName = computed(
   () => themeList.find((t) => t.id === game.value?.themeId)?.name ?? game.value?.themeId ?? '',
@@ -145,62 +150,62 @@ async function remove() {
     <div class="wrap" style="max-width: 720px">
       <div v-if="game" class="detail">
         <img v-if="game.coverImage" :src="game.coverImage" alt="" class="detail-cover" @error="game.coverImage = null" />
-        <span class="kicker">Saved game</span>
+        <span class="kicker">{{ dootText('Saved game') }}</span>
         <h1 class="detail-title">{{ game.title }}</h1>
         <p v-if="game.authorName || game.authorHandle" class="detail-by">
-          by
+          {{ dootText('by') }}
           <NuxtLink v-if="game.authorHandle" :to="`/u/@${game.authorHandle}`" class="detail-by-link">@{{ game.authorHandle }}</NuxtLink>
           <template v-else>{{ game.authorName }}</template>
         </p>
         <div class="detail-meta">
           <span class="badge type">{{ typeName }}</span>
-          <span class="badge">{{ roundCount }} {{ roundCount === 1 ? 'round' : 'rounds' }}</span>
-          <span class="badge">{{ themeName }} theme</span>
+          <span class="badge">{{ roundCount }} {{ roundCount === 1 ? dootText('round') : dootText('rounds') }}</span>
+          <span class="badge">{{ themeName }} {{ dootText('theme') }}</span>
           <span v-if="game.visibility !== 'public'" class="badge">{{ game.visibility }}</span>
           <span v-for="t in game.tags" :key="t" class="badge">{{ t }}</span>
         </div>
         <p v-if="game.description" class="detail-desc">{{ game.description }}</p>
         <p class="detail-note">
-          Host this on a big screen, players join from their phones with the room code that appears.
+          {{ dootText('Host this on a big screen, players join from their phones with the room code that appears.') }}
         </p>
         <div class="detail-actions">
-          <NuxtLink :to="`/host/g/${game.id}`" class="btn btn-primary btn-lg">Host this game</NuxtLink>
-          <NuxtLink v-if="isOwner" :to="`/editor/g/${game.id}`" class="btn btn-ghost btn-lg">Edit this game</NuxtLink>
+          <NuxtLink :to="`/host/g/${game.id}`" class="btn btn-primary btn-lg">{{ dootText('Host this game') }}</NuxtLink>
+          <NuxtLink v-if="isOwner" :to="`/editor/g/${game.id}`" class="btn btn-ghost btn-lg">{{ dootText('Edit this game') }}</NuxtLink>
           <button v-if="isOwner" class="btn btn-ghost btn-lg" :disabled="cloning" @click="fork">
-            {{ cloning ? 'Copying…' : 'Duplicate' }}
+            {{ cloning ? dootText('Copying…') : dootText('Duplicate') }}
           </button>
           <button v-else-if="canFork" class="btn btn-ghost btn-lg" :disabled="cloning" @click="fork">
-            {{ cloning ? 'Copying…' : loggedIn ? 'Fork this game' : 'Log in to fork' }}
+            {{ cloning ? dootText('Copying…') : loggedIn ? dootText('Fork this game') : dootText('Log in to fork') }}
           </button>
-          <NuxtLink v-else :to="`/editor/${game.pluginId}`" class="btn btn-ghost btn-lg">Build your own</NuxtLink>
+          <NuxtLink v-else :to="`/editor/${game.pluginId}`" class="btn btn-ghost btn-lg">{{ dootText('Build your own') }}</NuxtLink>
           <button
             class="btn btn-ghost btn-lg"
             :disabled="bmBusy"
             :aria-pressed="bookmarked"
             @click="toggleBookmark"
           >
-            {{ bookmarked ? 'Saved' : loggedIn ? 'Save' : 'Log in to save' }}
+            {{ bookmarked ? dootText('Saved') : loggedIn ? dootText('Save') : dootText('Log in to save') }}
           </button>
         </div>
-        <p v-if="cloneError" class="sf-error" role="alert">{{ cloneError }}</p>
+        <p v-if="cloneError" class="sf-error" role="alert">{{ dootText(cloneError) }}</p>
 
         <div v-if="isOwner" class="manage">
-          <span class="manage-label">Manage your game</span>
+          <span class="manage-label">{{ dootText('Manage your game') }}</span>
           <div class="manage-row">
-            <select v-model="visibility" class="sf-select" aria-label="Visibility" :disabled="saving" @change="patch({ visibility })">
-              <option value="private">Private</option>
-              <option value="unlisted">Unlisted (link only)</option>
-              <option value="public">Public (listed)</option>
+            <select v-model="visibility" class="sf-select" :aria-label="dootText('Visibility')" :disabled="saving" @change="patch({ visibility })">
+              <option value="private">{{ dootText('Private') }}</option>
+              <option value="unlisted">{{ dootText('Unlisted (link only)') }}</option>
+              <option value="public">{{ dootText('Public (listed)') }}</option>
             </select>
-            <NuxtLink :to="`/editor/g/${game.id}`" class="btn btn-ghost btn-sm">Edit</NuxtLink>
-            <button class="btn btn-ghost btn-sm" @click="remove">Delete</button>
+            <NuxtLink :to="`/editor/g/${game.id}`" class="btn btn-ghost btn-sm">{{ dootText('Edit') }}</NuxtLink>
+            <button class="btn btn-ghost btn-sm" @click="remove">{{ dootText('Delete') }}</button>
           </div>
           <p class="manage-vis">{{ visibilityNote }}</p>
           <label class="sf-toggle manage-fork">
             <input type="checkbox" v-model="forkable" :disabled="saving" @change="patch({ forkable })" />
-            <span>Let others fork (copy) this game</span>
+            <span>{{ dootText('Let others fork (copy) this game') }}</span>
           </label>
-          <p v-if="manageError" class="sf-error">{{ manageError }}</p>
+          <p v-if="manageError" class="sf-error">{{ dootText(manageError) }}</p>
         </div>
       </div>
     </div>

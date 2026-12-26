@@ -125,6 +125,7 @@ export const drawVoteBlock = defineBlock<DrawVoteContent, DrawVoteInput>({
     })
     return {
       publish: {
+        ...(sc?.prompt ? { voteTopic: sc.prompt } : {}),
         prompt: sc?.prompt ? `Best drawing: "${sc.prompt}"` : ctx.content.prompt,
         options,
         aspect: sc?.aspect ?? ctx.content.aspect,

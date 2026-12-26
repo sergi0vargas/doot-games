@@ -115,6 +115,7 @@ export const photoVoteBlock = defineBlock<PhotoVoteContent, PhotoVoteInput>({
     })
     return {
       publish: {
+        ...(sc?.prompt ? { voteTopic: sc.prompt } : {}),
         prompt: sc?.prompt ? `Best photo: "${sc.prompt}"` : ctx.content.prompt,
         options,
         timer: ctx.content.timer,

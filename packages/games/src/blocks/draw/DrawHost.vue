@@ -1,4 +1,9 @@
 <script setup lang="ts">
+import { useDootText } from '@doot-games/ui/locale'
+
+/** Traducción de la interfaz. @author Sergio Vargas */
+const dootText = useDootText()
+
 /**
  * Big-screen host view for Draw: a gallery that fills in live as players submit.
  * Thumbnails are SVG (DrawThumb) so a roomful of drawings renders without a
@@ -27,16 +32,16 @@ const showGallery = computed(() => props.content.liveGallery !== false)
   <div class="draw-host">
     <div class="draw-host-head">
       <span class="count">{{ drawings.length }}</span>
-      <span class="count-label">{{ drawings.length === 1 ? 'drawing in' : 'drawings in' }}</span>
+      <span class="count-label">{{ drawings.length === 1 ? dootText('drawing in') : dootText('drawings in') }}</span>
     </div>
     <div v-if="showGallery && drawings.length" class="gallery">
       <DrawThumb v-for="(d, i) in drawings" :key="i" :value="d" :aspect="content.aspect" />
     </div>
     <p v-else-if="!showGallery" class="empty">
-      {{ drawings.length ? 'Drawings locked in. The gallery opens for the vote.' : 'Sketching on their phones...' }}
+      {{ drawings.length ? dootText('Drawings locked in. The gallery opens for the vote.') : dootText('Sketching on their phones...') }}
     </p>
     <p v-else class="empty">
-      {{ state === 'open' ? 'Waiting for the first strokes…' : 'Drawings will appear here.' }}
+      {{ state === 'open' ? dootText('Waiting for the first strokes…') : dootText('Drawings will appear here.') }}
     </p>
   </div>
 </template>

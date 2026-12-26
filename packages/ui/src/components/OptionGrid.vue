@@ -1,4 +1,9 @@
 <script setup lang="ts">
+import { formatMessage, useDootText } from '../locale'
+
+/** Traducción de la interfaz. @author Sergio Vargas */
+const dootText = useDootText()
+
 /**
  * Multiple-choice options. Works as a player input (clickable, emits `select`)
  * and as a host display (pass `counts` for live tallies, `revealed`+`correct`
@@ -64,10 +69,10 @@ const pictureOf = (o: Opt) => (o.image && !broken.value.has(o.image) ? o.image :
       <span v-if="showLetters" class="letter">{{ letter(i) }}</span>
       <img v-if="pictureOf(o)" :src="pictureOf(o)" alt="" class="othumb" @error="markBroken(o.image)" />
       <span class="olabel">
-        <span class="otext">{{ o.label || `Option ${letter(i)}` }}</span>
+        <span class="otext">{{ o.label || formatMessage(dootText('Option {number}'), { number: letter(i) }) }}</span>
         <span v-if="o.sublabel" class="osub">{{ o.sublabel }}</span>
       </span>
-      <span v-if="revealed && correct === i" class="mark" aria-label="correct">✓</span>
+      <span v-if="revealed && correct === i" class="mark" :aria-label="dootText('correct')">✓</span>
       <span v-if="counts" class="ocount mono">{{ counts[i] ?? 0 }}</span>
     </button>
   </div>

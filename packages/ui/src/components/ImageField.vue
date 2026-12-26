@@ -1,4 +1,9 @@
 <script setup lang="ts">
+import { useDootText } from '../locale'
+
+/** Traducción de la interfaz. @author Sergio Vargas */
+const dootText = useDootText()
+
 /**
  * Image field for the editor: paste a URL, or, when the app injects an
  * uploader (see `upload.ts`), pick a file to upload. Always shows a live
@@ -21,9 +26,9 @@ function onInput(e: Event) {
   const value = (e.target as HTMLInputElement).value
   broken.value = false
   if (value.startsWith('data:') && value.length > MAX_DATA_URL_BYTES) {
-    dataUrlError.value = `That pasted image is too large to send to players (over ${Math.round(
+    dataUrlError.value = `${dootText('That pasted image is too large to send to players (over')} ${Math.round(
       MAX_DATA_URL_BYTES / 1024,
-    )} KB). Upload it, or paste a hosted image URL instead.`
+    )} KB). ${dootText('Upload it, or paste a hosted image URL instead.')}`
     // Don't keep the oversized value: revert the input's visible text to the
     // previous value too (re-emitting an unchanged modelValue won't reset the DOM).
     ;(e.target as HTMLInputElement).value = props.modelValue
@@ -76,15 +81,15 @@ async function onFile(e: Event) {
       />
       <label v-if="canUpload" class="if-upload" :class="{ busy: uploading }">
         <input type="file" accept="image/png,image/jpeg,image/gif,image/webp" :disabled="uploading" @change="onFile" />
-        <span>{{ uploading ? 'Uploading…' : 'Upload' }}</span>
+        <span>{{ uploading ? dootText('Uploading…') : dootText('Upload') }}</span>
       </label>
     </div>
     <p v-if="uploadHint" class="sf-hint">{{ uploadHint }}</p>
-    <p v-if="uploadError" class="sf-error">{{ uploadError }}</p>
+    <p v-if="uploadError" class="sf-error">{{ dootText(uploadError) }}</p>
     <p v-if="dataUrlError" class="sf-error">{{ dataUrlError }}</p>
     <div v-if="modelValue" class="sf-image-preview">
-      <img v-if="!broken" :src="modelValue" alt="Preview of the round image" @error="broken = true" />
-      <span v-else class="sf-image-broken">Couldn't load that image URL.</span>
+      <img v-if="!broken" :src="modelValue" :alt="dootText('Preview of the round image')" @error="broken = true" />
+      <span v-else class="sf-image-broken">{{ dootText('Couldn\'t load that image URL.') }}</span>
     </div>
   </div>
 </template>

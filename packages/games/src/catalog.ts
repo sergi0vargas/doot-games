@@ -43,6 +43,12 @@ export const gameCatalog: GameCatalogEntry[] = [
   { id: 'backronym', name: 'Backronym', version: '0.1.0', flagship: true, description: 'Famous initials appear; invent what they REALLY stand for, then vote the best.', pool: { deckKind: 'prompt', placeholderBlock: 'quip' } },
   { id: 'open-mic', name: 'Open Mic', version: '0.1.0', flagship: true, description: 'Write a one-liner, let the robots deliver it deadpan, then vote the funniest bit.', pool: { deckKind: 'prompt', placeholderBlock: 'quip' } },
   { id: 'hivemind', name: 'Hivemind', version: '0.1.0', flagship: true, description: 'Answer the prompt like everyone else; matching the crowd is the whole game.', pool: { deckKind: 'prompt', placeholderBlock: 'hivemind' } },
+  { id: 'family-court', name: 'Family Court', version: '0.1.0', flagship: true, description: 'Invent an alibi, defend a family member and let the jury decide a silly fictional case. Everyone can pass.' },
+  { id: 'two-truths', name: 'Two Truths and a Lie', version: '0.1.0', flagship: true, description: 'Write two true things about yourself and one lie. Can you spot the lie when it’s someone else’s turn?' },
+  { id: 'family-dna', name: 'Family DNA', version: '0.1.0', flagship: true, description: 'Answer for yourself, then discover which pairs made the same choices across 15 topics. Compare only questions you both answered.' },
+  { id: 'who-wrote-that', name: 'Who Wrote That?', version: '0.1.0', flagship: true, description: 'Write a short memory without signing it. Guess who wrote each story and earn one point for every correct guess.' },
+  { id: 'family-awards', name: 'The Family Awards', version: '0.1.0', flagship: true, description: 'Vote for someone else or pass. Share tied awards and celebrate together at the final ceremony.' },
+  { id: 'know-me', name: 'Know Me?', version: '0.1.0', flagship: true, description: 'One player answers in secret. Everyone else guesses. Pick a mode or mix 23 topics and 530 questions.' },
   { id: 'most-likely', name: 'Most Likely To', version: '0.1.0', flagship: true, description: "Vote a player for each 'most likely to...' prompt; the room's pick is revealed.", pool: { deckKind: 'prompt', placeholderBlock: 'mostlikely' } },
   { id: 'ballpark', name: 'Ballpark', version: '0.1.0', flagship: true, description: 'Numeric trivia where the closest guess wins. Get in the ballpark.', pool: { deckKind: 'quiz', placeholderBlock: 'ballpark', answerColumns: ['answer', 'value'] } },
   { id: 'faker', name: 'Faker', version: '0.1.0', flagship: true, description: 'Everyone gets a secret word except one faker. Give a clue, then sniff out who is bluffing.', pool: { deckKind: 'card', placeholderBlock: 'faker', answerColumns: ['word', 'secret'] } },
@@ -68,6 +74,13 @@ export const gameCatalog: GameCatalogEntry[] = [
 
 /** The first-party ready-to-play games ("Games From Doot"). */
 export const flagshipGames = gameCatalog.filter((g) => g.flagship)
+
+/** Orden de la colección en inicio y en el filtro de Explorar. @author Sergio Vargas */
+export const familyGames = ['know-me', 'family-awards', 'who-wrote-that', 'family-dna', 'two-truths', 'family-court']
+  .flatMap(id => flagshipGames.filter(game => game.id === id))
+
+/** Sesión corta sugerida en el plan de Noche en familia. @author Sergio Vargas */
+export const familySession = ['know-me', 'who-wrote-that', 'family-awards']
 /** The editor templates / building-block types (everything else). */
 export const templateGames = gameCatalog.filter((g) => !g.flagship)
 
@@ -183,3 +196,6 @@ export function redactDecks(
   }
   return out
 }
+
+/** Juegos que admiten el banco de preguntas de Colombia. @author Sergio Vargas */
+export const colombiaGames = ['guess', 'buzzer', 'what-you-didnt-know', 'wager', 'type-the-answer', 'quiz-or-die']

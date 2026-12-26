@@ -1,4 +1,9 @@
 <script setup lang="ts">
+import { useDootText } from '@doot-games/ui/locale'
+
+/** Traducción de la interfaz. @author Sergio Vargas */
+const dootText = useDootText()
+
 import { DootLogo } from '@doot-games/ui'
 </script>
 
@@ -7,33 +12,28 @@ import { DootLogo } from '@doot-games/ui'
     <div class="wrap support">
       <div class="hero">
         <DootLogo :size="64" />
-        <span class="kicker">Support Doot</span>
-        <h1>Made with love, <span class="hl">free for everyone</span>.</h1>
+        <span class="kicker">{{ dootText('Support Doot') }}</span>
+        <h1>{{ dootText('Made with love,') }} <span class="hl">{{ dootText('free for everyone') }}</span>.</h1>
         <p class="lead">
-          Doot is a labor of love for the community, for fellow nerds, for friends, for
-          the rooms full of people who just want to play something together. It's free to
-          host and free to play: no player caps, no paywalls, no accounts required.
+          {{ dootText('Doot is a labor of love for the community, for fellow nerds, for friends, for the rooms full of people who just want to play something together. It\'s free to host and free to play: no player caps, no paywalls, no accounts required.') }}
         </p>
         <p class="lead">
-          We keep it that way on purpose. If Doot has made a party, a panel, a classroom,
-          or a quiet night in a little better, chipping in helps a lot. It keeps the
-          servers running, keeps the games free, lets us actually eat, and frees us up to
-          build more things for you to play with.
+          {{ dootText('We keep it that way on purpose. If Doot has made a party, a panel, a classroom, or a quiet night in a little better, chipping in helps a lot. It keeps the servers running, keeps the games free, lets us actually eat, and frees us up to build more things for you to play with.') }}
         </p>
         <div class="cta">
           <a class="btn btn-primary btn-lg" href="https://ko-fi.com/hackbuild" target="_blank" rel="noopener">
-            &#9749; Buy us a Ko-fi
+            {{ dootText('☕ Buy us a Ko-fi') }}
           </a>
           <a class="btn btn-ghost btn-lg" href="https://patreon.com/HackBuild" target="_blank" rel="noopener">
-            Support on Patreon
+            {{ dootText('Support on Patreon') }}
           </a>
         </div>
         <p class="madeby">
-          Built by <b>Moheeb Zara</b> and <b>Danielle Marie Pereira</b> at
-          <a href="https://hack.build" target="_blank" rel="noopener" class="hl-link">hack.build</a>.
+          {{ dootText('Built by') }} <b>{{ dootText('Moheeb Zara') }}</b> {{ dootText('and') }} <b>{{ dootText('Danielle Marie Pereira') }}</b> {{ dootText('at') }}
+          <a href="https://hack.build" target="_blank" rel="noopener" class="hl-link">{{ dootText('hack.build') }}</a>.
           Thank you for being here.
         </p>
-        <NuxtLink to="/explore" class="back">&larr; Back to the games</NuxtLink>
+        <NuxtLink to="/explore" class="back">{{ dootText('← Back to the games') }}</NuxtLink>
       </div>
     </div>
   </main>

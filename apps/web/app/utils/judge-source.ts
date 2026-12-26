@@ -35,6 +35,13 @@ export function judgeSourceError(
 ): string {
   const b = source.block
   if (!b) return ''
+  // Cada votación necesita su propio formato de escritura confirmada. Autor Sergio Vargas.
+  if (judgeKind === 'findlie') {
+    return b.kind === 'truthwrite' ? '' : 'Place this vote after the round where everyone writes three statements.'
+  }
+  if (judgeKind === 'whowrote') {
+    return b.kind === 'anecdote' ? '' : 'Place this after a writing round. The host can review or skip each story before showing it.'
+  }
   if (TEXT_JUDGES.has(judgeKind)) {
     if (b.derive) return 'This round builds on another voting round. Put a writing round (Quip or Fill) right above it.'
     if (b.toVoteText || inputKeys(b, source.content).includes('text')) return ''

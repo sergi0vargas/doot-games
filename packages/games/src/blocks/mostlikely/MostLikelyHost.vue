@@ -1,4 +1,9 @@
 <script setup lang="ts">
+import { useDootText } from '@doot-games/ui/locale'
+
+/** Traducción de la interfaz. @author Sergio Vargas */
+const dootText = useDootText()
+
 /**
  * Big-screen Most Likely To view: a live "votes in" count while open (kept secret
  * so the room doesn't pile onto the leader), then the nomination bars at reveal
@@ -37,10 +42,10 @@ const total = computed(() => (summary.value?.tallies ?? []).reduce((n, t) => n +
     <template v-if="!revealed">
       <div class="big-count">
         <span class="num mono">{{ votesIn }}</span>
-        <span class="lbl">{{ state === 'locked' ? 'votes locked in' : 'votes so far' }}</span>
+        <span class="lbl">{{ state === 'locked' ? dootText('votes locked in') : dootText('votes so far') }}</span>
       </div>
       <div v-if="state !== 'locked'" class="dots" aria-hidden="true"><span /><span /><span /></div>
-      <p class="hint">{{ state === 'locked' ? 'Who did the room pick?' : 'Pointing fingers on their phones…' }}</p>
+      <p class="hint">{{ state === 'locked' ? dootText('Who did the room pick?') : dootText('Pointing fingers on their phones…') }}</p>
     </template>
     <template v-else>
       <ul class="rows">
@@ -52,12 +57,12 @@ const total = computed(() => (summary.value?.tallies ?? []).reduce((n, t) => n +
         >
           <span class="fill" :style="{ width: `${(t.votes / total) * 100}%` }" aria-hidden="true" />
           <span class="text">
-            <span v-if="i === 0 && t.votes > 0" class="crown" aria-label="winner"><Icon name="crown" :size="16" /></span>{{ t.name }}
+            <span v-if="i === 0 && t.votes > 0" class="crown" :aria-label="dootText('winner')"><Icon name="crown" :size="16" /></span>{{ t.name }}
           </span>
           <span class="votes mono">{{ t.votes }}</span>
         </li>
       </ul>
-      <p v-if="!summary?.tallies.length" class="hint">No votes this round.</p>
+      <p v-if="!summary?.tallies.length" class="hint">{{ dootText('No votes this round.') }}</p>
     </template>
   </div>
 </template>

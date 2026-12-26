@@ -1,4 +1,9 @@
 <script setup lang="ts">
+import { formatMessage, useDootText } from '@doot-games/ui/locale'
+
+/** Traducción de la interfaz. @author Sergio Vargas */
+const dootText = useDootText()
+
 /**
  * Big-screen Ballpark view. While guessing it shows only a count (showing guesses
  * would let people copy). At reveal it draws a dial: every guess is a tick along
@@ -52,17 +57,17 @@ const fmt = (n: number) => (Number.isInteger(n) ? String(n) : n.toFixed(2))
     <template v-if="!revealed">
       <div class="big-count">
         <span class="num mono">{{ guessesIn }}</span>
-        <span class="lbl">{{ state === 'locked' ? 'guesses locked in' : 'guesses so far' }}</span>
+        <span class="lbl">{{ state === 'locked' ? dootText('guesses locked in') : dootText('guesses so far') }}</span>
       </div>
       <div v-if="state !== 'locked'" class="dots" aria-hidden="true"><span /><span /><span /></div>
-      <p class="hint">{{ state === 'locked' ? 'Where does the needle land?' : 'Crunching numbers…' }}</p>
+      <p class="hint">{{ state === 'locked' ? dootText('Where does the needle land?') : dootText('Crunching numbers…') }}</p>
     </template>
     <template v-else-if="summary && summary.answer != null">
       <div class="answer">
         <span class="anum mono">{{ fmt(summary.answer) }}</span>
         <span v-if="summary.unit" class="aunit">{{ summary.unit }}</span>
       </div>
-      <div class="dial" role="img" :aria-label="`The answer was ${summary.answer} ${summary.unit}`">
+      <div class="dial" role="img" :aria-label="formatMessage(dootText('The answer was {answer} {unit}'), { answer: summary.answer, unit: summary.unit })">
         <div class="track" />
         <div class="flag" :style="{ left: `${pct(summary.answer)}%` }">
           <span class="flag-stick" />
@@ -77,12 +82,12 @@ const fmt = (n: number) => (Number.isInteger(n) ? String(n) : n.toFixed(2))
         >
           <span class="tick" />
           <span class="tag">
-            <template v-if="closest.has(m.pid)"><Icon name="crown" :size="13" /><span class="sr-only">Closest guess:</span></template>
+            <template v-if="closest.has(m.pid)"><Icon name="crown" :size="13" /><span class="sr-only">{{ dootText('Closest guess:') }}</span></template>
             {{ m.name }} <b class="mono">{{ fmt(m.value) }}</b>
           </span>
         </div>
       </div>
-      <p v-if="!summary.marks.length" class="hint">No guesses this round.</p>
+      <p v-if="!summary.marks.length" class="hint">{{ dootText('No guesses this round.') }}</p>
     </template>
   </div>
 </template>

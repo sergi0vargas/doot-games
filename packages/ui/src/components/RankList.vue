@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import { formatMessage, useDootText } from '../locale'
+const dootText = useDootText()
 /**
  * Order a set of items. Accessible reordering with up/down buttons (no drag
  * dependency). Two-way via v-model, an array of item ids in the chosen order.
@@ -64,7 +66,7 @@ function move(index: number, dir: -1 | 1) {
           type="button"
           class="mv"
           :disabled="disabled || i === 0"
-          :aria-label="`Move ${labels.get(id) ?? id} up`"
+          :aria-label="formatMessage(dootText('Move {label} up'), { label: labels.get(id) ?? id })"
           @click="move(i, -1)"
         >
           ↑
@@ -73,7 +75,7 @@ function move(index: number, dir: -1 | 1) {
           type="button"
           class="mv"
           :disabled="disabled || i === modelValue.length - 1"
-          :aria-label="`Move ${labels.get(id) ?? id} down`"
+          :aria-label="formatMessage(dootText('Move {label} down'), { label: labels.get(id) ?? id })"
           @click="move(i, 1)"
         >
           ↓

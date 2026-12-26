@@ -1,4 +1,9 @@
 <script setup lang="ts">
+import { useDootText } from '@doot-games/ui/locale'
+
+/** Traducción de la interfaz. @author Sergio Vargas */
+const dootText = useDootText()
+
 /**
  * Phone reveal for an Answer round: grade the player on THEIR screen (the
  * second-screen promise) using the same tolerant matcher the host scored with.
@@ -28,18 +33,18 @@ const theAnswer = computed(() => props.reveal?.answer ?? '')
   <div class="answer-reveal big" aria-live="polite">
     <template v-if="correct">
       <div class="badge ok" aria-hidden="true">&#10003;</div>
-      <h2>Correct!</h2>
-      <p>Nice one. Check the big screen for the standings.</p>
+      <h2>{{ dootText('Correct!') }}</h2>
+      <p>{{ dootText('Nice one. Check the big screen for the standings.') }}</p>
     </template>
     <template v-else-if="answered">
       <div class="badge no" aria-hidden="true">&#10007;</div>
-      <h2>Not quite</h2>
-      <p>You said <b>{{ myText }}</b>. The answer was <b>{{ theAnswer }}</b>.</p>
+      <h2>{{ dootText('Not quite') }}</h2>
+      <p>{{ dootText('You said') }} <b>{{ myText }}</b>. {{ dootText('The answer was') }} <b>{{ theAnswer }}</b>.</p>
     </template>
     <template v-else>
       <div class="badge no" aria-hidden="true">&#8211;</div>
-      <h2>Time!</h2>
-      <p>The answer was <b>{{ theAnswer }}</b>.</p>
+      <h2>{{ dootText('Time!') }}</h2>
+      <p>{{ dootText('The answer was') }} <b>{{ theAnswer }}</b>.</p>
     </template>
   </div>
 </template>

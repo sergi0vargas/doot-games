@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import { formatMessage, useDootText } from '../locale'
+const dootText = useDootText()
 /**
  * Rate one or more categories on an ordered set of steps. The steps are a list
  * of `{ label, value }` so this works for numeric scales (1–10, stars), letter
@@ -47,7 +49,7 @@ function set(catId: string, value: number) {
         <span class="rlabel">{{ cat.label }}</span>
         <span class="rval">{{ labelFor(cat.id) }}</span>
       </div>
-      <div class="rdots" role="group" :aria-label="`Rate ${cat.label}`">
+      <div class="rdots" role="group" :aria-label="formatMessage(dootText('Rate {label}'), { label: cat.label })">
         <button
           v-for="s in steps"
           :key="s.value"

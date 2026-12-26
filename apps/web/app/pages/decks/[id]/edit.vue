@@ -1,4 +1,9 @@
 <script setup lang="ts">
+import { useDootText } from '@doot-games/ui/locale'
+
+/** Traducción de la interfaz. @author Sergio Vargas */
+const dootText = useDootText()
+
 /** Edit one of your library decks. Owner only — the API returns the full deck only
  *  to its owner (private) or anyone with the link (unlisted/public); a non-owner can
  *  view but the editor's save will 404 server-side, so we gate to the owner here. */
@@ -30,11 +35,11 @@ if (error.value || !deck.value) {
     <div class="wrap">
       <section class="section editor-section" style="padding-top: 34px">
         <div class="section-head" style="margin-bottom: 18px">
-          <div><span class="kicker">Content library</span><h2>Edit deck</h2></div>
-          <NuxtLink to="/decks" class="btn btn-ghost btn-sm">← All decks</NuxtLink>
+          <div><span class="kicker">{{ dootText('Content library') }}</span><h2>{{ dootText('Edit deck') }}</h2></div>
+          <NuxtLink to="/decks" class="btn btn-ghost btn-sm">{{ dootText('← All decks') }}</NuxtLink>
         </div>
         <div v-if="deck && !deck.isOwner" class="empty">
-          <p>This deck belongs to someone else. <NuxtLink :to="`/decks/${id}`" class="explore-link">View it</NuxtLink> instead.</p>
+          <p>{{ dootText('This deck belongs to someone else.') }} <NuxtLink :to="`/decks/${id}`" class="explore-link">{{ dootText('View it') }}</NuxtLink> {{ dootText('instead.') }}</p>
         </div>
         <DeckEditor v-else-if="deck" :initial="deck" />
       </section>

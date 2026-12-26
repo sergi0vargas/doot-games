@@ -5,6 +5,10 @@ The running tracker of what is **not yet built**, verified against the code on
 state) and `docs/flagship-games.md` (designs). Items are roughly ordered within
 each group; `[size]` is a rough effort hint.
 
+## Family game roadmap
+
+The six games in [Noche en familia](plan-noche-en-familia.md), including [Family Court](tribunal-familiar.md), are available locally. The category and the suggested three-game session have browser coverage. Test with a family on phones and a TV before extending the decks.
+
 ## Done (for context, do not redo)
 - **2026-06-03 quick-wins + features (deployed):** driver-can-start (a delegated driver starts
   the game from their phone, generic + Quiz or Die + Circuit Cypher); **GoatCounter analytics**

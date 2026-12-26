@@ -174,6 +174,7 @@ export const voteBlock = defineBlock<VoteContent, VoteInput>({
     })
     return {
       publish: {
+        ...(sourcePrompt ? { voteTopic: sourcePrompt } : {}),
         prompt: sourcePrompt ? `Best answer: "${sourcePrompt}"` : ctx.content.prompt,
         options,
         mode: ctx.content.mode,

@@ -1,4 +1,9 @@
 <script setup lang="ts">
+import { useDootText } from '@doot-games/ui/locale'
+
+/** Traducción de la interfaz. @author Sergio Vargas */
+const dootText = useDootText()
+
 /**
  * Phone vote for Split the Room: Yes/No on each dividing scenario. The player's
  * OWN dilemma is hidden so they don't vote on themselves; the renderer passes
@@ -52,7 +57,7 @@ function vote(id: string, v: 'yes' | 'no') {
 
 <template>
   <div class="split">
-    <p class="empty" role="status">{{ visible.length ? '' : content.scenarios.length ? 'Your dilemma is up on the big screen, sit this vote out.' : "Waiting for the room's dilemmas..." }}</p>
+    <p class="empty" role="status">{{ visible.length ? '' : content.scenarios.length ? dootText('Your dilemma is up on the big screen, sit this vote out.') : dootText('Waiting for the room\'s dilemmas...') }}</p>
     <div v-for="s in visible" :key="s.id" class="srow">
       <p class="stext">{{ s.text }}</p>
       <div class="syn" role="group" :aria-label="s.text">
@@ -64,7 +69,7 @@ function vote(id: string, v: 'yes' | 'no') {
           :disabled="disabled"
           @click="vote(s.id, 'yes')"
         >
-          Yes
+          {{ dootText('Yes') }}
         </button>
         <button
           type="button"
@@ -74,7 +79,7 @@ function vote(id: string, v: 'yes' | 'no') {
           :disabled="disabled"
           @click="vote(s.id, 'no')"
         >
-          No
+          {{ dootText('No') }}
         </button>
       </div>
     </div>

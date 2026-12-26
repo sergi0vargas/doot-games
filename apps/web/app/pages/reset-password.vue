@@ -1,4 +1,9 @@
 <script setup lang="ts">
+import { useDootText } from '@doot-games/ui/locale'
+
+/** Traducción de la interfaz. @author Sergio Vargas */
+const dootText = useDootText()
+
 /**
  * Choose a new password from an emailed reset link: /reset-password#token=...
  *
@@ -70,14 +75,14 @@ async function submit() {
 </script>
 
 <template>
-  <AuthCard kicker="Almost there" :title="stage === 'done' ? 'Password updated' : 'Choose a new password'">
-    <p v-if="stage === 'loading'" class="auth-note" aria-live="polite">Checking your link…</p>
+  <AuthCard kicker="Almost there" :title="stage === 'done' ? dootText('Password updated') : dootText('Choose a new password')">
+    <p v-if="stage === 'loading'" class="auth-note" aria-live="polite">{{ dootText('Checking your link…') }}</p>
 
     <template v-else-if="stage === 'form'">
-      <p class="auth-note">Pick something you haven't used here before. You'll sign in with it next.</p>
+      <p class="auth-note">{{ dootText('Pick something you haven\'t used here before. You\'ll sign in with it next.') }}</p>
       <form class="auth-form" @submit.prevent="submit">
         <label class="sf-field">
-          <span class="sf-label">New password</span>
+          <span class="sf-label">{{ dootText('New password') }}</span>
           <input
             v-model="password"
             class="sf-input"
@@ -86,11 +91,11 @@ async function submit() {
             required
             minlength="8"
             maxlength="128"
-            placeholder="At least 8 characters"
+            :placeholder="dootText('At least 8 characters')"
           />
         </label>
         <label class="sf-field">
-          <span class="sf-label">Type it again</span>
+          <span class="sf-label">{{ dootText('Type it again') }}</span>
           <input
             v-model="confirm"
             class="sf-input"
@@ -102,21 +107,21 @@ async function submit() {
           />
         </label>
         <button class="btn btn-primary btn-lg btn-block" type="submit" :disabled="busy">
-          {{ busy ? 'Saving…' : 'Save new password' }}
+          {{ busy ? dootText('Saving…') : dootText('Save new password') }}
         </button>
-        <p v-if="error" class="sf-error" role="alert">{{ error }}</p>
+        <p v-if="error" class="sf-error" role="alert">{{ dootText(error) }}</p>
       </form>
     </template>
 
     <div v-else-if="stage === 'invalid'" role="alert">
-      <p class="auth-done">This reset link has expired or was already used.</p>
-      <p class="auth-note">Links work once, for 1 hour. You can ask for a fresh one.</p>
-      <NuxtLink class="btn btn-primary btn-lg btn-block" to="/forgot-password">Send a new link</NuxtLink>
+      <p class="auth-done">{{ dootText('This reset link has expired or was already used.') }}</p>
+      <p class="auth-note">{{ dootText('Links work once, for 1 hour. You can ask for a fresh one.') }}</p>
+      <NuxtLink class="btn btn-primary btn-lg btn-block" to="/forgot-password">{{ dootText('Send a new link') }}</NuxtLink>
     </div>
 
     <div v-else role="status">
-      <p class="auth-done">Your password is changed. For safety, every device that was signed in has been signed out.</p>
-      <NuxtLink class="btn btn-primary btn-lg btn-block" to="/login">Sign in</NuxtLink>
+      <p class="auth-done">{{ dootText('Your password is changed. For safety, every device that was signed in has been signed out.') }}</p>
+      <NuxtLink class="btn btn-primary btn-lg btn-block" to="/login">{{ dootText('Sign in') }}</NuxtLink>
     </div>
   </AuthCard>
 </template>

@@ -1,4 +1,9 @@
 <script setup lang="ts">
+import { useDootText } from '@doot-games/ui/locale'
+
+/** Traducción de la interfaz. @author Sergio Vargas */
+const dootText = useDootText()
+
 /**
  * Authored game-wide settings: the play defaults that seed the host lobby (timers,
  * auto-advance, sound, crowd votes, who-drives, content filter, teams, player cap)
@@ -51,48 +56,48 @@ function sectionLabel(id: ResultsSection): string {
 
 <template>
   <div class="gs">
-    <p class="gs-note">Defaults for when you host. You can still change them in the lobby for one night.</p>
+    <p class="gs-note">{{ dootText('Defaults for when you host. You can still change them in the lobby for one night.') }}</p>
 
     <label class="gs-opt">
       <input type="checkbox" :checked="s.timers ?? true" @change="set('timers', ($event.target as HTMLInputElement).checked)" />
-      <span>Round timers on</span>
+      <span>{{ dootText('Round timers on') }}</span>
     </label>
     <label class="gs-opt">
       <input type="checkbox" :checked="s.autoAdvance ?? true" @change="set('autoAdvance', ($event.target as HTMLInputElement).checked)" />
-      <span>Advance when everyone has answered</span>
+      <span>{{ dootText('Advance when everyone has answered') }}</span>
     </label>
     <label class="gs-opt">
       <input type="checkbox" :checked="s.sfx ?? true" @change="set('sfx', ($event.target as HTMLInputElement).checked)" />
-      <span>Sound effects on the big screen</span>
+      <span>{{ dootText('Sound effects on the big screen') }}</span>
     </label>
     <label class="gs-opt">
       <input type="checkbox" :checked="s.crowdVotes ?? false" @change="set('crowdVotes', ($event.target as HTMLInputElement).checked)" />
-      <span>Let the crowd's votes count</span>
+      <span>{{ dootText('Let the crowd\'s votes count') }}</span>
     </label>
     <label class="gs-opt">
       <input type="checkbox" :checked="s.firstToJoinDrives ?? false" @change="set('firstToJoinDrives', ($event.target as HTMLInputElement).checked)" />
-      <span>Let the first to join drive</span>
+      <span>{{ dootText('Let the first to join drive') }}</span>
     </label>
 
     <div class="gs-row">
-      <label class="gs-lbl" for="gs-filter">Filter answers</label>
+      <label class="gs-lbl" for="gs-filter">{{ dootText('Filter answers') }}</label>
       <select id="gs-filter" class="sf-select" :value="s.contentFilter ?? 'off'" @change="set('contentFilter', ($event.target as HTMLSelectElement).value as GameSettings['contentFilter'])">
-        <option value="off">Off</option>
-        <option value="moderate">Moderate</option>
-        <option value="strict">Strict</option>
+        <option value="off">{{ dootText('Off') }}</option>
+        <option value="moderate">{{ dootText('Moderate') }}</option>
+        <option value="strict">{{ dootText('Strict') }}</option>
       </select>
     </div>
     <div class="gs-row">
-      <label class="gs-lbl" for="gs-teams">Teams</label>
+      <label class="gs-lbl" for="gs-teams">{{ dootText('Teams') }}</label>
       <select id="gs-teams" class="sf-select" :value="String(s.teams ?? 0)" @change="set('teams', Number(($event.target as HTMLSelectElement).value) || null)">
-        <option value="0">Off</option>
+        <option value="0">{{ dootText('Off') }}</option>
         <option value="2">2</option>
         <option value="3">3</option>
         <option value="4">4</option>
       </select>
     </div>
     <div class="gs-row">
-      <label class="gs-lbl" for="gs-cap">Max players</label>
+      <label class="gs-lbl" for="gs-cap">{{ dootText('Max players') }}</label>
       <input
         id="gs-cap"
         type="number"
@@ -100,19 +105,19 @@ function sectionLabel(id: ResultsSection): string {
         inputmode="numeric"
         class="sf-input"
         :value="s.playerCap ?? ''"
-        placeholder="No limit"
+        :placeholder="dootText('No limit')"
         @input="set('playerCap', Number(($event.target as HTMLInputElement).value) || null)"
       />
     </div>
 
     <div class="gs-order">
-      <span class="gs-order-label">Results order (what shows first)</span>
+      <span class="gs-order-label">{{ dootText('Results order (what shows first)') }}</span>
       <ol class="gs-order-list">
         <li v-for="(id, i) in resultsOrder" :key="id" class="gs-order-item">
           <span class="gs-order-name">{{ i + 1 }}. {{ sectionLabel(id) }}</span>
           <span class="gs-order-ctl">
-            <button type="button" class="sf-icon-btn" :disabled="i === 0" aria-label="Move up" @click="moveSection(id, -1)">↑</button>
-            <button type="button" class="sf-icon-btn" :disabled="i === resultsOrder.length - 1" aria-label="Move down" @click="moveSection(id, 1)">↓</button>
+            <button type="button" class="sf-icon-btn" :disabled="i === 0" :aria-label="dootText('Move up')" @click="moveSection(id, -1)">↑</button>
+            <button type="button" class="sf-icon-btn" :disabled="i === resultsOrder.length - 1" :aria-label="dootText('Move down')" @click="moveSection(id, 1)">↓</button>
           </span>
         </li>
       </ol>

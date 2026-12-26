@@ -1,4 +1,9 @@
 <script setup lang="ts">
+import { useDootText } from '@doot-games/ui/locale'
+
+/** Traducción de la interfaz. @author Sergio Vargas */
+const dootText = useDootText()
+
 /** The deck library: an official "Decks by Doot" section (filterable by game), plus your
  *  decks and the community's. A deck is reusable content (a table of rows) that games bind
  *  to or copy in. */
@@ -68,25 +73,24 @@ const browseDecks = computed(() => (tab.value === 'mine' ? (mineData.value?.deck
       <section class="section" style="padding-top: 34px">
         <div class="section-head" style="margin-bottom: 18px">
           <div>
-            <span class="kicker">Content library</span>
-            <h2>Decks</h2>
+            <span class="kicker">{{ dootText('Content library') }}</span>
+            <h2>{{ dootText('Decks') }}</h2>
           </div>
-          <NuxtLink v-if="loggedIn" to="/decks/new" class="btn btn-primary btn-sm">+ New deck</NuxtLink>
+          <NuxtLink v-if="loggedIn" to="/decks/new" class="btn btn-primary btn-sm">{{ dootText('+ New deck') }}</NuxtLink>
         </div>
 
         <p class="lede">
-          A deck is a table of rows (questions, prompts, images) that games pull from. Remix an official
-          deck into a compatible game, or build your own and link it live so edits follow.
+          {{ dootText('A deck is a table of rows (questions, prompts, images) that games pull from. Remix an official deck into a compatible game, or build your own and link it live so edits follow.') }}
         </p>
 
         <!-- Decks by Doot: the official decks, filterable by game. -->
         <div v-if="official.length" class="doot">
           <div class="doot-head">
-            <h3>Decks by Doot</h3>
-            <span class="doot-sub">Official, remixable into any compatible game.</span>
+            <h3>{{ dootText('Decks by Doot') }}</h3>
+            <span class="doot-sub">{{ dootText('Official, remixable into any compatible game.') }}</span>
           </div>
           <div class="chips" v-if="officialGames.length">
-            <button class="chip" :class="{ on: gameFilter === '' }" @click="gameFilter = ''">All <span class="n mono">{{ official.length }}</span></button>
+            <button class="chip" :class="{ on: gameFilter === '' }" @click="gameFilter = ''">{{ dootText('All') }} <span class="n mono">{{ official.length }}</span></button>
             <button v-for="g in officialGames" :key="g.id" class="chip" :class="{ on: gameFilter === g.id }" @click="gameFilter = g.id">
               {{ g.name }} <span class="n mono">{{ g.count }}</span>
             </button>
@@ -100,22 +104,22 @@ const browseDecks = computed(() => (tab.value === 'mine' ? (mineData.value?.deck
                 </div>
                 <div class="card-title">{{ d.name }}</div>
                 <p v-if="d.description" class="deck-desc">{{ d.description }}</p>
-                <div class="deck-meta mono">{{ d.rowCount }} row{{ d.rowCount === 1 ? '' : 's' }} · {{ d.columnCount }} col{{ d.columnCount === 1 ? '' : 's' }}</div>
-                <span class="card-cta">View deck →</span>
+                <div class="deck-meta mono">{{ d.rowCount }} {{ dootText('row') }}{{ d.rowCount === 1 ? '' : 's' }} · {{ d.columnCount }} {{ dootText('col') }}{{ d.columnCount === 1 ? '' : 's' }}</div>
+                <span class="card-cta">{{ dootText('View deck →') }}</span>
               </div>
             </NuxtLink>
           </div>
         </div>
 
         <!-- Your decks + the community's. -->
-        <div class="browse-head"><h3>Browse</h3></div>
+        <div class="browse-head"><h3>{{ dootText('Browse') }}</h3></div>
         <div class="chips">
-          <button class="chip" :class="{ on: tab === 'mine' }" :disabled="!loggedIn" @click="tab = 'mine'">My decks <span class="n mono">{{ mineData?.decks.length ?? 0 }}</span></button>
-          <button class="chip" :class="{ on: tab === 'community' }" @click="tab = 'community'">Community <span class="n mono">{{ community.length }}</span></button>
+          <button class="chip" :class="{ on: tab === 'mine' }" :disabled="!loggedIn" @click="tab = 'mine'">{{ dootText('My decks') }} <span class="n mono">{{ mineData?.decks.length ?? 0 }}</span></button>
+          <button class="chip" :class="{ on: tab === 'community' }" @click="tab = 'community'">{{ dootText('Community') }} <span class="n mono">{{ community.length }}</span></button>
         </div>
 
         <div v-if="!loggedIn && tab === 'mine'" class="empty">
-          <p><NuxtLink to="/login" class="explore-link">Log in</NuxtLink> to build and save decks.</p>
+          <p><NuxtLink to="/login" class="explore-link">{{ dootText('Log in') }}</NuxtLink> {{ dootText('to build and save decks.') }}</p>
         </div>
 
         <div v-else-if="browseDecks.length" class="grid">
@@ -128,15 +132,15 @@ const browseDecks = computed(() => (tab.value === 'mine' ? (mineData.value?.deck
               </div>
               <div class="card-title">{{ d.name }}</div>
               <p v-if="d.description" class="deck-desc">{{ d.description }}</p>
-              <div class="deck-meta mono">{{ d.rowCount }} row{{ d.rowCount === 1 ? '' : 's' }} · {{ d.columnCount }} col{{ d.columnCount === 1 ? '' : 's' }}</div>
-              <span class="card-cta">{{ tab === 'mine' ? 'Edit deck →' : 'View deck →' }}</span>
+              <div class="deck-meta mono">{{ d.rowCount }} {{ dootText('row') }}{{ d.rowCount === 1 ? '' : 's' }} · {{ d.columnCount }} {{ dootText('col') }}{{ d.columnCount === 1 ? '' : 's' }}</div>
+              <span class="card-cta">{{ tab === 'mine' ? dootText('Edit deck →') : dootText('View deck →') }}</span>
             </div>
           </NuxtLink>
         </div>
 
         <p v-else class="empty">
-          <template v-if="tab === 'mine'">No decks yet. <NuxtLink to="/decks/new" class="explore-link">Build your first one</NuxtLink>.</template>
-          <template v-else>No community decks yet.</template>
+          <template v-if="tab === 'mine'">{{ dootText('No decks yet.') }} <NuxtLink to="/decks/new" class="explore-link">{{ dootText('Build your first one') }}</NuxtLink>.</template>
+          <template v-else>{{ dootText('No community decks yet.') }}</template>
         </p>
       </section>
     </div>

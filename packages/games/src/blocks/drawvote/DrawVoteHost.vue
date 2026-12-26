@@ -1,4 +1,9 @@
 <script setup lang="ts">
+import { useDootText } from '@doot-games/ui/locale'
+
+/** Traducción de la interfaz. @author Sergio Vargas */
+const dootText = useDootText()
+
 /**
  * Big-screen draw vote: the gallery of sketches. Vote counts stay hidden until
  * reveal (peek to show a live tally); at reveal the winner is crowned and each
@@ -83,22 +88,22 @@ const tileMin = computed(() => {
 <template>
   <div class="dv-host">
     <p v-if="cells.length < 2" class="degenerate">
-      Not enough drawings to vote on this round. Skip ahead.
+      {{ dootText('Not enough drawings to vote on this round. Skip ahead.') }}
     </p>
     <template v-else>
       <div v-if="!revealed" class="head">
-        <span class="votes-in">{{ votesIn }} vote{{ votesIn === 1 ? '' : 's' }} in</span>
+        <span class="votes-in">{{ votesIn }} {{ dootText(votesIn === 1 ? 'vote in' : 'votes in') }}</span>
         <button type="button" class="peek" :aria-pressed="showLive" @click="showLive = !showLive">
-          {{ showLive ? 'Hide votes' : 'Peek at votes' }}
+          {{ showLive ? dootText('Hide votes') : dootText('Peek at votes') }}
         </button>
       </div>
       <div class="gallery" :style="{ '--tile-min': `${tileMin}px` }">
         <figure v-for="c in cells" :key="c.id" class="tile" :class="{ winner: revealed && c.winner }">
           <DrawThumb :value="c.drawing" :aspect="content.aspect" />
           <figcaption class="cap">
-            <span v-if="revealed && c.winner" class="badge-win">WINNER</span>
+            <span v-if="revealed && c.winner" class="badge-win">{{ dootText('WINNER') }}</span>
             <span v-if="revealed && c.author" class="author">{{ c.author }}</span>
-            <span v-if="showDistribution" class="votes mono">{{ c.votes }} vote{{ c.votes === 1 ? '' : 's' }}</span>
+            <span v-if="showDistribution" class="votes mono">{{ c.votes }} {{ dootText('vote') }}{{ c.votes === 1 ? '' : 's' }}</span>
           </figcaption>
         </figure>
       </div>

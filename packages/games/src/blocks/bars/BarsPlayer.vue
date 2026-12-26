@@ -1,4 +1,9 @@
 <script setup lang="ts">
+import { formatMessage, useDootText } from '@doot-games/ui/locale'
+
+/** Traducción de la interfaz. @author Sergio Vargas */
+const dootText = useDootText()
+
 /**
  * Phone input for a guided rap verse: the robot's line is shown, the player
  * writes the line that rhymes back. One row per couplet; a rhyme hint nudges
@@ -26,7 +31,7 @@ function onInput(i: number, e: Event) {
       <p class="lead"><span class="bot-tag"><Icon name="cpu" :size="16" /></span>{{ cp.lead }}</p>
       <label class="resp">
         <span class="resp-label">
-          Your line<span v-if="cp.rhymeWith">, rhyme with “{{ cp.rhymeWith }}”</span>
+          {{ dootText('Your line') }}<span v-if="cp.rhymeWith">{{ dootText(', rhyme with “') }}{{ cp.rhymeWith }}”</span>
         </span>
         <input
           class="bars-input"
@@ -34,7 +39,7 @@ function onInput(i: number, e: Event) {
           :value="lines[i] ?? ''"
           :maxlength="content.maxLength"
           :disabled="disabled"
-          :aria-label="`Your rhyming line for: ${cp.lead}`"
+          :aria-label="formatMessage(dootText('Your rhyming line for: {line}'), { line: cp.lead })"
           autocomplete="off"
           @input="onInput(i, $event)"
         />

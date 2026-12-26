@@ -1,4 +1,9 @@
 <script setup lang="ts">
+import { useDootText } from '@doot-games/ui/locale'
+
+/** Traducción de la interfaz. @author Sergio Vargas */
+const dootText = useDootText()
+
 import type { RelayValue, RoundState } from '@doot-games/engine'
 import { OptionGrid } from '@doot-games/ui'
 import { type ComputedRef, computed, inject } from 'vue'
@@ -46,7 +51,7 @@ const combined = computed(() => {
   <div class="poll-host">
     <OptionGrid :options="content.options" :counts="state === 'ready' ? null : combined" disabled />
     <p v-if="crowdTotal && state !== 'ready'" class="crowd-note">
-      Includes the crowd ({{ crowdTotal }} watching voted)
+      {{ dootText('Includes the crowd (') }}{{ crowdTotal }} {{ dootText('watching voted)') }}
     </p>
   </div>
 </template>

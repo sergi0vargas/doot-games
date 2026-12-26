@@ -1,4 +1,9 @@
 <script setup lang="ts">
+import { formatMessage, useDootText } from '../locale'
+
+/** Traducción de la interfaz. @author Sergio Vargas */
+const dootText = useDootText()
+
 /**
  * A CSS-first spectrum dial (0-100) between two labelled poles. Two modes:
  * - input (default): a draggable, accessible range the player sets.
@@ -46,14 +51,14 @@ function onInput(e: Event) {
         step="1"
         :value="pos"
         :disabled="disabled"
-        :aria-label="`Place between ${leftLabel} and ${rightLabel}`"
+        :aria-label="formatMessage(dootText('Place between {left} and {right}'), { left: leftLabel, right: rightLabel })"
         :aria-valuetext="modelValue == null ? 'not set, drag to place' : `${pos} of 100`"
         @input="onInput"
       />
-      <p v-if="modelValue == null" class="dial-hint">Drag to place your guess</p>
+      <p v-if="modelValue == null" class="dial-hint">{{ dootText('Drag to place your guess') }}</p>
     </template>
 
-    <div v-else class="track" role="img" :aria-label="`Results between ${leftLabel} and ${rightLabel}`">
+    <div v-else class="track" role="img" :aria-label="formatMessage(dootText('Results between {left} and {right}'), { left: leftLabel, right: rightLabel })">
       <span
         v-for="(m, i) in marks"
         :key="i"
@@ -63,7 +68,7 @@ function onInput(e: Event) {
       />
       <span v-if="mine != null" class="mark mine" :style="{ left: `${clamp(mine)}%` }" aria-hidden="true" />
       <span v-if="mean != null" class="mean" :style="{ left: `${clamp(mean)}%` }" aria-hidden="true">
-        <span class="mean-flag">consensus</span>
+        <span class="mean-flag">{{ dootText('consensus') }}</span>
       </span>
     </div>
   </div>

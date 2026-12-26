@@ -1,4 +1,9 @@
 <script setup lang="ts">
+import { useDootText } from '@doot-games/ui/locale'
+
+/** Traducción de la interfaz. @author Sergio Vargas */
+const dootText = useDootText()
+
 /**
  * Truth or Share host: the directed/spotlight show on the big screen. A custom-flow
  * Host that parks the engine on the single `spotlight` round and drives every turn
@@ -252,7 +257,7 @@ function playAgain() {
   if (typeof window !== 'undefined') window.location.reload()
 }
 
-const modeLabel = computed(() => (turn.value?.mode === 'share' ? 'Share' : turn.value?.mode === 'truth' ? 'Truth' : ''))
+const modeLabel = computed(() => (turn.value?.mode === 'share' ? dootText('Photo challenge') : turn.value?.mode === 'truth' ? dootText('Truth') : ''))
 
 // ── Phone inputs ────────────────────────────────────────────────────────────
 // Picker chose a target (phase pick) OR a prompt (phase prompt). Key: `pick/<i>/<pid>`.
@@ -439,38 +444,38 @@ onMounted(() => {
     </section>
     <section class="panel roster-card">
       <div class="roster-head">
-        <div class="kicker">In the spotlight</div>
-        <span class="count mono">{{ room.players.value.length }} joined</span>
+        <div class="kicker">{{ dootText('In the spotlight') }}</div>
+        <span class="count mono">{{ room.players.value.length }} {{ dootText('joined') }}</span>
       </div>
       <RosterChips :players="room.players.value" />
 
       <div v-if="roundConfig" class="round-pick">
-        <span class="kicker">{{ roundConfig.label }}</span>
-        <div class="round-opts" role="group" :aria-label="roundConfig.label">
+        <span class="kicker">{{ dootText(roundConfig.label) }}</span>
+        <div class="round-opts" role="group" :aria-label="dootText(roundConfig.label)">
           <button v-for="n in roundChoices" :key="n" type="button" class="round-opt" :class="{ on: roundConfig.value === n }" :aria-pressed="roundConfig.value === n" @click="roundConfig.value = n">{{ n }}</button>
         </div>
       </div>
 
       <div class="tier-pick">
-        <span class="kicker">Spice level</span>
-        <div class="seg" role="group" aria-label="Spice level">
-          <button type="button" class="seg-btn" :class="{ on: tier === 'mild' }" :aria-pressed="tier === 'mild'" @click="tier = 'mild'">Mild</button>
-          <button type="button" class="seg-btn" :class="{ on: tier === 'spicy' }" :aria-pressed="tier === 'spicy'" @click="tier = 'spicy'">Spicy</button>
+        <span class="kicker">{{ dootText('Spice level') }}</span>
+        <div class="seg" role="group" :aria-label="dootText('Spice level')">
+          <button type="button" class="seg-btn" :class="{ on: tier === 'mild' }" :aria-pressed="tier === 'mild'" @click="tier = 'mild'">{{ dootText('Mild') }}</button>
+          <button type="button" class="seg-btn" :class="{ on: tier === 'spicy' }" :aria-pressed="tier === 'spicy'" @click="tier = 'spicy'">{{ dootText('Spicy') }}</button>
         </div>
       </div>
 
       <div class="cap-pick">
         <label class="cap-row">
           <input type="checkbox" :checked="playerCap != null" @change="toggleCap(($event.target as HTMLInputElement).checked)" />
-          <span class="kicker">Limit how many can join</span>
+          <span class="kicker">{{ dootText('Limit how many can join') }}</span>
         </label>
-        <input v-if="playerCap != null" type="number" min="1" inputmode="numeric" class="cap-input" :value="playerCap ?? 20" aria-label="Maximum players" @input="setCap(($event.target as HTMLInputElement).value)" />
+        <input v-if="playerCap != null" type="number" min="1" inputmode="numeric" class="cap-input" :value="playerCap ?? 20" :aria-label="dootText('Maximum players')" @input="setCap(($event.target as HTMLInputElement).value)" />
       </div>
 
       <div class="lobby-actions">
-        <DButton variant="primary" size="lg" :disabled="!content || room.players.value.length < minPlayers" @click="startGame">Start the show</DButton>
+        <DButton variant="primary" size="lg" :disabled="!content || room.players.value.length < minPlayers" @click="startGame">{{ dootText('Start the show') }}</DButton>
       </div>
-      <p class="note">Each turn, one player puts another on the spot. The chosen player picks Truth (answer out loud) or Share (show a photo), then does it, or passes. Passing is always free. You need at least three players.</p>
+      <p class="note">{{ dootText('Each turn, one player puts another on the spot. The chosen player picks Truth (answer out loud) or Share (show a photo), then does it, or passes. Passing is always free. You need at least three players.') }}</p>
     </section>
   </div>
 
@@ -478,9 +483,9 @@ onMounted(() => {
   <div v-else-if="room.phase.value === 'results' && room.results.value" class="results-wrap">
     <GameResults :results="room.results.value as any" />
     <div class="results-next">
-      <button type="button" class="btn btn-primary btn-lg" @click="playAgain">Play again</button>
-      <a class="btn btn-ghost btn-lg" href="/explore">Pick another game</a>
-      <a class="btn btn-ghost btn-lg" href="/">Home</a>
+      <button type="button" class="btn btn-primary btn-lg" @click="playAgain">{{ dootText('Play again') }}</button>
+      <a class="btn btn-ghost btn-lg" href="/explore">{{ dootText('Pick another game') }}</a>
+      <a class="btn btn-ghost btn-lg" href="/">{{ dootText('Home') }}</a>
     </div>
   </div>
 
@@ -488,15 +493,15 @@ onMounted(() => {
   <div v-else-if="room.phase.value === 'active' && intro" class="stage">
     <div class="spot" />
     <div class="intro">
-      <div class="kicker"><Icon name="eye" :size="18" /> Truth or Share</div>
-      <h1 class="title">Who is brave tonight?</h1>
+      <div class="kicker"><Icon name="eye" :size="18" /> {{ dootText('Truth or Share') }}</div>
+      <h1 class="title">{{ dootText('Who is brave tonight?') }}</h1>
       <ol class="rules">
-        <li><b>One player picks</b> who is on the spot.</li>
-        <li><b>That player chooses</b>: tell a <b>Truth</b>, or <b>Share</b> a photo.</li>
-        <li><b>They do it</b>, or pass. Passing is always free.</li>
-        <li><b>The room reacts.</b> Big reactions score, and the picker takes a cut, so pick someone good.</li>
+        <li><b>{{ dootText('One player picks') }}</b> {{ dootText('who is on the spot.') }}</li>
+        <li>{{ dootText('That player chooses to tell the truth or share a photo.') }}</li>
+        <li><b>{{ dootText('They do it') }}</b>{{ dootText(', or pass. Passing is always free.') }}</li>
+        <li><b>{{ dootText('The room reacts.') }}</b> {{ dootText('Big reactions score, and the picker takes a cut, so pick someone good.') }}</li>
       </ol>
-      <DButton variant="primary" size="lg" @click="begin">Bring up the first player</DButton>
+      <DButton variant="primary" size="lg" @click="begin">{{ dootText('Bring up the first player') }}</DButton>
     </div>
   </div>
 
@@ -505,79 +510,79 @@ onMounted(() => {
     <ConfettiBurst v-if="confetti" class="stage-confetti" />
     <div class="spot" :class="{ hot: phase === 'react' || phase === 'respond' }" />
     <div class="hud">
-      <span class="tag">TURN {{ turn.i + 1 }} / {{ turn.total }}</span>
-      <span class="tag spice">{{ tier === 'spicy' ? 'SPICY' : 'MILD' }}</span>
+      <span class="tag">{{ dootText('TURN') }} {{ turn.i + 1 }} / {{ turn.total }}</span>
+      <span class="tag spice">{{ tier === 'spicy' ? dootText('SPICY') : dootText('MILD') }}</span>
     </div>
 
     <!-- pick: the picker is choosing a target -->
     <div v-if="phase === 'pick'" class="spot-card">
-      <div class="kicker"><Icon name="eye" :size="18" /> On the spot</div>
-      <h1 class="big">{{ turn.pickerName }} is choosing</h1>
-      <p class="sub">Who gets put on the spot this turn?</p>
+      <div class="kicker"><Icon name="eye" :size="18" /> {{ dootText('On the spot') }}</div>
+      <h1 class="big">{{ turn.pickerName }} {{ dootText('is choosing') }}</h1>
+      <p class="sub">{{ dootText('Who gets put on the spot this turn?') }}</p>
     </div>
 
     <!-- mode: the target chooses truth or share -->
     <div v-else-if="phase === 'mode'" class="spot-card">
-      <div class="kicker">{{ turn.pickerName }} put them on the spot</div>
+      <div class="kicker">{{ turn.pickerName }} {{ dootText('put them on the spot') }}</div>
       <h1 class="big spotlit">{{ turn.target?.name }}</h1>
-      <p class="sub">Truth or Share? It's their call, on their phone.</p>
+      <p class="sub">{{ dootText('Truth or Share? It\'s their call, on their phone.') }}</p>
     </div>
 
     <!-- prompt: the picker is choosing the prompt for the chosen mode -->
     <div v-else-if="phase === 'prompt'" class="spot-card">
-      <div class="kicker">{{ turn.target?.name }} chose <b>{{ modeLabel }}</b></div>
-      <h1 class="big">{{ turn.pickerName }} is picking a {{ modeLabel.toLowerCase() }}</h1>
-      <p class="sub">{{ turn.mode === 'share' ? 'A photo to ask for...' : 'A question to ask...' }}</p>
+      <div class="kicker">{{ turn.target?.name }} {{ dootText('chose') }} <b>{{ modeLabel }}</b></div>
+      <h1 class="big">{{ turn.pickerName }} {{ dootText('is picking a') }} {{ modeLabel.toLowerCase() }}</h1>
+      <p class="sub">{{ turn.mode === 'share' ? dootText('A photo to ask for...') : dootText('A question to ask...') }}</p>
     </div>
 
     <!-- respond: the target is answering / lining up a photo -->
     <div v-else-if="phase === 'respond'" class="spot-card">
-      <div class="kicker">{{ turn.pickerName }} asks {{ turn.target?.name }} ({{ modeLabel }})</div>
+      <div class="kicker">{{ turn.pickerName }} {{ dootText('asks') }} {{ turn.target?.name }} ({{ modeLabel }})</div>
       <h1 class="prompt">{{ turn.prompt }}</h1>
-      <p class="sub">{{ turn.mode === 'share' ? turn.target?.name + ' is lining up a photo...' : turn.target?.name + ' is answering on their phone...' }}</p>
+      <p class="sub">{{ turn.mode === 'share' ? turn.target?.name + ' ' + dootText('is lining up a photo...') : turn.target?.name + ' ' + dootText('is answering on their phone...') }}</p>
     </div>
 
     <!-- react: the answer / photo is shown, the room reacts -->
     <div v-else-if="phase === 'react'" class="spot-card wide">
-      <div class="kicker">{{ turn.target?.name }} {{ turn.hasPhoto ? 'shared' : 'answered' }}</div>
+      <div class="kicker">{{ turn.target?.name }} {{ turn.hasPhoto ? dootText('shared') : dootText('answered') }}</div>
       <img v-if="turn.hasPhoto && pendingPhoto" :src="pendingPhoto" alt="" class="shared-photo" />
       <blockquote v-else class="answer">{{ turn.response }}</blockquote>
       <div class="react-live">
-        <span v-for="k in REACTION_KINDS" :key="k" class="rc">{{ k }}: {{ liveReactions[k] }}</span>
+        <span v-for="k in REACTION_KINDS" :key="k" class="rc">{{ dootText(k) }} · {{ liveReactions[k] }}</span>
       </div>
-      <DButton variant="primary" size="lg" @click="endReactions">Wrap up the turn</DButton>
+      <DButton variant="primary" size="lg" @click="endReactions">{{ dootText('Wrap up the turn') }}</DButton>
     </div>
 
     <!-- result -->
     <div v-else-if="phase === 'result'" class="spot-card">
-      <div class="kicker"><Icon name="crown" :size="18" /> Turn done</div>
+      <div class="kicker"><Icon name="crown" :size="18" /> {{ dootText('Turn done') }}</div>
       <template v-if="turn.passed">
-        <h1 class="big">{{ turn.target?.name ? turn.target.name + ' passed' : 'Skipped' }}</h1>
-        <p class="sub">No points, no penalty. Passing is always free.</p>
+        <h1 class="big">{{ turn.target?.name ? turn.target.name + ' ' + dootText('passed') : dootText('Skipped') }}</h1>
+        <p class="sub">{{ dootText('No points, no penalty. Passing is always free.') }}</p>
       </template>
       <template v-else>
         <img v-if="turn.hasPhoto && pendingPhoto" :src="pendingPhoto" alt="" class="shared-photo sm" />
         <blockquote v-else class="answer">{{ turn.response }}</blockquote>
         <div class="score-row">
           <span class="score-chip">{{ turn.target?.name }} <b>+{{ turn.targetPts }}</b></span>
-          <span class="score-chip">{{ turn.pickerName }} (picked) <b>+{{ turn.pickerPts }}</b></span>
+          <span class="score-chip">{{ turn.pickerName }} {{ dootText('(picked)') }} <b>+{{ turn.pickerPts }}</b></span>
         </div>
-        <p class="sub">{{ turn.reactions?.total ?? 0 }} {{ (turn.reactions?.total ?? 0) === 1 ? 'reaction' : 'reactions' }} from the room.</p>
+        <p class="sub">{{ turn.reactions?.total ?? 0 }} {{ (turn.reactions?.total ?? 0) === 1 ? dootText('reaction') : dootText('reactions') }} {{ dootText('from the room.') }}</p>
       </template>
     </div>
 
     <!-- controls -->
     <div class="ctrls">
-      <button v-if="phase !== 'react' && phase !== 'result'" type="button" class="ctrl-skip" @click="skipTurn">Skip turn</button>
-      <DButton v-if="phase === 'result'" variant="primary" @click="nextTurn">{{ turn.i + 1 >= turn.total ? 'Final results' : 'Next turn' }}</DButton>
+      <button v-if="phase !== 'react' && phase !== 'result'" type="button" class="ctrl-skip" @click="skipTurn">{{ dootText('Skip turn') }}</button>
+      <DButton v-if="phase === 'result'" variant="primary" @click="nextTurn">{{ turn.i + 1 >= turn.total ? dootText('Final results') : dootText('Next turn') }}</DButton>
     </div>
   </div>
 
   <div v-else-if="lost" class="stage">
-    <p class="loading">This game couldn't be picked back up after the reload.</p>
-    <DButton variant="primary" @click="startFresh">Start a fresh room</DButton>
+    <p class="loading">{{ dootText('This game couldn\'t be picked back up after the reload.') }}</p>
+    <DButton variant="primary" @click="startFresh">{{ dootText('Start a fresh room') }}</DButton>
   </div>
-  <div v-else class="stage"><p class="loading">Setting up the spotlight…</p></div>
+  <div v-else class="stage"><p class="loading">{{ dootText('Setting up the spotlight…') }}</p></div>
 </template>
 
 <style scoped>

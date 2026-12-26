@@ -1,4 +1,9 @@
 <script setup lang="ts">
+import { useDootText } from '@doot-games/ui/locale'
+
+/** Traducción de la interfaz. @author Sergio Vargas */
+const dootText = useDootText()
+
 /** Phone input for Ballpark: a single number. A numeric keypad on mobile. */
 import { computed } from 'vue'
 import type { BallparkContent, BallparkInput } from './block'
@@ -24,12 +29,12 @@ function onInput(e: Event) {
         :value="shown"
         :disabled="disabled"
         placeholder="0"
-        aria-label="Your number"
+        :aria-label="dootText('Your number')"
         @input="onInput"
       />
       <span v-if="content.unit" class="unit">{{ content.unit }}</span>
     </div>
-    <p class="hint">Closest guess wins. No need to be exact.</p>
+    <p class="hint">{{ dootText('Closest guess wins. No need to be exact.') }}</p>
   </div>
 </template>
 

@@ -92,7 +92,7 @@ export function useHostedGame(room: DootRoom, opts: { roomCode: string; savedLob
     // those keep the clean lobby reset.
     const staticKeys = config.rounds.every((inst) => {
       const b = getBlock(plugin, inst.block)
-      return !b?.derive && !b?.assignContent && !(inst as { fromShares?: unknown }).fromShares
+      return !b?.derive && !b?.fromRoster && !b?.assignContent && !(inst as { fromShares?: unknown }).fromShares
     })
     // A reload must rebuild the SAME game to resume it: the engine only checks that the
     // round index is in range, so a different config would grade the phones' answers to

@@ -1,4 +1,9 @@
 <script setup lang="ts">
+import { useDootText } from '@doot-games/ui/locale'
+
+/** Traducción de la interfaz. @author Sergio Vargas */
+const dootText = useDootText()
+
 /**
  * Bingo host, the big-screen caller. A custom-flow Host that parks the engine on the
  * single `bingo` round and drives the whole game over the relay's custom channels:
@@ -187,14 +192,14 @@ onMounted(() => {
     </section>
     <section class="panel roster-card">
       <div class="roster-head">
-        <div class="kicker">Players</div>
-        <span class="count mono">{{ room.players.value.length }} joined</span>
+        <div class="kicker">{{ dootText('Players') }}</div>
+        <span class="count mono">{{ room.players.value.length }} {{ dootText('joined') }}</span>
       </div>
       <RosterChips :players="room.players.value" />
 
       <div class="pick">
-        <span class="kicker">Pick a pack</span>
-        <div class="pack-opts" role="group" aria-label="Call pack">
+        <span class="kicker">{{ dootText('Pick a pack') }}</span>
+        <div class="pack-opts" role="group" :aria-label="dootText('Call pack')">
           <button v-for="p in packs" :key="p.key" type="button" class="pack-opt" :class="{ on: (packKey || packs[0]?.key) === p.key }" :aria-pressed="(packKey || packs[0]?.key) === p.key" @click="packKey = p.key">
             <span class="pack-name">{{ p.name }}</span>
             <span class="pack-blurb">{{ p.blurb }}</span>
@@ -203,8 +208,8 @@ onMounted(() => {
       </div>
 
       <div class="pick">
-        <span class="kicker">Card size</span>
-        <div class="seg" role="group" aria-label="Card size">
+        <span class="kicker">{{ dootText('Card size') }}</span>
+        <div class="seg" role="group" :aria-label="dootText('Card size')">
           <button v-for="s in [3, 4, 5]" :key="s" type="button" class="seg-btn" :class="{ on: size === s }" :aria-pressed="size === s" @click="size = s as BingoSize">{{ s }} x {{ s }}</button>
         </div>
       </div>
@@ -212,15 +217,15 @@ onMounted(() => {
       <div class="pick">
         <label class="cap-row">
           <input type="checkbox" :checked="playerCap != null" @change="toggleCap(($event.target as HTMLInputElement).checked)" />
-          <span class="kicker">Limit how many can join</span>
+          <span class="kicker">{{ dootText('Limit how many can join') }}</span>
         </label>
-        <input v-if="playerCap != null" type="number" min="1" inputmode="numeric" class="cap-input" :value="playerCap ?? 30" aria-label="Maximum players" @input="setCap(($event.target as HTMLInputElement).value)" />
+        <input v-if="playerCap != null" type="number" min="1" inputmode="numeric" class="cap-input" :value="playerCap ?? 30" :aria-label="dootText('Maximum players')" @input="setCap(($event.target as HTMLInputElement).value)" />
       </div>
 
       <div class="lobby-actions">
-        <DButton variant="primary" size="lg" :disabled="!content || room.players.value.length < 1" @click="startGame">Start bingo</DButton>
+        <DButton variant="primary" size="lg" :disabled="!content || room.players.value.length < 1" @click="startGame">{{ dootText('Start bingo') }}</DButton>
       </div>
-      <p class="note">Every player gets a different card on their phone. Call items one at a time from this screen; players mark theirs and shout bingo when they complete a line, row, or diagonal. You need at least two players.</p>
+      <p class="note">{{ dootText('Every player gets a different card on their phone. Call items one at a time from this screen; players mark theirs and shout bingo when they complete a line, row, or diagonal. You need at least two players.') }}</p>
     </section>
   </div>
 
@@ -228,9 +233,9 @@ onMounted(() => {
   <div v-else-if="room.phase.value === 'results' && room.results.value" class="results-wrap">
     <GameResults :results="room.results.value as any" />
     <div class="results-next">
-      <button type="button" class="btn btn-primary btn-lg" @click="playAgain">Play again</button>
-      <a class="btn btn-ghost btn-lg" href="/explore">Pick another game</a>
-      <a class="btn btn-ghost btn-lg" href="/">Home</a>
+      <button type="button" class="btn btn-primary btn-lg" @click="playAgain">{{ dootText('Play again') }}</button>
+      <a class="btn btn-ghost btn-lg" href="/explore">{{ dootText('Pick another game') }}</a>
+      <a class="btn btn-ghost btn-lg" href="/">{{ dootText('Home') }}</a>
     </div>
   </div>
 
@@ -238,23 +243,23 @@ onMounted(() => {
   <div v-else-if="room.phase.value === 'active'" class="stage">
     <ConfettiBurst v-if="confetti" class="stage-confetti" />
     <div class="hud">
-      <span class="tag">{{ calledCount }} / {{ order.length }} CALLED</span>
+      <span class="tag">{{ calledCount }} / {{ order.length }} {{ dootText('CALLED') }}</span>
       <span class="tag pack">{{ chosenPack?.name ?? 'Bingo' }}</span>
     </div>
 
     <div v-if="lastWinnerName && winners.length" class="winner-banner" role="status">
-      <Icon name="crown" :size="20" /> {{ lastWinnerName }} got bingo!
+      <Icon name="crown" :size="20" /> {{ lastWinnerName }} {{ dootText('got bingo!') }}
     </div>
 
     <div class="call-card">
-      <div class="kicker"><Icon name="bell" :size="18" /> Now calling</div>
+      <div class="kicker"><Icon name="bell" :size="18" /> {{ dootText('Now calling') }}</div>
       <h1 v-if="lastCall" class="big-call">{{ lastCall }}</h1>
-      <h1 v-else class="big-call dim">Tap "Call the first item" to begin</h1>
+      <h1 v-else class="big-call dim">{{ dootText('Tap \x22Call the first item\x22 to begin') }}</h1>
     </div>
 
     <!-- Only show the history once a second item is called: with one call the chip
          would just duplicate the big "Now calling" headline above it. -->
-    <div v-if="called.length > 1" class="called-grid" aria-label="Items called so far">
+    <div v-if="called.length > 1" class="called-grid" :aria-label="dootText('Items called so far')">
       <span v-for="(c, i) in called" :key="c + i" class="called-chip" :class="{ latest: i === called.length - 1 }">{{ c }}</span>
     </div>
 
@@ -263,12 +268,12 @@ onMounted(() => {
     </ol>
 
     <div class="ctrls">
-      <DButton variant="ghost" @click="endGame">End game</DButton>
-      <DButton variant="primary" size="lg" :disabled="allCalled" @click="callNext">{{ calledCount === 0 ? 'Call the first item' : allCalled ? 'All called' : 'Call the next item' }}</DButton>
+      <DButton variant="ghost" @click="endGame">{{ dootText('End game') }}</DButton>
+      <DButton variant="primary" size="lg" :disabled="allCalled" @click="callNext">{{ calledCount === 0 ? dootText('Call the first item') : allCalled ? dootText('All called') : dootText('Call the next item') }}</DButton>
     </div>
   </div>
 
-  <div v-else class="stage"><p class="loading">Setting up the cards…</p></div>
+  <div v-else class="stage"><p class="loading">{{ dootText('Setting up the cards…') }}</p></div>
 </template>
 
 <style scoped>

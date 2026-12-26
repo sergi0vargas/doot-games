@@ -1,4 +1,9 @@
 <script setup lang="ts">
+import { useDootText } from '../../locale'
+
+/** Traducción de la interfaz. @author Sergio Vargas */
+const dootText = useDootText()
+
 /**
  * A remap UI: walk every logical button a layout needs and bind it to whatever
  * physical gamepad button the player presses next. It drives a capture-mode
@@ -120,17 +125,17 @@ onUnmounted(stop)
 </script>
 
 <template>
-  <div class="mapper" role="dialog" aria-label="Map your controller">
-    <div class="title">Map your controller</div>
+  <div class="mapper" role="dialog" :aria-label="dootText('Map your controller')">
+    <div class="title">{{ dootText('Map your controller') }}</div>
     <p class="prompt" aria-live="polite">
-      <template v-if="current">Press your controller button for: <b>{{ current.label }}</b></template>
-      <template v-else>All set.</template>
+      <template v-if="current">{{ dootText('Press your controller button for:') }} <b>{{ current.label }}</b></template>
+      <template v-else>{{ dootText('All set.') }}</template>
     </p>
     <div class="progress">{{ Math.min(index + 1, acts.length) }} / {{ acts.length }}</div>
     <div class="actions">
-      <DButton variant="ghost" size="sm" @click="skip">Skip</DButton>
-      <DButton variant="ghost" size="sm" @click="reset">Reset</DButton>
-      <DButton variant="primary" size="sm" @click="finish">Done</DButton>
+      <DButton variant="ghost" size="sm" @click="skip">{{ dootText('Skip') }}</DButton>
+      <DButton variant="ghost" size="sm" @click="reset">{{ dootText('Reset') }}</DButton>
+      <DButton variant="primary" size="sm" @click="finish">{{ dootText('Done') }}</DButton>
     </div>
   </div>
 </template>

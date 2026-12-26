@@ -1,4 +1,9 @@
 <script setup lang="ts">
+import { useDootText } from '@doot-games/ui/locale'
+
+/** Traducción de la interfaz. @author Sergio Vargas */
+const dootText = useDootText()
+
 /**
  * Phone reveal for a Rank round: the room's consensus order with the winner on
  * top (its picture, when the item has one), the whole rest of the order below,
@@ -48,10 +53,10 @@ const board = computed(() =>
 
 <template>
   <div class="rank-reveal big" aria-live="polite">
-    <h2>The room's ranking</h2>
+    <h2>{{ dootText('The room\'s ranking') }}</h2>
     <WinnerBoard class="rank-board" :entries="board" compact :highlight-id="myTopId" kicker="" :crown="!tied" />
     <p v-if="myTopRoomPlace" class="note">
-      Your top pick <b>{{ myTopLabel }}</b> is the room's <b>{{ myTopRoomPlace }}</b>.
+      {{ dootText('Your top pick') }} <b>{{ myTopLabel }}</b> {{ dootText('is the room\'s') }} <b>{{ myTopRoomPlace }}</b>.
     </p>
   </div>
 </template>

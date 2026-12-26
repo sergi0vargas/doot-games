@@ -1,4 +1,9 @@
 <script setup lang="ts">
+import { useDootText } from '@doot-games/ui/locale'
+
+/** Traducción de la interfaz. @author Sergio Vargas */
+const dootText = useDootText()
+
 /**
  * Phone reveal: did you find the truth, and how many players did your lie fool?
  * The player's own lie comes from their make-round submission (the relay only
@@ -31,13 +36,13 @@ const fooled = computed(() => {
 <template>
   <div class="fib-reveal big" role="status" aria-live="polite">
     <div v-if="reveal" class="truth">
-      <div class="kicker">The truth was</div>
+      <div class="kicker">{{ dootText('The truth was') }}</div>
       <p class="ttext">&ldquo;{{ reveal.truthText }}&rdquo;</p>
     </div>
-    <p v-if="foundTruth" class="verdict good">You found the truth!</p>
-    <p v-else-if="myInput?.choice" class="verdict bad">You got fooled.</p>
+    <p v-if="foundTruth" class="verdict good">{{ dootText('You found the truth!') }}</p>
+    <p v-else-if="myInput?.choice" class="verdict bad">{{ dootText('You got fooled.') }}</p>
     <p v-if="fooled > 0" class="fooled">
-      Your lie fooled {{ fooled }} {{ fooled === 1 ? 'player' : 'players' }}.
+      {{ dootText('Your lie fooled') }} {{ fooled }} {{ fooled === 1 ? dootText('player') : dootText('players') }}.
     </p>
   </div>
 </template>

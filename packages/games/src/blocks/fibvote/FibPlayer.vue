@@ -1,4 +1,9 @@
 <script setup lang="ts">
+import { useDootText } from '@doot-games/ui/locale'
+
+/** Traducción de la interfaz. @author Sergio Vargas */
+const dootText = useDootText()
+
 /**
  * Phone fib vote: spot the TRUE answer among the lies. The player's OWN lie is
  * hidden (you can't vote for your own), found from their submission in the make
@@ -43,9 +48,9 @@ function onSelect(i: number) {
 
 <template>
   <div class="fib-player">
-    <p class="lead" aria-live="polite">Which one is the truth?</p>
+    <p class="lead" aria-live="polite">{{ dootText('Which one is the truth?') }}</p>
     <p v-if="!visible.length" class="empty">
-      {{ content.options.length ? 'No answers to vote on this round.' : 'Waiting for answers...' }}
+      {{ content.options.length ? dootText('No answers to vote on this round.') : dootText('Waiting for answers...') }}
     </p>
     <OptionGrid
       v-else

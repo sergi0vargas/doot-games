@@ -1,4 +1,9 @@
 <script setup lang="ts">
+import { formatMessage, useDootText } from '@doot-games/ui/locale'
+
+/** Traducción de la interfaz. @author Sergio Vargas */
+const dootText = useDootText()
+
 /**
  * Call It phone surface. Reads the host's `/x/call` (the current prediction + phase) and
  * `/x/board` (the running standings). The player's pick is published per call
@@ -50,10 +55,10 @@ const headKicker = computed(() => (phase.value === 'result' ? 'Result' : phase.v
 const status = computed(() => {
   const c = call.value
   if (!c) return ''
-  if (phase.value === 'open') return myPick.value != null ? `You called ${c.options[myPick.value]}. Tap another to change it.` : 'Tap your call.'
-  if (phase.value === 'locked') return myPick.value != null ? `You called ${c.options[myPick.value]}. Picks are closed.` : 'Picks are closed, no pick in.'
-  if (c.outcome == null) return 'That one was voided. No points.'
-  return amRight.value ? 'You called it!' : 'Not this time.'
+  if (phase.value === 'open') return myPick.value != null ? formatMessage(dootText('You called {option}. Tap another to change it.'), { option: c.options[myPick.value] ?? '' }) : dootText('Tap your call.')
+  if (phase.value === 'locked') return myPick.value != null ? formatMessage(dootText('You called {option}. Picks are closed.'), { option: c.options[myPick.value] ?? '' }) : dootText('Picks are closed, no pick in.')
+  if (c.outcome == null) return dootText('That one was voided. No points.')
+  return amRight.value ? dootText('You called it!') : dootText('Not this time.')
 })
 
 function pick(i: number) {
@@ -66,24 +71,24 @@ function pick(i: number) {
 
 <template>
   <div class="callit-player">
-    <div v-if="!room.ready.value" class="big">Joining...</div>
+    <div v-if="!room.ready.value" class="big">{{ dootText('Joining...') }}</div>
 
     <div v-else-if="room.phase.value === 'lobby'" class="big">
-      <h2>You're in</h2>
-      <p>When the host poses a call, pick what you think happens. Calling it right scores. Keep this open.</p>
+      <h2>{{ dootText('You\'re in') }}</h2>
+      <p>{{ dootText('When the host poses a call, pick what you think happens. Calling it right scores. Keep this open.') }}</p>
     </div>
 
     <template v-else-if="room.phase.value === 'results' && room.results.value">
       <GameResults :results="room.results.value as any" :me="room.me.value.id" compact />
-      <a class="btn btn-ghost btn-block" href="/">Back to start</a>
+      <a class="btn btn-ghost btn-block" href="/">{{ dootText('Back to start') }}</a>
     </template>
 
-    <div v-else-if="!call" class="big"><h2>Waiting for the first call...</h2></div>
+    <div v-else-if="!call" class="big"><h2>{{ dootText('Waiting for the first call...') }}</h2></div>
 
     <template v-else>
       <div class="head">
-        <span class="kicker">{{ headKicker }}</span>
-        <span v-if="myRow" class="badge">{{ myRow.score }} pts</span>
+        <span class="kicker">{{ dootText(headKicker) }}</span>
+        <span v-if="myRow" class="badge">{{ myRow.score }} {{ dootText('pts') }}</span>
       </div>
       <h2 class="q">{{ call.prompt }}</h2>
       <p class="status" role="status" aria-live="polite">{{ status }}</p>
@@ -96,16 +101,16 @@ function pick(i: number) {
       <!-- result -->
       <div v-else-if="phase === 'result' && call.outcome != null" class="result-card" :class="{ win: amRight }">
         <Icon v-if="amRight" name="crown" :size="22" />
-        <span v-if="amRight">You called it! <b>{{ call.options[call.outcome] }}</b></span>
-        <span v-else-if="myPick != null">It was <b>{{ call.options[call.outcome] }}</b>. You called {{ call.options[myPick] }}.</span>
-        <span v-else>It was <b>{{ call.options[call.outcome] }}</b>.</span>
+        <span v-if="amRight">{{ dootText('You called it!') }} <b>{{ call.options[call.outcome] }}</b></span>
+        <span v-else-if="myPick != null">{{ dootText('It was') }} <b>{{ call.options[call.outcome] }}</b>. {{ dootText('You called') }} {{ call.options[myPick] }}.</span>
+        <span v-else>{{ dootText('It was') }} <b>{{ call.options[call.outcome] }}</b>.</span>
       </div>
       <!-- how the room split (the tally rides the result call) -->
       <p v-if="phase === 'result' && call.outcome != null && call.tally.some((n) => n > 0)" class="spread">
         {{ call.options.map((o, i) => `${o} ${call?.tally[i] ?? 0}`).join(' · ') }}
       </p>
 
-      <p v-if="phase !== 'open'" class="hint">{{ phase === 'result' ? 'Next call coming up on the big screen.' : 'Watch the big screen for the outcome.' }}</p>
+      <p v-if="phase !== 'open'" class="hint">{{ phase === 'result' ? dootText('Next call coming up on the big screen.') : dootText('Watch the big screen for the outcome.') }}</p>
     </template>
   </div>
 </template>

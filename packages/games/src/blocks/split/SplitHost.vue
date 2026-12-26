@@ -1,4 +1,9 @@
 <script setup lang="ts">
+import { useDootText } from '@doot-games/ui/locale'
+
+/** Traducción de la interfaz. @author Sergio Vargas */
+const dootText = useDootText()
+
 /**
  * Big-screen Split the Room view: a two-sided YES/NO bar per scenario (live,
  * authors withheld), then authors + closeness points at reveal. The closer to a
@@ -62,15 +67,15 @@ function yesPct(r: Row) {
       <li v-for="r in rows" :key="r.id" class="row">
         <div class="rtop">
           <span class="text">{{ r.text }}</span>
-          <span v-if="revealed && r.points != null" class="pts mono">{{ r.points }} pts</span>
+          <span v-if="revealed && r.points != null" class="pts mono">{{ r.points }} {{ dootText('pts') }}</span>
         </div>
         <div class="bar" :class="{ even: Math.abs(yesPct(r) - 50) < 8 && r.yes + r.no > 0 }">
           <span class="yes" :style="{ width: `${yesPct(r)}%` }">{{ r.yes }}</span>
           <span class="no">{{ r.no }}</span>
         </div>
         <div class="rfoot">
-          <span class="yn">Yes / No</span>
-          <span v-if="revealed && r.author" class="author">by {{ r.author }}</span>
+          <span class="yn">{{ dootText('Yes / No') }}</span>
+          <span v-if="revealed && r.author" class="author">{{ dootText('by') }} {{ r.author }}</span>
         </div>
       </li>
     </ul>

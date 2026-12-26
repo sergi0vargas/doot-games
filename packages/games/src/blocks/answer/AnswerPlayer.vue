@@ -1,4 +1,9 @@
 <script setup lang="ts">
+import { useDootText } from '@doot-games/ui/locale'
+
+/** Traducción de la interfaz. @author Sergio Vargas */
+const dootText = useDootText()
+
 /** Phone input for an Answer round: a single char-counted text field where the
  *  player types their answer. No options, no peeking at others. */
 import { computed } from 'vue'
@@ -22,14 +27,14 @@ function onInput(e: Event) {
       :value="modelValue.text"
       :maxlength="MAX"
       :disabled="disabled"
-      placeholder="Type your answer..."
+      :placeholder="dootText('Type your answer...')"
       enterkeyhint="done"
       autocomplete="off"
       autocapitalize="off"
-      aria-label="Your answer"
+      :aria-label="dootText('Your answer')"
       @input="onInput"
     />
-    <div class="counter mono" :class="{ low: remaining <= 10 }" aria-live="polite">{{ remaining }} left</div>
+    <div class="counter mono" :class="{ low: remaining <= 10 }" aria-live="polite">{{ remaining }} {{ dootText('left') }}</div>
   </div>
 </template>
 

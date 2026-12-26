@@ -1,4 +1,9 @@
 <script setup lang="ts">
+import { useDootText } from '@doot-games/ui/locale'
+
+/** Traducción de la interfaz. @author Sergio Vargas */
+const dootText = useDootText()
+
 /**
  * Big-screen Survey view. While players type it shows only a count (the board is
  * the answer key, hidden until reveal). At reveal it flips the "survey says" board:
@@ -33,17 +38,17 @@ const hits = computed(() => scoreSurvey(board.value, props.inputs).hits)
     <template v-if="!done">
       <div class="big-count">
         <span class="num mono">{{ count }}</span>
-        <span class="lbl">answering</span>
+        <span class="lbl">{{ dootText('answering') }}</span>
       </div>
-      <p class="hint">Name the most popular answers…</p>
+      <p class="hint">{{ dootText('Name the most popular answers…') }}</p>
     </template>
     <template v-else>
-      <h3 class="reveal-title">Survey says…</h3>
+      <h3 class="reveal-title">{{ dootText('Survey says…') }}</h3>
       <ol class="board">
         <li v-for="(a, i) in board" :key="i" class="brow" :class="{ found: (hits[i] ?? 0) > 0 }">
           <span class="brank mono">{{ i + 1 }}</span>
           <span class="btext">{{ a.text }}</span>
-          <span class="bhits">{{ hits[i] ?? 0 }} found</span>
+          <span class="bhits">{{ hits[i] ?? 0 }} {{ dootText('found') }}</span>
           <span class="bpts mono">{{ a.points }}</span>
         </li>
       </ol>

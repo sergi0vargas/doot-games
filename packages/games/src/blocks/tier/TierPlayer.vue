@@ -1,4 +1,9 @@
 <script setup lang="ts">
+import { formatMessage, useDootText } from '@doot-games/ui/locale'
+
+/** Traducción de la interfaz. @author Sergio Vargas */
+const dootText = useDootText()
+
 /**
  * Phone for the solo Tier List block: the host drives the item-by-item show; this
  * shows the CURRENT item big and a stack of full-width tier buttons. One tap places
@@ -59,16 +64,16 @@ function vote(tier: number) {
 <template>
   <div class="tl-player">
     <template v-if="item">
-      <p class="tl-prompt">{{ content.prompt || 'Where does it go?' }}</p>
+      <p class="tl-prompt">{{ content.prompt || dootText('Where does it go?') }}</p>
       <img v-if="item.image" :src="item.image" alt="" class="tl-img" />
       <h1 class="tl-name" :class="{ 'no-img': !item.image }">{{ item.label }}</h1>
 
       <div v-if="phase === 'reveal'" class="tl-locked">
-        <span v-if="myTier != null" class="tl-yourpick" :style="{ '--tc': colorOf(myTier), '--tt': textOn(colorOf(myTier)) }">You said {{ tiers[myTier]?.label }}</span>
-        <h2>Locked in</h2>
-        <p>Watch the big screen — it's landing now.</p>
+        <span v-if="myTier != null" class="tl-yourpick" :style="{ '--tc': colorOf(myTier), '--tt': textOn(colorOf(myTier)) }">{{ dootText('You said') }} {{ tiers[myTier]?.label }}</span>
+        <h2>{{ dootText('Locked in') }}</h2>
+        <p>{{ dootText('Watch the big screen — it\'s landing now.') }}</p>
       </div>
-      <div v-else class="tl-tiers" role="group" :aria-label="`Tier for ${item.label}`">
+      <div v-else class="tl-tiers" role="group" :aria-label="formatMessage(dootText('Tier for {label}'), { label: item.label })">
         <button
           v-for="(t, ti) in tiers"
           :key="ti"
@@ -83,9 +88,9 @@ function vote(tier: number) {
           <span v-if="t.sublabel" class="tl-sub">{{ t.sublabel }}</span>
         </button>
       </div>
-      <p v-if="phase !== 'reveal'" class="tl-hint">Tap a tier — you can change it until it locks.</p>
+      <p v-if="phase !== 'reveal'" class="tl-hint">{{ dootText('Tap a tier — you can change it until it locks.') }}</p>
     </template>
-    <div v-else class="tl-locked"><h2>Get ready</h2><p>The first item is coming up.</p></div>
+    <div v-else class="tl-locked"><h2>{{ dootText('Get ready') }}</h2><p>{{ dootText('The first item is coming up.') }}</p></div>
   </div>
 </template>
 

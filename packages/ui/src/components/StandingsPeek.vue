@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import { useDootText } from '../locale'
+const dootText = useDootText()
 /**
  * A compact between-round standings panel (P3): the running leaderboard shown on a
  * phone (your rank) and the big screen between rounds. When teams are on it leads
@@ -54,7 +56,7 @@ function teamTint(team: string, rank: number): string {
 
 <template>
   <div class="peek" :style="{ maxHeight }">
-    <p class="peek-title">{{ title }}</p>
+    <p class="peek-title">{{ dootText(title) }}</p>
     <div v-if="teamRows.length" class="peek-teams">
       <span
         v-for="(t, i) in teamRows"

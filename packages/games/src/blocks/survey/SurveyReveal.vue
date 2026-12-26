@@ -1,4 +1,9 @@
 <script setup lang="ts">
+import { useDootText } from '@doot-games/ui/locale'
+
+/** Traducción de la interfaz. @author Sergio Vargas */
+const dootText = useDootText()
+
 /** Phone reveal for a Survey round: the board with the player's own matches
  *  highlighted + their score. Recomputed from the player's own guesses + the
  *  published board (the same tolerant matcher the host scored with). */
@@ -19,18 +24,18 @@ const total = computed(() => [...myHits.value].reduce((s, i) => s + (board.value
 
 <template>
   <div class="survey-reveal big" aria-live="polite">
-    <h2>You scored {{ total }}</h2>
+    <h2>{{ dootText('You scored') }} {{ total }}</h2>
     <ol class="board">
       <li v-for="(a, i) in board" :key="i" :class="{ mine: myHits.has(i) }">
         <span class="btext">
           <span v-if="myHits.has(i)" class="tick" aria-hidden="true">&#10003;</span>
           {{ a.text }}
-          <span v-if="myHits.has(i)" class="sr-only">(you found this)</span>
+          <span v-if="myHits.has(i)" class="sr-only">{{ dootText('(you found this)') }}</span>
         </span>
         <span class="bpts mono">{{ a.points }}</span>
       </li>
     </ol>
-    <p class="foot">Your matches have a tick.</p>
+    <p class="foot">{{ dootText('Your matches have a tick.') }}</p>
   </div>
 </template>
 

@@ -1,4 +1,9 @@
 <script setup lang="ts">
+import { useDootText } from '@doot-games/ui/locale'
+
+/** Traducción de la interfaz. @author Sergio Vargas */
+const dootText = useDootText()
+
 /**
  * Spectator view for `/watch/<code>`: a full-screen WebRTC viewer of the big-screen
  * race. Purely additive (PRD: second-screen, never shared-video - this is an opt-in
@@ -43,15 +48,15 @@ onUnmounted(() => viewer?.close())
 <template>
   <div class="pit-watch">
     <header>
-      <span class="brand">PIT PARTY</span>
-      <span class="room mono">Room {{ code ?? room.code.value }}</span>
-      <span class="state mono" :class="{ live: state === 'connected' }">{{ status }}</span>
-      <button class="ctl" @click="toggleSound">{{ soundOn ? 'SOUND ON' : 'SOUND OFF' }}</button>
-      <button class="ctl" @click="fullscreen">FULLSCREEN</button>
+      <span class="brand">{{ dootText('PIT PARTY') }}</span>
+      <span class="room mono">{{ dootText('Room') }} {{ code ?? room.code.value }}</span>
+      <span class="state mono" :class="{ live: state === 'connected' }">{{ dootText(status) }}</span>
+      <button class="ctl" @click="toggleSound">{{ soundOn ? dootText('SOUND ON') : dootText('SOUND OFF') }}</button>
+      <button class="ctl" @click="fullscreen">{{ dootText('FULLSCREEN') }}</button>
     </header>
     <div class="stage">
       <video ref="video" autoplay playsinline muted />
-      <div v-if="state !== 'connected'" class="spin">{{ status }}</div>
+      <div v-if="state !== 'connected'" class="spin">{{ dootText(status) }}</div>
     </div>
   </div>
 </template>

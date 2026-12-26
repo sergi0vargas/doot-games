@@ -31,6 +31,9 @@ export interface BootOptions {
 }
 
 interface EjsWindow {
+  EJS_language?: string
+  EJS_paths?: Record<string, string>
+  EJS_disableAutoLang?: boolean
   EJS_player?: string
   EJS_core?: string
   EJS_gameUrl?: string
@@ -125,6 +128,7 @@ export interface EmulatorController {
   dispose(): void
 }
 
+/** Coordina la carga del emulador y los controles de la sala. @author Sergio Vargas */
 export function createEmulator(mountSelector: string): EmulatorController {
   let isReady = false
   let disposed = false
@@ -132,6 +136,16 @@ export function createEmulator(mountSelector: string): EmulatorController {
   let rebootTimer: ReturnType<typeof setTimeout> | null = null
   let watchdog: ReturnType<typeof setTimeout> | null = null
   let loaderScript: HTMLScriptElement | null = null
+
+
+  /** El menú se monta después de abrir la sala. EmulatorJS deja este nombre accesible en inglés.
+   * @author Sergio Vargas
+   */
+  function localizeVolume() {
+    if (win().EJS_language !== 'es-CO') return
+    const slider = document.querySelector(mountSelector)?.querySelector('input[data-range="volume"][aria-label="Volume"]')
+    slider?.setAttribute('aria-label', 'Volumen')
+  }
 
   const clearTimers = () => {
     if (pollTimer) clearInterval(pollTimer)
@@ -173,6 +187,10 @@ export function createEmulator(mountSelector: string): EmulatorController {
     patchWebGLForCapture()
     patchAudioForCapture()
     const w = win()
+    // El menú del emulador sigue el idioma de Doot también al cambiar de ROM.
+    w.EJS_language = document.documentElement.lang === 'es-CO' ? 'es-CO' : 'en-US'
+    w.EJS_disableAutoLang = true
+    w.EJS_paths = { ...w.EJS_paths, 'es-CO': '/emulator-es-CO.json' }
     w.EJS_player = mountSelector
     w.EJS_core = opts.core
     w.EJS_gameUrl = opts.src
@@ -182,6 +200,7 @@ export function createEmulator(mountSelector: string): EmulatorController {
     if (opts.color) w.EJS_color = opts.color
     w.EJS_threads = !!(opts.threaded && w.crossOriginIsolated)
     w.EJS_onGameStart = () => {
+      localizeVolume()
       isReady = true
     }
     loaderScript = document.createElement('script')
@@ -192,6 +211,7 @@ export function createEmulator(mountSelector: string): EmulatorController {
     // Belt and suspenders: EJS_onGameStart is the happy path, but poll for the
     // gameManager too, in case the callback timing shifts across builds.
     pollTimer = setInterval(() => {
+      localizeVolume()
       const gm = win().EJS_emulator?.gameManager
       if (gm?.simulateInput) {
         isReady = true

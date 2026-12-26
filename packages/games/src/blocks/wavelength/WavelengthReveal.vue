@@ -1,4 +1,9 @@
 <script setup lang="ts">
+import { useDootText } from '@doot-games/ui/locale'
+
+/** Traducción de la interfaz. @author Sergio Vargas */
+const dootText = useDootText()
+
 /**
  * Phone reveal for a Wavelength guess round: the now-revealed target, where you
  * landed, and your points. The clue-giver (who has no guess) just sees the result.
@@ -25,12 +30,12 @@ const marks = computed(() => (mine.value != null ? [mine.value] : []))
       readonly
     />
     <p class="line">
-      The target was <strong>{{ reveal.target }}</strong>.
-      <template v-if="mine != null"> You guessed <strong>{{ mine }}</strong>.</template>
-      <template v-else> You gave the clue "{{ reveal.clue }}".</template>
+      {{ dootText('The target was') }} <strong>{{ reveal.target }}</strong>.
+      <template v-if="mine != null"> {{ dootText('You guessed') }} <strong>{{ mine }}</strong>.</template>
+      <template v-else> {{ dootText('You gave the clue \x22') }}{{ reveal.clue }}".</template>
     </p>
   </div>
-  <p v-else class="line">The results are on the big screen.</p>
+  <p v-else class="line">{{ dootText('The results are on the big screen.') }}</p>
 </template>
 
 <style scoped>

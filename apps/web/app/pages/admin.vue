@@ -1,4 +1,9 @@
 <script setup lang="ts">
+import { useDootText } from '@doot-games/ui/locale'
+
+/** Traducción de la interfaz. @author Sergio Vargas */
+const dootText = useDootText()
+
 /**
  * Admin console. Auth-gated: every panel's data comes from `/api/admin/*`, each of
  * which enforces `requireAdmin` server-side, so this page is only ever a view over
@@ -317,63 +322,63 @@ const overview = computed(() => stats.value)
 <template>
   <main>
     <div class="wrap admin-wrap">
-      <div v-if="checking" class="admin-boot">Checking access…</div>
+      <div v-if="checking" class="admin-boot">{{ dootText('Checking access…') }}</div>
 
       <div v-else-if="!allowed" class="panel denied">
-        <span class="kicker">Restricted</span>
-        <h1>Admins only</h1>
-        <p>This area is for Doot administrators. If that's you, sign in with an admin account.</p>
+        <span class="kicker">{{ dootText('Restricted') }}</span>
+        <h1>{{ dootText('Admins only') }}</h1>
+        <p>{{ dootText('This area is for Doot administrators. If that\'s you, sign in with an admin account.') }}</p>
         <div class="denied-actions">
-          <NuxtLink v-if="!sessionUser" to="/login?redirect=/admin" class="btn btn-primary">Log in</NuxtLink>
-          <NuxtLink to="/" class="btn btn-ghost">Back home</NuxtLink>
+          <NuxtLink v-if="!sessionUser" to="/login?redirect=/admin" class="btn btn-primary">{{ dootText('Log in') }}</NuxtLink>
+          <NuxtLink to="/" class="btn btn-ghost">{{ dootText('Back home') }}</NuxtLink>
         </div>
       </div>
 
       <template v-else>
         <header class="admin-head">
           <div>
-            <span class="kicker">Console</span>
-            <h1>Admin</h1>
+            <span class="kicker">{{ dootText('Console') }}</span>
+            <h1>{{ dootText('Admin') }}</h1>
           </div>
-          <p v-if="note" class="admin-note" role="status">{{ note }}</p>
+          <p v-if="note" class="admin-note" role="status">{{ dootText(note) }}</p>
         </header>
 
         <nav class="admin-tabs" role="tablist">
-          <button :class="{ on: tab === 'overview' }" role="tab" @click="tab = 'overview'">Overview</button>
-          <button :class="{ on: tab === 'users' }" role="tab" @click="tab = 'users'">Users</button>
-          <button :class="{ on: tab === 'games' }" role="tab" @click="tab = 'games'">Games</button>
-          <button :class="{ on: tab === 'decks' }" role="tab" @click="tab = 'decks'">Decks</button>
+          <button :class="{ on: tab === 'overview' }" role="tab" @click="tab = 'overview'">{{ dootText('Overview') }}</button>
+          <button :class="{ on: tab === 'users' }" role="tab" @click="tab = 'users'">{{ dootText('Users') }}</button>
+          <button :class="{ on: tab === 'games' }" role="tab" @click="tab = 'games'">{{ dootText('Games') }}</button>
+          <button :class="{ on: tab === 'decks' }" role="tab" @click="tab = 'decks'">{{ dootText('Decks') }}</button>
           <button :class="{ on: tab === 'reports' }" role="tab" @click="tab = 'reports'">
-            Reports
+            {{ dootText('Reports') }}
             <span v-if="reportOpenCount > 0" class="tab-badge">{{ reportOpenCount }}</span>
           </button>
-          <button :class="{ on: tab === 'status' }" role="tab" @click="tab = 'status'">Status</button>
+          <button :class="{ on: tab === 'status' }" role="tab" @click="tab = 'status'">{{ dootText('Status') }}</button>
         </nav>
 
         <!-- OVERVIEW ------------------------------------------------------- -->
         <section v-show="tab === 'overview'" class="tabpanel">
-          <div v-if="!overview" class="muted">Loading metrics…</div>
+          <div v-if="!overview" class="muted">{{ dootText('Loading metrics…') }}</div>
           <template v-else>
             <div class="cards">
               <div class="stat">
                 <span class="stat-n">{{ overview.users.total }}</span>
-                <span class="stat-l">Users</span>
-                <span class="stat-sub">{{ overview.users.new7d }} new this week</span>
+                <span class="stat-l">{{ dootText('Users') }}</span>
+                <span class="stat-sub">{{ overview.users.new7d }} {{ dootText('new this week') }}</span>
               </div>
               <div class="stat">
                 <span class="stat-n">{{ overview.games.total }}</span>
-                <span class="stat-l">Games</span>
-                <span class="stat-sub">{{ overview.games.public }} published</span>
+                <span class="stat-l">{{ dootText('Games') }}</span>
+                <span class="stat-sub">{{ overview.games.public }} {{ dootText('published') }}</span>
               </div>
               <div class="stat">
                 <span class="stat-n">{{ overview.games.plays }}</span>
-                <span class="stat-l">Total plays</span>
-                <span class="stat-sub">{{ overview.games.new7d }} games made this week</span>
+                <span class="stat-l">{{ dootText('Total plays') }}</span>
+                <span class="stat-sub">{{ overview.games.new7d }} {{ dootText('games made this week') }}</span>
               </div>
               <div class="stat">
                 <span class="stat-n">{{ overview.decks.total }}</span>
-                <span class="stat-l">Decks</span>
-                <span class="stat-sub">{{ overview.decks.public }} public</span>
+                <span class="stat-l">{{ dootText('Decks') }}</span>
+                <span class="stat-sub">{{ overview.decks.public }} {{ dootText('public') }}</span>
               </div>
               <button
                 v-if="overview.openReports > 0"
@@ -382,41 +387,41 @@ const overview = computed(() => stats.value)
                 @click="tab = 'reports'"
               >
                 <span class="stat-n">{{ overview.openReports }}</span>
-                <span class="stat-l">Open reports</span>
-                <span class="stat-sub">needs review</span>
+                <span class="stat-l">{{ dootText('Open reports') }}</span>
+                <span class="stat-sub">{{ dootText('needs review') }}</span>
               </button>
             </div>
 
             <div class="grid2">
               <div class="panel sub">
-                <h2>Games by visibility</h2>
+                <h2>{{ dootText('Games by visibility') }}</h2>
                 <ul class="kv">
-                  <li><span>Published (public)</span><b>{{ overview.games.public }}</b></li>
-                  <li><span>Unlisted</span><b>{{ overview.games.unlisted }}</b></li>
-                  <li><span>Private (unpublished)</span><b>{{ overview.games.private }}</b></li>
-                  <li><span>Featured</span><b>{{ overview.games.featured }}</b></li>
+                  <li><span>{{ dootText('Published (public)') }}</span><b>{{ overview.games.public }}</b></li>
+                  <li><span>{{ dootText('Unlisted') }}</span><b>{{ overview.games.unlisted }}</b></li>
+                  <li><span>{{ dootText('Private (unpublished)') }}</span><b>{{ overview.games.private }}</b></li>
+                  <li><span>{{ dootText('Featured') }}</span><b>{{ overview.games.featured }}</b></li>
                 </ul>
-                <h2 class="mt">Accounts</h2>
+                <h2 class="mt">{{ dootText('Accounts') }}</h2>
                 <ul class="kv">
-                  <li><span>With a public handle</span><b>{{ overview.users.withHandle }}</b></li>
-                  <li><span>Admins</span><b>{{ overview.users.admins }}</b></li>
-                  <li><span>Suspended</span><b :class="{ warn: overview.users.banned > 0 }">{{ overview.users.banned }}</b></li>
-                  <li><span>New (30 days)</span><b>{{ overview.users.new30d }}</b></li>
-                  <li><span>Saved bookmarks</span><b>{{ overview.bookmarks }}</b></li>
+                  <li><span>{{ dootText('With a public handle') }}</span><b>{{ overview.users.withHandle }}</b></li>
+                  <li><span>{{ dootText('Admins') }}</span><b>{{ overview.users.admins }}</b></li>
+                  <li><span>{{ dootText('Suspended') }}</span><b :class="{ warn: overview.users.banned > 0 }">{{ overview.users.banned }}</b></li>
+                  <li><span>{{ dootText('New (30 days)') }}</span><b>{{ overview.users.new30d }}</b></li>
+                  <li><span>{{ dootText('Saved bookmarks') }}</span><b>{{ overview.bookmarks }}</b></li>
                 </ul>
               </div>
 
               <div class="panel sub">
-                <h2>Most played</h2>
+                <h2>{{ dootText('Most played') }}</h2>
                 <ol v-if="overview.topPlayed.length" class="top">
                   <li v-for="g in overview.topPlayed" :key="g.id">
                     <NuxtLink :to="`/g/${g.id}`" class="top-title">{{ g.title || 'Untitled' }}</NuxtLink>
-                    <span class="top-plays">{{ g.plays }} plays</span>
+                    <span class="top-plays">{{ g.plays }} {{ dootText('plays') }}</span>
                   </li>
                 </ol>
-                <p v-else class="muted">No games have been hosted yet.</p>
+                <p v-else class="muted">{{ dootText('No games have been hosted yet.') }}</p>
 
-                <h2 class="mt">By game type</h2>
+                <h2 class="mt">{{ dootText('By game type') }}</h2>
                 <ul class="kv">
                   <li v-for="t in overview.byType" :key="t.pluginId"><span>{{ t.pluginId }}</span><b>{{ t.count }}</b></li>
                 </ul>
@@ -432,17 +437,17 @@ const overview = computed(() => stats.value)
               v-model="userQuery"
               class="sf-input"
               type="search"
-              placeholder="Search email, name, or @handle"
+              :placeholder="dootText('Search email, name, or @handle')"
               @keyup.enter="loadUsers"
             />
-            <button class="btn btn-ghost" :disabled="busy" @click="loadUsers">Search</button>
+            <button class="btn btn-ghost" :disabled="busy" @click="loadUsers">{{ dootText('Search') }}</button>
           </div>
           <div class="tablewrap">
             <table class="tbl">
               <thead>
                 <tr>
-                  <th>User</th><th>Role</th><th class="num">Games</th><th class="num">Plays</th>
-                  <th class="num">Decks</th><th>Joined</th><th>Status</th><th class="actions-col">Actions</th>
+                  <th>{{ dootText('User') }}</th><th>{{ dootText('Role') }}</th><th class="num">{{ dootText('Games') }}</th><th class="num">{{ dootText('Plays') }}</th>
+                  <th class="num">{{ dootText('Decks') }}</th><th>{{ dootText('Joined') }}</th><th>{{ dootText('Status') }}</th><th class="actions-col">{{ dootText('Actions') }}</th>
                 </tr>
               </thead>
               <tbody>
@@ -459,18 +464,18 @@ const overview = computed(() => stats.value)
                   <td class="num">{{ u.deckCount }}</td>
                   <td>{{ fmtDate(u.createdAt) }}</td>
                   <td>
-                    <span v-if="u.banned" class="pill pill-ban" :title="u.banReason || ''">suspended</span>
-                    <span v-else class="pill pill-ok">active</span>
+                    <span v-if="u.banned" class="pill pill-ban" :title="u.banReason || ''">{{ dootText('suspended') }}</span>
+                    <span v-else class="pill pill-ok">{{ dootText('active') }}</span>
                   </td>
                   <td class="actions-col">
-                    <button v-if="u.role !== 'admin'" class="mini" :disabled="busy" @click="setRole(u, 'admin')">Make admin</button>
-                    <button v-else class="mini" :disabled="busy" @click="setRole(u, 'user')">Remove admin</button>
+                    <button v-if="u.role !== 'admin'" class="mini" :disabled="busy" @click="setRole(u, 'admin')">{{ dootText('Make admin') }}</button>
+                    <button v-else class="mini" :disabled="busy" @click="setRole(u, 'user')">{{ dootText('Remove admin') }}</button>
                     <button class="mini" :class="u.banned ? '' : 'danger'" :disabled="busy" @click="toggleBan(u)">
-                      {{ u.banned ? 'Unsuspend' : 'Suspend' }}
+                      {{ u.banned ? dootText('Unsuspend') : dootText('Suspend') }}
                     </button>
                   </td>
                 </tr>
-                <tr v-if="!users.length"><td colspan="8" class="muted center">No users found.</td></tr>
+                <tr v-if="!users.length"><td colspan="8" class="muted center">{{ dootText('No users found.') }}</td></tr>
               </tbody>
             </table>
           </div>
@@ -483,34 +488,34 @@ const overview = computed(() => stats.value)
               v-model="gameQuery"
               class="sf-input"
               type="search"
-              placeholder="Search title or owner"
+              :placeholder="dootText('Search title or owner')"
               @keyup.enter="loadGames"
             />
             <select v-model="gameSort" class="sf-input narrow" @change="loadGames">
-              <option value="plays">Most played</option>
-              <option value="recent">Newest</option>
+              <option value="plays">{{ dootText('Most played') }}</option>
+              <option value="recent">{{ dootText('Newest') }}</option>
             </select>
             <select v-model="gameVis" class="sf-input narrow" @change="loadGames">
-              <option value="">All visibility</option>
-              <option value="public">Published</option>
-              <option value="unlisted">Unlisted</option>
-              <option value="private">Private</option>
+              <option value="">{{ dootText('All visibility') }}</option>
+              <option value="public">{{ dootText('Published') }}</option>
+              <option value="unlisted">{{ dootText('Unlisted') }}</option>
+              <option value="private">{{ dootText('Private') }}</option>
             </select>
-            <button class="btn btn-ghost" :disabled="busy" @click="loadGames">Search</button>
+            <button class="btn btn-ghost" :disabled="busy" @click="loadGames">{{ dootText('Search') }}</button>
           </div>
           <div class="tablewrap">
             <table class="tbl">
               <thead>
                 <tr>
-                  <th>Game</th><th>Type</th><th>Owner</th><th class="num">Plays</th>
-                  <th>Last played</th><th>Visibility</th><th class="actions-col">Actions</th>
+                  <th>{{ dootText('Game') }}</th><th>{{ dootText('Type') }}</th><th>{{ dootText('Owner') }}</th><th class="num">{{ dootText('Plays') }}</th>
+                  <th>{{ dootText('Last played') }}</th><th>{{ dootText('Visibility') }}</th><th class="actions-col">{{ dootText('Actions') }}</th>
                 </tr>
               </thead>
               <tbody>
                 <tr v-for="g in games" :key="g.id">
                   <td>
                     <NuxtLink :to="`/g/${g.id}`" class="who-name link">{{ g.title || 'Untitled' }}</NuxtLink>
-                    <span v-if="g.featured" class="pill pill-feat">featured</span>
+                    <span v-if="g.featured" class="pill pill-feat">{{ dootText('featured') }}</span>
                   </td>
                   <td class="dim">{{ g.pluginId }}</td>
                   <td class="dim">{{ ownerLabel(g) }}</td>
@@ -518,17 +523,17 @@ const overview = computed(() => stats.value)
                   <td>{{ fmtDate(g.lastPlayedAt) }}</td>
                   <td>
                     <select :value="g.visibility" class="sf-input narrow" :disabled="busy" @change="setGameVisibility(g, ($event.target as HTMLSelectElement).value as Visibility)">
-                      <option value="public">Published</option>
-                      <option value="unlisted">Unlisted</option>
-                      <option value="private">Private</option>
+                      <option value="public">{{ dootText('Published') }}</option>
+                      <option value="unlisted">{{ dootText('Unlisted') }}</option>
+                      <option value="private">{{ dootText('Private') }}</option>
                     </select>
                   </td>
                   <td class="actions-col">
-                    <button class="mini" :disabled="busy" @click="toggleFeatured(g)">{{ g.featured ? 'Unfeature' : 'Feature' }}</button>
-                    <button class="mini danger" :disabled="busy" @click="deleteGame(g)">Delete</button>
+                    <button class="mini" :disabled="busy" @click="toggleFeatured(g)">{{ g.featured ? dootText('Unfeature') : dootText('Feature') }}</button>
+                    <button class="mini danger" :disabled="busy" @click="deleteGame(g)">{{ dootText('Delete') }}</button>
                   </td>
                 </tr>
-                <tr v-if="!games.length"><td colspan="7" class="muted center">No games found.</td></tr>
+                <tr v-if="!games.length"><td colspan="7" class="muted center">{{ dootText('No games found.') }}</td></tr>
               </tbody>
             </table>
           </div>
@@ -541,17 +546,17 @@ const overview = computed(() => stats.value)
               v-model="deckQuery"
               class="sf-input"
               type="search"
-              placeholder="Search deck name or owner"
+              :placeholder="dootText('Search deck name or owner')"
               @keyup.enter="loadDecks"
             />
-            <button class="btn btn-ghost" :disabled="busy" @click="loadDecks">Search</button>
+            <button class="btn btn-ghost" :disabled="busy" @click="loadDecks">{{ dootText('Search') }}</button>
           </div>
           <div class="tablewrap">
             <table class="tbl">
               <thead>
                 <tr>
-                  <th>Deck</th><th>For game</th><th>Owner</th><th class="num">Rows</th>
-                  <th>Created</th><th>Visibility</th><th class="actions-col">Actions</th>
+                  <th>{{ dootText('Deck') }}</th><th>{{ dootText('For game') }}</th><th>{{ dootText('Owner') }}</th><th class="num">{{ dootText('Rows') }}</th>
+                  <th>{{ dootText('Created') }}</th><th>{{ dootText('Visibility') }}</th><th class="actions-col">{{ dootText('Actions') }}</th>
                 </tr>
               </thead>
               <tbody>
@@ -566,16 +571,16 @@ const overview = computed(() => stats.value)
                   <td>{{ fmtDate(d.createdAt) }}</td>
                   <td>
                     <select :value="d.visibility" class="sf-input narrow" :disabled="busy" @change="setDeckVisibility(d, ($event.target as HTMLSelectElement).value as Visibility)">
-                      <option value="public">Public</option>
-                      <option value="unlisted">Unlisted</option>
-                      <option value="private">Private</option>
+                      <option value="public">{{ dootText('Public') }}</option>
+                      <option value="unlisted">{{ dootText('Unlisted') }}</option>
+                      <option value="private">{{ dootText('Private') }}</option>
                     </select>
                   </td>
                   <td class="actions-col">
-                    <button class="mini danger" :disabled="busy" @click="deleteDeck(d)">Delete</button>
+                    <button class="mini danger" :disabled="busy" @click="deleteDeck(d)">{{ dootText('Delete') }}</button>
                   </td>
                 </tr>
-                <tr v-if="!decks.length"><td colspan="7" class="muted center">No decks found.</td></tr>
+                <tr v-if="!decks.length"><td colspan="7" class="muted center">{{ dootText('No decks found.') }}</td></tr>
               </tbody>
             </table>
           </div>
@@ -585,23 +590,22 @@ const overview = computed(() => stats.value)
         <section v-show="tab === 'reports'" class="tabpanel">
           <div class="toolbar">
             <select v-model="reportFilter" class="sf-input narrow" :disabled="busy" @change="loadReports">
-              <option value="open">Open</option>
-              <option value="reviewed">Reviewed</option>
-              <option value="dismissed">Dismissed</option>
-              <option value="">All</option>
+              <option value="open">{{ dootText('Open') }}</option>
+              <option value="reviewed">{{ dootText('Reviewed') }}</option>
+              <option value="dismissed">{{ dootText('Dismissed') }}</option>
+              <option value="">{{ dootText('All') }}</option>
             </select>
-            <button class="btn btn-ghost" :disabled="busy" @click="loadReports">Refresh</button>
+            <button class="btn btn-ghost" :disabled="busy" @click="loadReports">{{ dootText('Refresh') }}</button>
           </div>
           <p class="muted small mt">
-            Anonymous reports players filed from the results screen. There is no live room left to inspect;
-            use the game title to find a saved or published game in the Games tab and take it down if needed.
+            {{ dootText('Anonymous reports players filed from the results screen. There is no live room left to inspect; use the game title to find a saved or published game in the Games tab and take it down if needed.') }}
           </p>
           <div class="tablewrap">
             <table class="tbl">
               <thead>
                 <tr>
-                  <th>When</th><th>Reason</th><th>Game</th><th>Room</th><th>Note</th>
-                  <th>Status</th><th class="actions-col">Actions</th>
+                  <th>{{ dootText('When') }}</th><th>{{ dootText('Reason') }}</th><th>{{ dootText('Game') }}</th><th>{{ dootText('Room') }}</th><th>{{ dootText('Note') }}</th>
+                  <th>{{ dootText('Status') }}</th><th class="actions-col">{{ dootText('Actions') }}</th>
                 </tr>
               </thead>
               <tbody>
@@ -618,12 +622,12 @@ const overview = computed(() => stats.value)
                     <span class="pill" :class="`pill-${r.status}`">{{ r.status }}</span>
                   </td>
                   <td class="actions-col">
-                    <button v-if="r.status !== 'reviewed'" class="mini" :disabled="busy" @click="setReportStatus(r, 'reviewed')">Reviewed</button>
-                    <button v-if="r.status !== 'dismissed'" class="mini" :disabled="busy" @click="setReportStatus(r, 'dismissed')">Dismiss</button>
-                    <button v-if="r.status !== 'open'" class="mini" :disabled="busy" @click="setReportStatus(r, 'open')">Reopen</button>
+                    <button v-if="r.status !== 'reviewed'" class="mini" :disabled="busy" @click="setReportStatus(r, 'reviewed')">{{ dootText('Reviewed') }}</button>
+                    <button v-if="r.status !== 'dismissed'" class="mini" :disabled="busy" @click="setReportStatus(r, 'dismissed')">{{ dootText('Dismiss') }}</button>
+                    <button v-if="r.status !== 'open'" class="mini" :disabled="busy" @click="setReportStatus(r, 'open')">{{ dootText('Reopen') }}</button>
                   </td>
                 </tr>
-                <tr v-if="!reports.length"><td colspan="7" class="muted center">No reports here. Nice.</td></tr>
+                <tr v-if="!reports.length"><td colspan="7" class="muted center">{{ dootText('No reports here. Nice.') }}</td></tr>
               </tbody>
             </table>
           </div>
@@ -632,31 +636,30 @@ const overview = computed(() => stats.value)
         <!-- STATUS --------------------------------------------------------- -->
         <section v-show="tab === 'status'" class="tabpanel">
           <div class="toolbar">
-            <button class="btn btn-ghost" :disabled="busy" @click="refreshStatus">Refresh</button>
+            <button class="btn btn-ghost" :disabled="busy" @click="refreshStatus">{{ dootText('Refresh') }}</button>
           </div>
-          <div v-if="!status" class="muted">Loading status…</div>
+          <div v-if="!status" class="muted">{{ dootText('Loading status…') }}</div>
           <template v-else>
             <div class="grid2">
               <div class="panel sub">
-                <h2>Database backup</h2>
+                <h2>{{ dootText('Database backup') }}</h2>
                 <ul class="kv">
                   <li>
-                    <span>Last backup</span>
+                    <span>{{ dootText('Last backup') }}</span>
                     <b :class="{ warn: !status.backup.lastOkAt }">{{ ago(status.backup.lastOkAt) }}</b>
                   </li>
-                  <li><span>Latest key</span><b class="mono small">{{ status.backup.lastKey || '-' }}</b></li>
+                  <li><span>{{ dootText('Latest key') }}</span><b class="mono small">{{ status.backup.lastKey || '-' }}</b></li>
                   <li v-if="status.backup.lastFailAt">
-                    <span>Last failure</span><b class="warn">{{ ago(status.backup.lastFailAt) }}</b>
+                    <span>{{ dootText('Last failure') }}</span><b class="warn">{{ ago(status.backup.lastFailAt) }}</b>
                   </li>
-                  <li v-if="status.backup.lastError"><span>Error</span><b class="warn small">{{ status.backup.lastError }}</b></li>
+                  <li v-if="status.backup.lastError"><span>{{ dootText('Error') }}</span><b class="warn small">{{ status.backup.lastError }}</b></li>
                 </ul>
                 <p class="muted small mt">
-                  Snapshots upload to object storage hourly (and ~30s after each deploy). "never" with
-                  storage configured means the first backup hasn't run yet, or storage/`file:` DB checks failed.
+                  {{ dootText('Snapshots upload to object storage hourly (and ~30s after each deploy). \x22never\x22 with storage configured means the first backup hasn\'t run yet, or storage/`file:` DB checks failed.') }}
                 </p>
               </div>
               <div class="panel sub">
-                <h2>Recent errors <span class="dim">({{ status.errors.length }})</span></h2>
+                <h2>{{ dootText('Recent errors') }} <span class="dim">({{ status.errors.length }})</span></h2>
                 <ol v-if="status.errors.length" class="errlist">
                   <li v-for="(e, i) in status.errors" :key="i">
                     <span class="errtag" :class="e.source">{{ e.source }}</span>
@@ -664,7 +667,7 @@ const overview = computed(() => stats.value)
                     <span class="errmsg">{{ e.message }}</span>
                   </li>
                 </ol>
-                <p v-else class="muted">No errors recorded since the last restart.</p>
+                <p v-else class="muted">{{ dootText('No errors recorded since the last restart.') }}</p>
               </div>
             </div>
           </template>

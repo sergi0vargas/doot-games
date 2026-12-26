@@ -1,4 +1,9 @@
 <script setup lang="ts">
+import { useDootText } from '@doot-games/ui/locale'
+
+/** Traducción de la interfaz. @author Sergio Vargas */
+const dootText = useDootText()
+
 /** Phone input for a Wager round: pick a bet tier, then pick an answer. A correct
  *  answer adds your bet; a wrong one subtracts it. */
 import { OptionGrid } from '@doot-games/ui'
@@ -17,8 +22,8 @@ function setChoice(choice: number) {
 
 <template>
   <div class="wager">
-    <div class="bet-row" role="group" aria-label="Your bet">
-      <span class="bet-label">Bet</span>
+    <div class="bet-row" role="group" :aria-label="dootText('Your bet')">
+      <span class="bet-label">{{ dootText('Bet') }}</span>
       <button
         v-for="tier in BET_TIERS"
         :key="tier"

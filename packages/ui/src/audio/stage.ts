@@ -1,12 +1,13 @@
 /**
- * Stage SFX: small synthesized sounds for the generic big-screen host, so every
+ * Stage SFX: sound effects for the generic big-screen host, so every
  * composed game gets stage feedback without per-game audio code: a pop when a
  * player joins the lobby, a click as answers lock in, a chime when EVERYONE is
- * in, countdown ticks over the last five seconds, a reveal sting, and a results
- * fanfare. All Web Audio (no assets, casts with the tab, identical on every
+ * in, accelerating countdown ticks, a reveal sting, and a results
+ * fanfare. All Web Audio (casts with the tab, identical on every
  * machine), SSR-safe, and silent until `arm()` runs inside a user gesture
  * (browsers keep an AudioContext suspended until then). The host screen is the
  * room's speaker; phones never play these.
+ * @author Sergio Vargas
  */
 
 export interface StageSfx {
@@ -19,7 +20,7 @@ export interface StageSfx {
   lockIn(): void
   /** Every eligible player is in. */
   allIn(): void
-  /** Countdown tick (last seconds). */
+  /** Reproduce una muestra del reloj del concurso. */
   tick(): void
   /** The timer hit zero. */
   timeUp(): void
@@ -30,11 +31,27 @@ export interface StageSfx {
   dispose(): void
 }
 
+/** Comparte el contexto y el volumen de los efectos de la pantalla principal. */
 export function createStageSfx(): StageSfx {
   let ctx: AudioContext | null = null
   let master: GainNode | null = null
   let muted = false
 
+  let tickBuffer: AudioBuffer | null = null
+
+  /** Carga una sola vez la muestra local. Una descarga fallida no interrumpe la partida. */
+  async function loadTick(context: AudioContext) {
+    try {
+      const response = await fetch('/audio/timer.wav')
+      if (!response.ok) return
+      const sample = await context.decodeAudioData(await response.arrayBuffer())
+      if (ctx === context) tickBuffer = sample
+    } catch {
+      // El juego funciona también si el navegador no puede decodificar la muestra.
+    }
+  }
+
+  /** Inicializa el contexto únicamente desde la pantalla anfitriona. */
   function ensure(): AudioContext | null {
     if (typeof window === 'undefined') return null
     const AC =
@@ -47,6 +64,7 @@ export function createStageSfx(): StageSfx {
         master = ctx.createGain()
         master.gain.value = muted ? 0 : 0.5
         master.connect(ctx.destination)
+        void loadTick(ctx)
       } catch {
         return null
       }
@@ -85,7 +103,7 @@ export function createStageSfx(): StageSfx {
   return {
     arm() {
       const c = ensure()
-      void c?.resume().catch(() => {})
+      if (c && c.state !== 'running') void c.resume().catch(() => {})
     },
     setMuted(m: boolean) {
       muted = m
@@ -102,7 +120,11 @@ export function createStageSfx(): StageSfx {
       note(880, { when: 0.1, dur: 0.18, gain: 0.26 })
     },
     tick() {
-      note(1180, { type: 'square', dur: 0.035, gain: 0.1 })
+      if (muted || !ctx || ctx.state !== 'running' || !master || !tickBuffer) return
+      const source = ctx.createBufferSource()
+      source.buffer = tickBuffer
+      source.connect(master)
+      source.start()
     },
     timeUp() {
       note(660, { type: 'sawtooth', glideTo: 320, dur: 0.28, gain: 0.2 })
@@ -126,6 +148,7 @@ export function createStageSfx(): StageSfx {
       } catch {
         /* ignore */
       }
+      tickBuffer = null
       ctx = null
       master = null
     },

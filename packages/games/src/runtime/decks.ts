@@ -17,7 +17,7 @@ import type { ContentPool, Deck, DeckUse, GamePlugin, GameComposition, RoundInst
 import { REDACTION_RULES } from '../catalog'
 import { getBlock, seededShuffle } from './derive'
 
-const MAX_ROUNDS = 50
+export const MAX_ROUNDS = 50
 
 /**
  * Whether a creator deck (by its column keys) can feed a pool game: every required column

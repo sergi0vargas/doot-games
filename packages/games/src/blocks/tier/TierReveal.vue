@@ -1,4 +1,9 @@
 <script setup lang="ts">
+import { useDootText } from '@doot-games/ui/locale'
+
+/** Traducción de la interfaz. @author Sergio Vargas */
+const dootText = useDootText()
+
 /**
  * Phone reveal for a Tier round: the room's consensus tier for each item, with YOUR
  * pick called out when it differs, so the second screen pays off the big-screen
@@ -38,16 +43,16 @@ function labelOf(i: number): string {
 
 <template>
   <div class="tier-reveal">
-    <h2 class="tr-head">The room's board</h2>
+    <h2 class="tr-head">{{ dootText('The room\'s board') }}</h2>
     <p v-if="rows.length" class="tr-sub">
-      You matched <strong>{{ agreedCount }}</strong> of {{ rows.length }}
+      {{ dootText('You matched') }} <strong>{{ agreedCount }}</strong> {{ dootText('of') }} {{ rows.length }}
     </p>
     <ul class="tr-rows">
       <li v-for="r in rows" :key="r.id" class="tr-row" :class="{ agreed: r.agreed }">
         <span class="tr-label">{{ r.label }}</span>
         <span class="tr-tier" :style="{ '--tc': colorOf(r.tier), '--tt': inkOf(r.tier) }">{{ labelOf(r.tier) }}</span>
-        <span v-if="r.my != null && !r.agreed" class="tr-mine">you said {{ labelOf(r.my) }}</span>
-        <span v-else-if="r.agreed" class="tr-check" aria-label="you agreed">✓</span>
+        <span v-if="r.my != null && !r.agreed" class="tr-mine">{{ dootText('you said') }} {{ labelOf(r.my) }}</span>
+        <span v-else-if="r.agreed" class="tr-check" :aria-label="dootText('you agreed')">✓</span>
       </li>
     </ul>
   </div>

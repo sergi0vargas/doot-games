@@ -1,0 +1,45 @@
+# Autor Sergio Vargas. Ejecutar desde la raíz del repositorio con --env-file .env.
+services:
+  app:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile
+    restart: unless-stopped
+    environment:
+      SESSION_PASSWORD: ${SESSION_PASSWORD:?Define una clave aleatoria de 32 bytes}
+      PUBLIC_BASE_URL: https://${DOOT_DOMAIN:?Define el dominio sin protocolo}
+      NUXT_PUBLIC_BASE_URL: https://${DOOT_DOMAIN}
+      DOOT_ADMIN_EMAILS: ${DOOT_ADMIN_EMAILS:?Define el correo del administrador}
+      RESEND_API_KEY: ${RESEND_API_KEY:-}
+      MAIL_FROM: ${MAIL_FROM:-}
+      NUXT_PUBLIC_RELAY_URL: ${CLASP_RELAY_URL:-wss://relay.clasp.to}
+      DATABASE_URL: file:/app/.data/doot.sqlite
+    volumes:
+      - data:/app/.data
+    ports:
+      - '127.0.0.1:3000:3000'
+    logging:
+      options:
+        max-size: 10m
+        max-file: '3'
+
+  caddy:
+    image: caddy:2-alpine@sha256:5f5c8640aae01df9654968d946d8f1a56c497f1dd5c5cda4cf95ab7c14d58648
+    restart: unless-stopped
+    depends_on:
+      app:
+        condition: service_healthy
+    environment:
+      DOOT_DOMAIN: ${DOOT_DOMAIN}
+    ports:
+      - '80:80'
+      - '443:443'
+    volumes:
+      - ./Caddyfile.oracle:/etc/caddy/Caddyfile:ro
+      - certificates:/data
+      - config:/config
+
+volumes:
+  data:
+  certificates:
+  config:

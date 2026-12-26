@@ -1,4 +1,9 @@
 <script setup lang="ts">
+import { useDootText } from '@doot-games/ui/locale'
+
+/** Traducción de la interfaz. @author Sergio Vargas */
+const dootText = useDootText()
+
 /**
  * Bingo phone surface. The player's card is dealt locally and deterministically from
  * the room seed + their own id (`buildCard`), so it is identical on every device and
@@ -58,9 +63,9 @@ function covered(i: number): boolean {
 function cellLabel(i: number): string {
   const c = card.value
   if (!c) return ''
-  if (c.free && i === fi.value) return 'Free space, marked'
-  const item = c.cells[i] || 'blank'
-  return covered(i) ? `${item}, marked` : item
+  if (c.free && i === fi.value) return dootText('Free space, marked')
+  const item = c.cells[i] || dootText('blank')
+  return covered(i) ? `${item}, ${dootText('marked')}` : item
 }
 
 /** The first complete line (called + free), if any. Pure derive from the called set, so
@@ -73,10 +78,10 @@ const lineSet = computed(() => new Set(winningLine.value ?? []))
 const amWinner = computed(() => result.value?.winners.find((w) => w.pid === myId.value) ?? null)
 
 const status = computed(() => {
-  if (claimed.value) return amWinner.value ? 'Bingo confirmed. Watch the big screen.' : 'Checking your card...'
-  if (winningLine.value) return 'You have a line. Tap Bingo to claim it.'
-  if (lastCall.value) return `Just called: ${lastCall.value}`
-  return 'Waiting for the first call...'
+  if (claimed.value) return amWinner.value ? dootText('Bingo confirmed. Watch the big screen.') : dootText('Checking your card...')
+  if (winningLine.value) return dootText('You have a line. Tap Bingo to claim it.')
+  if (lastCall.value) return `${dootText('Just called:')} ${lastCall.value}`
+  return dootText('Waiting for the first call...')
 })
 
 function claim() {
@@ -105,29 +110,29 @@ watch(() => setup.value?.pool.length, () => { claimed.value = false })
 
 <template>
   <div class="bingo-player">
-    <div v-if="!room.ready.value" class="big">Joining...</div>
+    <div v-if="!room.ready.value" class="big">{{ dootText('Joining...') }}</div>
 
     <div v-else-if="room.phase.value === 'lobby'" class="big">
-      <h2>You're in</h2>
-      <p>When the game starts you'll get your own card. Cells mark themselves as the host calls; tap Bingo when you complete a line.</p>
+      <h2>{{ dootText('You\'re in') }}</h2>
+      <p>{{ dootText('When the game starts you\'ll get your own card. Cells mark themselves as the host calls; tap Bingo when you complete a line.') }}</p>
     </div>
 
     <template v-else-if="room.phase.value === 'results' && room.results.value">
       <GameResults :results="room.results.value as any" :me="room.me.value.id" compact />
-      <a class="btn btn-ghost btn-block" href="/">Back to start</a>
+      <a class="btn btn-ghost btn-block" href="/">{{ dootText('Back to start') }}</a>
     </template>
 
-    <div v-else-if="!card" class="big"><h2>Getting your card...</h2></div>
+    <div v-else-if="!card" class="big"><h2>{{ dootText('Getting your card...') }}</h2></div>
 
     <template v-else>
       <div class="head">
         <span class="kicker">{{ setup?.packName ?? 'Bingo' }}</span>
-        <span v-if="amWinner" class="badge"><Icon name="crown" :size="14" /> Bingo #{{ amWinner.place }}</span>
+        <span v-if="amWinner" class="badge"><Icon name="crown" :size="14" /> {{ dootText('Bingo #') }}{{ amWinner.place }}</span>
       </div>
 
       <p class="callbar" role="status" aria-live="polite">{{ status }}</p>
 
-      <ul class="grid" :style="{ gridTemplateColumns: `repeat(${card.size}, 1fr)` }" aria-label="Your bingo card">
+      <ul class="grid" :style="{ gridTemplateColumns: `repeat(${card.size}, 1fr)` }" :aria-label="dootText('Your bingo card')">
         <li
           v-for="(item, i) in card.cells"
           :key="i"
@@ -135,13 +140,13 @@ watch(() => setup.value?.pool.length, () => { claimed.value = false })
           :class="{ free: card.free && i === fi, covered: covered(i), win: lineSet.has(i) }"
           :aria-label="cellLabel(i)"
         >
-          <span class="cell-t">{{ card.free && i === fi ? 'FREE' : item }}</span>
+          <span class="cell-t">{{ card.free && i === fi ? dootText('FREE') : item }}</span>
           <span v-if="covered(i)" class="dot" aria-hidden="true" />
         </li>
       </ul>
 
-      <button v-if="winningLine && !claimed" class="btn btn-primary btn-block btn-lg bingo-btn" @click="claim"><Icon name="cheer" :size="20" /> Bingo!</button>
-      <p v-else class="hint">{{ claimed && !amWinner ? 'Checking your card...' : amWinner ? 'Nice. You called it first.' : 'Your card fills itself, watch for a full line.' }}</p>
+      <button v-if="winningLine && !claimed" class="btn btn-primary btn-block btn-lg bingo-btn" @click="claim"><Icon name="cheer" :size="20" /> {{ dootText('Bingo!') }}</button>
+      <p v-else class="hint">{{ claimed && !amWinner ? dootText('Checking your card...') : amWinner ? dootText('Nice. You called it first.') : dootText('Your card fills itself, watch for a full line.') }}</p>
     </template>
   </div>
 </template>
